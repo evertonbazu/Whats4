@@ -26,6 +26,10 @@ Nos pacotes que incluem `Whats4UI.exe`, abra **Whats4 (Rust)** pelo Menu Iniciar
 
 Para testar com dados simulados, execute `Whats4.exe --rust-ui --fake default`. Chamadas, status, enquetes, administração de grupos e configurações completas continuam disponíveis na interface padrão.
 
+Dentro de uma conversa, use **Buscar mensagens** ou **Ctrl+F** para pesquisar no histórico local. Selecione um resultado para ver a mensagem em destaque, com as mensagens ao redor. Use **Voltar às mensagens recentes** para retornar ao fim da conversa.
+
+Para usar mais de uma conta, abra **Contas**, dê um nome à nova conta e clique em **Adicionar conta**. Escaneie o QR Code em **Aparelhos conectados** no WhatsApp ou no WhatsApp Business. Cada conta abre em sua própria janela e pode ficar conectada junto das demais. O mesmo menu reabre as contas já adicionadas.
+
 ### Primeiros passos
 
 1. Abra o Whats4 no computador.
@@ -48,6 +52,7 @@ Veja os [cenários de demonstração](GUIDE.md#demo-chats-and-screenshots) para 
 
 - [Guia do aplicativo](GUIDE.md)
 - [Como contribuir](CONTRIBUTING.md)
+- [Histórico de alterações](CHANGELOG.md)
 - [Política de segurança](SECURITY.md)
 - [Licença GNU AGPL v3.0](LICENSE)
 

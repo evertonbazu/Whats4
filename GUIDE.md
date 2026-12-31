@@ -6,6 +6,8 @@ O instalador `Whats4-Setup-x64.exe` cria uma instalação por usuário, com atal
 
 O Whats4 guarda a sessão, as conversas e as configurações em `%APPDATA%\whats4`. O cache de mídias fica em `%LOCALAPPDATA%\whats4`. O desinstalador pergunta se deve excluir dados locais. Em modo silencioso, ele preserva esses dados.
 
+Na interface Rust, **Contas** abre o seletor de perfis. A **Conta principal** usa a sessão existente. Cada conta adicional guarda sua sessão, seu histórico e suas configurações em uma pasta própria dentro de `%APPDATA%\whats4\profiles`, com cache separado em `%LOCALAPPDATA%\whats4\profiles`. Use o botão **Desvincular** na janela da conta que deseja desvincular.
+
 <a name="building-from-source"></a>
 
 ## Compilar a partir do código-fonte

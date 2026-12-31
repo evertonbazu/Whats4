@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/evertonbazu/whats4/internal/i18n"
 	"github.com/evertonbazu/whats4/internal/model"
 	"github.com/evertonbazu/whats4/internal/view"
 	"github.com/skip2/go-qrcode"
@@ -65,6 +66,26 @@ type messageTarget struct {
 	Chat, Message string
 }
 
+type searchHit struct {
+	ID, Snippet, SenderName string
+	At                      time.Time
+	FromMe                  bool
+}
+
+type messageChange struct {
+	Chat    string
+	IDs     []string
+	Removed bool
+}
+
+func displayMessages(ms []model.Message) []message {
+	rows := make([]message, 0, len(ms))
+	for _, m := range ms {
+		rows = append(rows, displayMessage(m))
+	}
+	return rows
+}
+
 func displayMessage(m model.Message) message {
 	row := message{
 		ID: m.ID, Text: m.Text, SenderName: m.SenderName, FileName: m.FileName,
@@ -99,16 +120,48 @@ func dispatch(ctx context.Context, b model.Backend, q request) (any, error) {
 		return nil, b.Logout(ctx)
 	case "chats":
 		return b.ListChats(ctx)
+	case "search_messages":
+		search, ok := b.(model.MessageSearcher)
+		if !ok {
+			return nil, model.ErrUnsupported
+		}
+		ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
+		defer cancel()
+		matches, err := search.SearchMessages(ctx, model.SearchQuery{ChatID: q.Chat, Term: q.Text})
+		if err != nil {
+			return nil, err
+		}
+		hits := make([]searchHit, 0, len(matches))
+		for _, hit := range matches {
+			text, placeholder := view.SearchResultText(hit)
+			if placeholder {
+				text = i18n.T(text)
+			}
+			if hit.ViewOnce {
+				text = "Mídia de visualização única"
+			}
+			hits = append(hits, searchHit{
+				ID: hit.ID, Snippet: view.SearchSnippet(text, q.Text, 0),
+				SenderName: hit.SenderName, At: hit.At, FromMe: hit.FromMe,
+			})
+		}
+		return hits, nil
+	case "message_context":
+		window, ok := b.(model.MessageWindower)
+		if !ok {
+			return nil, model.ErrUnsupported
+		}
+		ms, _, _, err := window.MessagesAround(ctx, q.Chat, q.Message, model.DefaultWindowRadius)
+		if err != nil {
+			return nil, err
+		}
+		return displayMessages(ms), nil
 	case "messages":
 		ms, err := b.FetchMessages(ctx, q.Chat, 50, q.Before)
 		if err != nil {
 			return nil, err
 		}
-		rows := make([]message, 0, len(ms))
-		for _, m := range ms {
-			rows = append(rows, displayMessage(m))
-		}
-		return rows, nil
+		return displayMessages(ms), nil
 	case "send":
 		if q.Quoted != "" {
 			actions, ok := b.(model.MessageActions)
@@ -172,12 +225,15 @@ func project(ev model.Event) response {
 		return response{Event: "status", Data: model.LoginLoggedOut}
 	case model.EventChatListRefresh, model.EventChatUpdate, model.EventChatMuted:
 		return response{Event: "chats"}
-	case model.EventNewMessage, model.EventMessageUpdate, model.EventMessageStatus, model.EventMessageDeleted:
-		chat := ev.ChatID
+	case model.EventNewMessage, model.EventMessageUpdate, model.EventMessageStatus, model.EventMessageDeleted, model.EventMessageRemoved:
+		change := messageChange{Chat: ev.ChatID, IDs: ev.MessageIDs, Removed: ev.Type == model.EventMessageRemoved}
 		if ev.Message != nil {
-			chat = ev.Message.ChatID
+			change.Chat = ev.Message.ChatID
+			if len(change.IDs) == 0 {
+				change.IDs = []string{ev.Message.ID}
+			}
 		}
-		return response{Event: "messages", Data: chat}
+		return response{Event: "messages", Data: change}
 	case model.EventHistorySync:
 		return response{Event: "chats"}
 	case model.EventReaction:
@@ -199,7 +255,7 @@ func Serve(ctx context.Context, b model.Backend, in io.Reader, out io.Writer) er
 		defer writer.Unlock()
 		return encoder.Encode(r)
 	}
-	if err := send(response{Event: "ready", Data: 2}); err != nil {
+	if err := send(response{Event: "ready", Data: 3}); err != nil {
 		cancel()
 		return err
 	}

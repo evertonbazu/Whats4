@@ -36,12 +36,15 @@ func run() cli.ActionFunc {
 		if err != nil {
 			return cli.NewExitError(fmt.Sprintf("%s: %v", APP_NAME, err), exitUsage)
 		}
+		if ctx.IsSet(flagUIProfile) && !ctx.Bool(flagUIBridge) {
+			return cli.NewExitError("Whats4: a seleção de perfil requer a interface Rust", exitUsage)
+		}
 		if ctx.Bool(flagRustUI) || ctx.Bool(flagUIBridge) {
 			if ctx.Bool(flagRustUI) && ctx.Bool(flagUIBridge) || cfg.opts.CSSDevDir != "" || cfg.opts.Screenshot != "" || cfg.opts.Page != "" {
 				return cli.NewExitError("Whats4: opções incompatíveis com a interface Rust", exitUsage)
 			}
 			if ctx.Bool(flagUIBridge) {
-				err = runUIBridge(cfg)
+				err = runUIBridge(cfg, ctx.String(flagUIProfile))
 			} else {
 				err = runRustUI(cfg)
 			}

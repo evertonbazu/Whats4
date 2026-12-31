@@ -15,7 +15,14 @@ type _settings struct {
 
 var s _settings
 
-func init() { s.load(misc.ConfigDir) }
+func init() { ReloadStartupSettings() }
+
+// ReloadStartupSettings reads the active profile's settings before its backend starts.
+func ReloadStartupSettings() {
+	var next _settings
+	next.load(misc.ConfigDir)
+	s = next
+}
 
 // load reads <dir>/settings.json (a missing or invalid file is ignored),
 // then applies environment overrides.

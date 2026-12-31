@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"strconv"
 
 	"github.com/evertonbazu/whats4/internal/fileopen"
+	"github.com/evertonbazu/whats4/internal/i18n"
 	"github.com/evertonbazu/whats4/internal/misc"
 	"github.com/evertonbazu/whats4/internal/model"
 	"github.com/evertonbazu/whats4/internal/settings"
@@ -18,6 +20,7 @@ import (
 
 const flagRustUI = "rust-ui"
 const flagUIBridge = "ui-bridge"
+const flagUIProfile = "ui-profile"
 
 func runRustUI(cfg gtkConfig) error {
 	exe, err := os.Executable()
@@ -41,7 +44,22 @@ func runRustUI(cfg gtkConfig) error {
 	}
 }
 
-func runUIBridge(cfg gtkConfig) error {
+func profileDataDirs(base dataDirs, profile string) (dataDirs, error) {
+	if len(profile) != 32 {
+		return dataDirs{}, errors.New("identificador de conta inválido")
+	}
+	decoded, err := hex.DecodeString(profile)
+	if err != nil || hex.EncodeToString(decoded) != profile {
+		return dataDirs{}, errors.New("identificador de conta inválido")
+	}
+	return dataDirs{
+		config: filepath.Join(base.config, "profiles", profile),
+		cache:  filepath.Join(base.cache, "profiles", profile),
+	}, nil
+}
+
+func runUIBridge(cfg gtkConfig, profile string) error {
+	_ = i18n.SetLanguage(model.DefaultLanguage)
 	var b model.Backend
 	var err error
 	if cfg.scenario != "" {
@@ -50,6 +68,14 @@ func runUIBridge(cfg gtkConfig) error {
 		dirs, dirErr := defaultDataDirs()
 		if dirErr != nil {
 			return dirErr
+		}
+		if profile != "" {
+			dirs, dirErr = profileDataDirs(dirs, profile)
+			if dirErr != nil {
+				return dirErr
+			}
+			misc.ConfigDir = dirs.config
+			settings.ReloadStartupSettings()
 		}
 		if err := misc.EnsurePrivateDir(dirs.config); err != nil {
 			return err

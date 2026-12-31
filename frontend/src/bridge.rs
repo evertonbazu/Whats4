@@ -8,7 +8,7 @@ use std::{
     thread,
 };
 
-pub const PROTOCOL_VERSION: u64 = 2;
+pub const PROTOCOL_VERSION: u64 = 3;
 
 #[derive(Debug, Deserialize)]
 pub struct Envelope {
@@ -28,11 +28,14 @@ pub struct Bridge {
 }
 
 impl Bridge {
-    pub fn open(args: &[String]) -> io::Result<Self> {
+    pub fn open(args: &[String], profile: &str) -> io::Result<Self> {
         let backend = std::env::current_exe()?.with_file_name("Whats4.exe");
-        let mut child = Command::new(backend)
-            .arg("--ui-bridge")
-            .args(args)
+        let mut command = Command::new(backend);
+        command.arg("--ui-bridge").args(args);
+        if !profile.is_empty() {
+            command.args(["--ui-profile", profile]);
+        }
+        let mut child = command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -83,7 +86,7 @@ pub fn probe(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     if !args.windows(2).any(|pair| pair == ["--fake", "default"]) {
         return Err("A verificação exige --fake default.".into());
     }
-    let bridge = Bridge::open(args)?;
+    let bridge = Bridge::open(args, "")?;
     let receive = || -> Result<Envelope, Box<dyn std::error::Error>> {
         Ok(bridge
             .received
@@ -163,6 +166,42 @@ pub fn probe(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
         if mine != emoji {
             return Err("A reação simulada não foi atualizada no histórico.".into());
         }
+    }
+    bridge.request(
+        12,
+        "search_messages",
+        json!({"chat": chat, "text": "VERIFICAÇÃO"}),
+    )?;
+    let hits = response(12)?;
+    let hit = hits
+        .as_array()
+        .and_then(|rows| rows.iter().find(|row| row["ID"] == target))
+        .ok_or("A busca não encontrou a mensagem enviada.")?;
+    if !hit["Snippet"]
+        .as_str()
+        .is_some_and(|snippet| snippet.contains("Verificação"))
+    {
+        return Err("A busca não retornou o trecho esperado.".into());
+    }
+    bridge.request(
+        13,
+        "message_context",
+        json!({"chat": chat, "message": target}),
+    )?;
+    let context = response(13)?;
+    if !context.as_array().is_some_and(|rows| {
+        rows.windows(2)
+            .any(|pair| pair[0]["ID"] == target && pair[1]["ID"] == reply["ID"])
+    }) {
+        return Err("O contexto não contém a mensagem e sua resposta.".into());
+    }
+    bridge.request(
+        14,
+        "search_messages",
+        json!({"chat": chat, "text": "qz98765fixturesemresultado"}),
+    )?;
+    if response(14)? != json!([]) {
+        return Err("Uma busca sem correspondência retornou resultados.".into());
     }
     Ok(())
 }

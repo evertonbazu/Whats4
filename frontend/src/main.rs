@@ -1,12 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod accounts;
 mod bridge;
 mod window;
 
 use gtk::prelude::*;
 use std::{io, path::PathBuf};
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct Options {
     backend: Vec<String>,
     theme: String,
@@ -78,10 +79,7 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
         .application_id("com.evertonbazu.whats4.rust")
         .flags(gtk::gio::ApplicationFlags::NON_UNIQUE)
         .build();
-    app.connect_activate(move |app| match bridge::Bridge::open(&opts.backend) {
-        Ok(backend) => window::open(app, backend, &opts),
-        Err(_) => window::error(app, "Não foi possível iniciar o serviço local do Whats4."),
-    });
+    app.connect_activate(move |app| accounts::open(app, &opts, accounts::Profile::primary()));
     Ok(i32::from(app.run_with_args(&["Whats4UI"])))
 }
 

@@ -1,0 +1,13 @@
+# Histórico de alterações do Whats4
+
+## Em desenvolvimento — versão base 0.0.1
+
+- 2026-12-31 · 0.0.1 · A busca no histórico da conversa chegou à interface Rust. Os resultados exibem um trecho da mensagem e abrem seu contexto com destaque para a correspondência.
+- 2026-12-31 · 0.0.1 · A interface Rust passou a abrir várias contas do WhatsApp e do WhatsApp Business ao mesmo tempo, com uma janela e dados locais separados para cada conta.
+- 2026-12-31 · 0.0.1 · Criado este histórico e definida a atualização do registro a cada alteração, com data e versão.
+- 2026-12-31 · 0.0.1 · Português do Brasil definido como idioma padrão. Respostas com citação e reações migradas para a prévia Rust.
+- 2026-12-31 · 0.0.1 · Primeira prévia da interface Rust em GTK 4, com pareamento, conversas, histórico e envio de mensagens e documentos.
+
+## 0.0.1 — 2026-12-31
+
+- 2026-12-31 · 0.0.1 · Primeiro lançamento do Whats4 para Windows x64, com interface localizada para português do Brasil, pacote portátil e instalador.

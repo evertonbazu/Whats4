@@ -1,5 +1,6 @@
 use crate::{
     Options,
+    accounts::{self, Profile},
     bridge::{Bridge, Envelope, PROTOCOL_VERSION},
 };
 use base64::Engine;
@@ -12,6 +13,9 @@ use std::{
     rc::Rc,
     time::Duration,
 };
+
+mod search;
+use search::ChatSearch;
 
 #[derive(Clone, Deserialize)]
 #[serde(rename_all = "PascalCase")]
@@ -93,6 +97,15 @@ enum Reply {
         chat: String,
         message: String,
     },
+    Search {
+        chat: String,
+        generation: u64,
+    },
+    Context {
+        chat: String,
+        target: String,
+        generation: u64,
+    },
     Save,
 }
 
@@ -108,6 +121,7 @@ struct Ui {
     login: gtk::Button,
     logout: gtk::Button,
     search: gtk::SearchEntry,
+    chat_search: ChatSearch,
     chats_list: gtk::ListBox,
     title: gtk::Label,
     timeline: gtk::Box,
@@ -166,6 +180,14 @@ fn message_text<'a>(text: &'a str, file: &'a str, kind: i32) -> &'a str {
     }
 }
 
+fn display_time(at: &str, format: &str) -> String {
+    glib::DateTime::from_iso8601(at, None)
+        .and_then(|date| date.to_local())
+        .and_then(|date| date.format(format))
+        .map(|date| date.to_string())
+        .unwrap_or_default()
+}
+
 fn section(orientation: gtk::Orientation, spacing: i32, class: &str) -> gtk::Box {
     let container = gtk::Box::new(orientation, spacing);
     if !class.is_empty() {
@@ -185,7 +207,7 @@ pub(super) fn error(app: &gtk::Application, text: &str) {
     window.present();
 }
 
-pub(super) fn open(app: &gtk::Application, backend: Bridge, opts: &Options) {
+pub(super) fn open(app: &gtk::Application, backend: Bridge, opts: &Options, profile: &Profile) {
     use gtk::Orientation::{Horizontal, Vertical};
     let dark = match opts.theme.as_str() {
         "dark" => true,
@@ -201,10 +223,11 @@ pub(super) fn open(app: &gtk::Application, backend: Bridge, opts: &Options) {
 
     let window = gtk::ApplicationWindow::builder()
         .application(app)
-        .title("Whats4")
+        .title(profile.window_title())
         .default_width(opts.size.0)
         .default_height(opts.size.1)
         .build();
+    window.set_widget_name(&profile.window_name());
     if dark {
         window.add_css_class("dark");
     }
@@ -222,6 +245,17 @@ pub(super) fn open(app: &gtk::Application, backend: Bridge, opts: &Options) {
     let status = label("Iniciando…", "connection");
     status.set_hexpand(true);
     header.append(&status);
+    if opts.backend.is_empty() {
+        let profiles = button("Contas");
+        header.append(&profiles);
+        let parent = window.downgrade();
+        let options = opts.clone();
+        profiles.connect_clicked(move |_| {
+            if let Some(parent) = parent.upgrade() {
+                accounts::show(&parent, &options);
+            }
+        });
+    }
     let logout = button("Desvincular");
     logout.set_visible(false);
     header.append(&logout);
@@ -285,7 +319,11 @@ pub(super) fn open(app: &gtk::Application, backend: Bridge, opts: &Options) {
     let older = button("Carregar anteriores");
     older.set_visible(false);
     toolbar.append(&older);
+    let chat_search = ChatSearch::new();
+    toolbar.append(&chat_search.open);
     conversation.append(&toolbar);
+    conversation.append(&chat_search.panel);
+    conversation.append(&chat_search.latest);
     let timeline = section(Vertical, 8, "messages");
     let scroll = gtk::ScrolledWindow::builder()
         .vexpand(true)
@@ -328,6 +366,7 @@ pub(super) fn open(app: &gtk::Application, backend: Bridge, opts: &Options) {
         login,
         logout,
         search,
+        chat_search,
         chats_list,
         title,
         timeline,
@@ -398,6 +437,7 @@ pub(super) fn open(app: &gtk::Application, backend: Bridge, opts: &Options) {
 
 impl Ui {
     fn connect(self: &Rc<Self>) {
+        self.connect_chat_search();
         let weak = Rc::downgrade(self);
         self.quote_cancel.connect_clicked(move |_| {
             if let Some(ui) = weak.upgrade() {
@@ -458,15 +498,19 @@ impl Ui {
         });
     }
 
-    fn request(&self, reply: Reply, method: &str, data: Value) {
+    fn request(&self, reply: Reply, method: &str, data: Value) -> bool {
         let id = self.serial.get() + 1;
         self.serial.set(id);
         match self.backend.request(id, method, data) {
             Ok(()) => {
                 self.pending.borrow_mut().insert(id, reply);
                 self.update_controls();
+                true
             }
-            Err(err) => self.show_notice(err),
+            Err(err) => {
+                self.show_notice(err);
+                false
+            }
         }
     }
 
@@ -577,6 +621,7 @@ impl Ui {
                     self.quotes.borrow_mut().clear();
                     self.reaction_updates.borrow_mut().clear();
                     self.selected.borrow_mut().take();
+                    self.chat_search.reset();
                     self.entry.set_text("");
                     self.title.set_text("Selecione uma conversa");
                     self.has_older.set(false);
@@ -600,16 +645,20 @@ impl Ui {
                     .selected
                     .borrow()
                     .as_ref()
-                    .is_some_and(|chat| Some(chat.id.as_str()) == data.as_str())
+                    .is_some_and(|chat| Some(chat.id.as_str()) == data["Chat"].as_str())
                 {
                     self.history_dirty.set(true);
+                    if let Some(ids) = data["IDs"].as_array() {
+                        self.context_messages_changed(ids, data["Removed"] == true);
+                    }
                 }
             }
             "reaction" => {
                 if let (Some(chat), Some(message)) =
                     (data["Chat"].as_str(), data["Message"].as_str())
                     && self.is_selected(chat)
-                    && self.messages.borrow().iter().any(|row| row.id == message)
+                    && (self.messages.borrow().iter().any(|row| row.id == message)
+                        || self.chat_search.contains(message))
                 {
                     self.reaction_updates
                         .borrow_mut()
@@ -624,6 +673,21 @@ impl Ui {
     fn handle_reply(self: &Rc<Self>, id: u64, data: Value, error: &str) {
         let Some(reply) = self.pending.borrow_mut().remove(&id) else {
             return;
+        };
+        let reply = match reply {
+            Reply::Search { chat, generation } => {
+                self.show_search_results(&chat, generation, data, error);
+                return;
+            }
+            Reply::Context {
+                chat,
+                target,
+                generation,
+            } => {
+                self.show_message_context(&chat, target, generation, data, error);
+                return;
+            }
+            reply => reply,
         };
         if !error.is_empty() {
             if matches!(reply, Reply::Login) {
@@ -741,7 +805,7 @@ impl Ui {
                     let changed = {
                         let mut rows = self.messages.borrow_mut();
                         if let Some(row) = rows.iter_mut().find(|row| row.id == message) {
-                            row.reactions = updated.reactions;
+                            row.reactions.clone_from(&updated.reactions);
                             true
                         } else {
                             false
@@ -749,6 +813,9 @@ impl Ui {
                     };
                     if changed {
                         self.render_history(false, false);
+                    }
+                    if self.chat_search.replace_message(updated) {
+                        self.render_context(false);
                     }
                 }
             }
@@ -807,7 +874,11 @@ impl Ui {
                 .as_ref()
                 .is_some_and(|chat| !self.busy_send(&chat.id)),
         );
-        self.older.set_visible(self.has_older.get());
+        self.chat_search
+            .open
+            .set_sensitive(selected.is_some() && !pending_logout);
+        self.older
+            .set_visible(self.has_older.get() && !self.chat_search.detached());
         self.older.set_sensitive(
             selected
                 .as_ref()
@@ -879,6 +950,7 @@ impl Ui {
             .unwrap_or_default();
         self.title.set_text(&chat.name);
         let previous = self.selected.replace(Some(chat));
+        self.chat_search.reset();
         if let Some(previous) = previous {
             self.drafts
                 .borrow_mut()
@@ -926,18 +998,43 @@ impl Ui {
     }
 
     fn render_history(self: &Rc<Self>, older: bool, initial: bool) {
+        if self.chat_search.detached() {
+            return;
+        }
         let adjustment = self.scroll.vadjustment();
         let bottom =
             initial || adjustment.upper() - adjustment.page_size() - adjustment.value() < 60.0;
         let old_upper = adjustment.upper();
         let old_value = adjustment.value();
+        let messages = self.messages.borrow();
+        self.paint_timeline(&messages, "");
+        if initial && messages.is_empty() {
+            self.timeline
+                .append(&label("Nenhuma mensagem no histórico local.", "preview"));
+        }
+        let timeline = self.timeline.clone();
+        timeline.add_tick_callback(move |_, _| {
+            if older {
+                adjustment.set_value(old_value + adjustment.upper() - old_upper);
+            } else if bottom {
+                adjustment.set_value(adjustment.upper() - adjustment.page_size());
+            }
+            glib::ControlFlow::Break
+        });
+    }
+
+    fn paint_timeline(self: &Rc<Self>, messages: &[Message], focus: &str) -> Option<gtk::Box> {
         while let Some(row) = self.timeline.first_child() {
             self.timeline.remove(&row);
         }
-        let messages = self.messages.borrow();
+        let mut focused = None;
         let selected = self.selected.borrow().clone();
-        for message in messages.iter() {
+        for message in messages {
             let bubble = section(gtk::Orientation::Vertical, 4, "bubble");
+            if message.id == focus {
+                bubble.add_css_class("search-match");
+                focused = Some(bubble.clone());
+            }
             bubble.set_halign(if message.from_me {
                 gtk::Align::End
             } else {
@@ -981,11 +1078,7 @@ impl Ui {
             body.set_max_width_chars(55);
             body.set_selectable(true);
             bubble.append(&body);
-            let at = glib::DateTime::from_iso8601(&message.at, None)
-                .and_then(|date| date.to_local())
-                .and_then(|date| date.format("%d/%m %H:%M"))
-                .map(|date| date.to_string())
-                .unwrap_or_default();
+            let at = display_time(&message.at, "%d/%m %H:%M");
             let state = if message.from_me && !message.deleted {
                 match message.status {
                     0 => " · Enviando",
@@ -1005,19 +1098,7 @@ impl Ui {
             }
             self.timeline.append(&bubble);
         }
-        if initial && messages.is_empty() {
-            self.timeline
-                .append(&label("Nenhuma mensagem no histórico local.", "preview"));
-        }
-        let timeline = self.timeline.clone();
-        timeline.add_tick_callback(move |_, _| {
-            if older {
-                adjustment.set_value(old_value + adjustment.upper() - old_upper);
-            } else if bottom {
-                adjustment.set_value(adjustment.upper() - adjustment.page_size());
-            }
-            glib::ControlFlow::Break
-        });
+        focused
     }
 
     fn append_actions(self: &Rc<Self>, bubble: &gtk::Box, chat: &Chat, message: &Message) {

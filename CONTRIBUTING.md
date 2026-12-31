@@ -44,3 +44,5 @@ Em uma sessão gráfica do Windows, rode `scripts/test-windows.ps1` no PowerShel
 Use `build/bin/Whats4/bin/Whats4.exe --rust-ui --fake default` para testar a prévia sem vincular uma conta. O teste automatizado do protocolo roda `Whats4UI.exe --fake default --probe` e verifica a autenticação simulada, a lista de conversas, o histórico, o envio de texto, a resposta com citação e a inclusão, troca e remoção de reações.
 
 Mantenha os commits focados e explique como validou a mudança. Envie relatos de segurança em privado, conforme a [política de segurança](SECURITY.md).
+
+Registre cada mudança no [histórico de alterações](CHANGELOG.md), com a data e a versão indicada em `VERSION`.
