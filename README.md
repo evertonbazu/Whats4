@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Mensagens e chamadas do WhatsApp no Windows.</strong><br>
-  Aplicativo de código aberto desenvolvido com Go e GTK 4.
+  Aplicativo de código aberto com backend Go e prévia da interface Rust em GTK 4.
 </p>
 
 ## Whats4 0.0.1
@@ -19,6 +19,12 @@ O Whats4 é um cliente independente para **Windows x64**. Ele oferece conversas 
 - **Versão portátil**. Extraia todo o arquivo `Whats4-Windows-x64.zip` e abra `bin/Whats4.exe` dentro da pasta extraída.
 
 Os pacotes publicados ficam na página de [lançamentos](https://github.com/evertonbazu/Whats4/releases). Para gerar os pacotes a partir do código-fonte, siga o [guia de compilação](GUIDE.md#building-from-source).
+
+### Prévia da interface Rust
+
+Nos pacotes que incluem `Whats4UI.exe`, abra **Whats4 (Rust)** pelo Menu Iniciar ou execute `Whats4.exe --rust-ui`. A prévia está em português e inclui pareamento por QR Code, busca de conversas, histórico, envio de texto e documentos e salvamento de anexos. Ela usa a mesma sessão local. Feche a outra janela do Whats4 antes de abrir a prévia com sua conta.
+
+Para testar com dados simulados, execute `Whats4.exe --rust-ui --fake default`. Chamadas, status, enquetes, administração de grupos e configurações completas continuam disponíveis na interface padrão.
 
 ### Primeiros passos
 

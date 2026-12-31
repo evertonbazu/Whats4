@@ -22,6 +22,7 @@ Use `--fake live` para simular digitação, edições e sincronização. A opç�
 - `internal/store/` gerencia o armazenamento SQLite.
 - `internal/view/` reúne a formatação e a lógica de visualização.
 - `internal/ui/gtk/` contém a interface GTK e as integrações nativas do Windows.
+- `frontend/` contém a prévia em Rust com GTK 4. Ela troca mensagens JSON por pipes privados com `internal/uibridge/`, que chama o backend Go.
 - `internal/i18n/` reúne as mensagens traduzidas.
 - `packaging/windows/` contém a configuração do instalador.
 
@@ -39,5 +40,7 @@ go test ./internal/imaging ./internal/fileopen
 ```
 
 Em uma sessão gráfica do Windows, rode `scripts/test-windows.ps1` no PowerShell para testar a janela, a bandeja, o seletor de arquivos e a reprodução de mídia no pacote portátil.
+
+Use `build/bin/Whats4/bin/Whats4.exe --rust-ui --fake default` para testar a prévia sem vincular uma conta. O teste automatizado do protocolo roda `Whats4UI.exe --fake default --probe` e verifica a autenticação simulada, a lista de conversas, o histórico e o envio de texto.
 
 Mantenha os commits focados e explique como validou a mudança. Envie relatos de segurança em privado, conforme a [política de segurança](SECURITY.md).

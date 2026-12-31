@@ -36,6 +36,20 @@ func run() cli.ActionFunc {
 		if err != nil {
 			return cli.NewExitError(fmt.Sprintf("%s: %v", APP_NAME, err), exitUsage)
 		}
+		if ctx.Bool(flagRustUI) || ctx.Bool(flagUIBridge) {
+			if ctx.Bool(flagRustUI) && ctx.Bool(flagUIBridge) || cfg.opts.CSSDevDir != "" || cfg.opts.Screenshot != "" || cfg.opts.Page != "" {
+				return cli.NewExitError("Whats4: opções incompatíveis com a interface Rust", exitUsage)
+			}
+			if ctx.Bool(flagUIBridge) {
+				err = runUIBridge(cfg)
+			} else {
+				err = runRustUI(cfg)
+			}
+			if err != nil {
+				return cli.NewExitError(fmt.Sprintf("%s: %v", APP_NAME, err), 1)
+			}
+			return nil
+		}
 		cfg.opts.AutoRenderer = autoRenderer(lookupEnv)
 		stopProfiling := startProfiling(lookupEnv, cli.ErrWriter) // WHATS4_PPROF
 		defer stopProfiling()

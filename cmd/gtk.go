@@ -51,6 +51,8 @@ type gtkConfig struct {
 // gtkFlags are the root command's flags.
 func gtkFlags() []cli.Flag {
 	return []cli.Flag{
+		cli.BoolFlag{Name: flagRustUI, Usage: "abrir a prévia da interface Rust"},
+		cli.BoolFlag{Name: flagUIBridge, Hidden: true},
 		cli.StringFlag{Name: flagFake, Usage: "run against the fake backend with this `scenario` (" + strings.Join(fake.Scenarios(), ", ") + ")"},
 		cli.StringFlag{Name: flagTheme, Value: "system", Usage: "system | light | dark"},
 		cli.StringFlag{Name: flagCSSDev, Usage: "load CSS from this `dir` and live-reload it"},

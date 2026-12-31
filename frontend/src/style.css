@@ -1,0 +1,29 @@
+window { background: #f0f4f2; color: #1a2b26; }
+.window-head { background: #133b31; color: #ffffff; padding: 12px 20px; }
+.brand { font-size: 19px; font-weight: 800; }
+.connection { color: #c4e3d6; font-size: 12px; }
+.call-strip { padding: 8px 14px; background: #d5ebe0; color: #173d30; }
+.sidebar { background: #fff; border-right: 1px solid #dee8e3; }
+.sidebar-top { padding: 17px 14px 12px; }
+.heading { font-size: 20px; font-weight: 750; }
+row.chat { border-radius: 10px; margin: 2px 8px; padding: 9px; }
+row.chat:hover, row.chat.current { background: #e3f1ea; }
+.avatar { min-width: 38px; min-height: 38px; border-radius: 20px; background: #d7ebe1; color: #245748; font-weight: bold; }
+.name { font-weight: 700; }
+.preview, .date { color: #5e746c; font-size: 12px; }
+.badge { padding: 3px 7px; border-radius: 12px; background: #186c51; color: #fff; }
+.timeline { background: #e9efeb; }
+.messages { padding: 16px; }
+.chat-header, .composer { background: #fff; padding: 12px 15px; border-bottom: 1px solid #dbe6df; }
+.bubble { background: #fff; border-radius: 12px; padding: 9px 13px; }
+.bubble.mine { background: #d8f1df; }
+.notice { color: #5b3325; background: #fff0d9; padding: 8px 12px; }
+.login { background: #fff; border-radius: 20px; padding: 30px 38px; }
+.dark { background: #12221f; color: #e7f2ed; }
+.dark .window-head { background: #102e26; }
+.dark .sidebar, .dark .chat-header, .dark .composer, .dark .login { background: #182a25; color: #e7f2ed; border-color: #2a4138; }
+.dark .timeline { background: #12221d; }
+.dark row.chat:hover, .dark row.chat.current { background: #294338; }
+.dark .bubble { background: #263b33; }
+.dark .bubble.mine { background: #25503d; }
+.dark .preview, .dark .date { color: #a9beb4; }

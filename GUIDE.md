@@ -10,13 +10,15 @@ O Whats4 guarda a sessão, as conversas e as configurações em `%APPDATA%\whats
 
 ## Compilar a partir do código-fonte
 
-Instale a versão Windows do Go indicada em `go.mod` e o MSYS2. Na raiz do repositório, abra o shell **UCRT64** do MSYS2.
+Instale a versão Windows do Go indicada em `go.mod`, o Rust estável 1.92 ou posterior pelo rustup e o MSYS2. Na raiz do repositório, abra o shell **UCRT64** do MSYS2 com `cargo` no PATH.
 
 ```bash
 export PATH="$PATH:/c/Program Files/Go/bin"
 pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,pkgconf,gtk4,gobject-introspection,libjpeg-turbo,adwaita-icon-theme,gst-plugins-good,gst-libav,ffmpeg}
+rustup target add x86_64-pc-windows-gnu
 ./scripts/build.sh
 ./build/bin/Whats4/bin/Whats4.exe --fake default
+./build/bin/Whats4/bin/Whats4.exe --rust-ui --fake default
 ```
 
 O script monta o pacote portátil em `build/bin/Whats4/`. A primeira compilação do GTK pode levar vários minutos.
