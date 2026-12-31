@@ -11,7 +11,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/emoji"
+	"github.com/evertonbazu/whats4/internal/emoji"
 )
 
 // cursorName is w's own cursor name ("" without one).

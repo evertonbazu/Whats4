@@ -14,8 +14,8 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // groupSheetBackend shows a picture of the size it is told for everybody.
@@ -111,7 +111,7 @@ func newGroupSheetBackend(t *testing.T) groupSheetBackend {
 // The group part never raises the window's minimum size over what the app
 // promises, and a small window shows everything one needs in a call.
 func TestGroupCallCardFits(t *testing.T) {
-	t.Setenv("W4L_TEST_WINDOW", "701x498")
+	t.Setenv("WHATS4_TEST_WINDOW", "701x498")
 	b := newGroupSheetBackend(t)
 	all := steps(patient(stepLoaded, 3), stepOpenSlow(fake.GroupChatID))
 	for _, pc := range []int{100, 80, 150} {
@@ -212,13 +212,13 @@ func TestCallCover(t *testing.T) {
 }
 
 func TestGroupCallShots(t *testing.T) {
-	dir := os.Getenv("W4L_SHOTS_DIR")
+	dir := os.Getenv("WHATS4_SHOTS_DIR")
 	if dir == "" {
-		t.Skip("W4L_SHOTS_DIR not set")
+		t.Skip("WHATS4_SHOTS_DIR not set")
 	}
 	for _, theme := range []string{"dark", "light"} {
 		for _, size := range [][2]int{{1280, 800}, {701, 498}} {
-			t.Setenv("W4L_TEST_WINDOW", fmt.Sprintf("%dx%d", size[0], size[1]))
+			t.Setenv("WHATS4_TEST_WINDOW", fmt.Sprintf("%dx%d", size[0], size[1]))
 			b := newGroupSheetBackend(t)
 			save := func(name string, part func(u *ui) gtk.Widgetter) uiStep {
 				name = fmt.Sprintf("%s-%s-%d", name, theme, size[0])

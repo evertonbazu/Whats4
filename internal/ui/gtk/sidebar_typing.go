@@ -5,8 +5,8 @@ import (
 
 	coreglib "github.com/diamondburned/gotk4/pkg/core/glib"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // Keep transient activity separate from the last message, unread state and

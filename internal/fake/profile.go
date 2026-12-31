@@ -11,7 +11,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // GetMyBusinessProfile returns the logged-in account's business profile, or

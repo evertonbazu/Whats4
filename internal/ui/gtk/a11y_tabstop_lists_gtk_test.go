@@ -13,8 +13,8 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Exercise the window binding from a focused list row. Single-widget
@@ -184,7 +184,7 @@ func tabsKeepFocus(t *testing.T, focus func(*ui) bool) []uiStep {
 
 func TestTabStopRealKeys(t *testing.T) {
 	if !realTabKeys() {
-		t.Skip("set W4L_REAL_KEYS=1 on Hyprland to send real keys")
+		t.Skip("set WHATS4_REAL_KEYS=1 on Hyprland to send real keys")
 	}
 	setupStatus(t)
 	var tab *statusTab
@@ -290,7 +290,7 @@ func TestCommunitiesSearchTabCycle(t *testing.T) {
 
 func TestCommunitiesSearchTabCycleRealKeys(t *testing.T) {
 	if !realTabKeys() {
-		t.Skip("set W4L_REAL_KEYS=1 on Hyprland to send real keys")
+		t.Skip("set WHATS4_REAL_KEYS=1 on Hyprland to send real keys")
 	}
 	cs, details := manyCommunities(38)
 	p := &commProbe{Backend: newM5(t), results: []commResult{{cs: cs}}, details: details}

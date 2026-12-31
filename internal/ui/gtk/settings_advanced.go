@@ -6,7 +6,7 @@ package gtkui
 // the backend is a model.Reconnector). React's custom JS and ease editor
 // are dropped (spec non-goals). The startup hook "custom-css" installs
 // the saved theme colours (and follows them) and the custom CSS unless
-// WHATS4LINUX_SAFE_CSS is set.
+// WHATS4_SAFE_CSS is set.
 
 import (
 	"context"
@@ -19,8 +19,8 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // IDs of the registrations (plan Appendix A).
@@ -43,7 +43,7 @@ const (
 	advancedReconnecting = "Reconnecting…"
 	advancedReconnectErr = "Couldn't re-initialize the connection"
 	advancedConfirmTitle = "Re-initialize connection?"
-	advancedConfirmText  = "Whats4Linux disconnects from WhatsApp and connects again. Nothing is deleted: you stay logged in, and your chats, media and settings are kept."
+	advancedConfirmText  = "Whats4 disconnects from WhatsApp and connects again. Nothing is deleted: you stay logged in, and your chats, media and settings are kept."
 	advancedConfirmNo    = "Cancel"
 	advancedConfirmYes   = "Re-initialize"
 	advancedConfirmYesIx = 1

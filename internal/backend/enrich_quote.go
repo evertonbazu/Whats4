@@ -3,8 +3,8 @@ package backend
 import (
 	"os"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/store"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/store"
 	"go.mau.fi/whatsmeow/types"
 )
 

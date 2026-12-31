@@ -13,7 +13,7 @@ import (
 	coreglib "github.com/diamondburned/gotk4/pkg/core/glib"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Rows growing in place (a reaction pill, a link preview's poster, a

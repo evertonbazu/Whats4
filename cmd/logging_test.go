@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	gtkui "github.com/lugvitc/whats4linux/internal/ui/gtk"
+	"github.com/evertonbazu/whats4/internal/model"
+	gtkui "github.com/evertonbazu/whats4/internal/ui/gtk"
 )
 
 // The logger given to the backend and the WhatsApp library, and those derived

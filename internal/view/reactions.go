@@ -3,7 +3,7 @@ package view
 import (
 	"strconv"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // ReactionGroup is the senders of one emoji on a message.

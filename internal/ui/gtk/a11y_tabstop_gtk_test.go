@@ -13,7 +13,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 func TestWindowTabKeepsFocus(t *testing.T) {

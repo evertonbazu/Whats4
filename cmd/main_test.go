@@ -15,8 +15,8 @@ import (
 
 	"github.com/urfave/cli"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // parseFlags runs args (without the program name) through the root flags
@@ -222,7 +222,7 @@ func TestNewFakeBackend(t *testing.T) {
 		t.Fatalf("FetchMessages: %v %d", err, len(msgs))
 	}
 	if p, err := b.AvatarPath(ctx, fake.AliceChatID); err != nil ||
-		!strings.HasPrefix(p, filepath.Join(cache, "whats4linux", "fake", "default")) {
+		!strings.HasPrefix(p, filepath.Join(cache, "whats4", "fake", "default")) {
 		t.Fatalf("fake avatar %q %v not under the cache dir", p, err)
 	}
 	empty, err := newFakeBackend("empty", 1, 0)
@@ -245,7 +245,7 @@ func TestScreenshotSmoke(t *testing.T) {
 		t.Skip("short mode")
 	}
 	dir := t.TempDir()
-	bin := filepath.Join(dir, "w4l")
+	bin := filepath.Join(dir, "whats4")
 	build := exec.Command("go", "build", "-o", bin, "..")
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, out)

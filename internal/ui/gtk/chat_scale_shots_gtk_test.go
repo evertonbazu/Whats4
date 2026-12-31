@@ -1,11 +1,11 @@
 // Scenes of the chat area at a window size and UI scale, for the layout
 // tests of the message column, the composer bars and the scaled widgets.
-// TestChatScaleShots writes them as PNGs into $W4L_CHAT_SHOTS (skipped
+// TestChatScaleShots writes them as PNGs into $WHATS4_CHAT_SHOTS (skipped
 // without it):
 //
-//	W4L_CHAT_SHOTS=/tmp/shots go test ./internal/ui/gtk/ -run TestChatScaleShots
+//	WHATS4_CHAT_SHOTS=/tmp/shots go test ./internal/ui/gtk/ -run TestChatScaleShots
 //
-// W4L_CHAT_SHOTS_ONLY narrows the run to the scenes whose name contains it.
+// WHATS4_CHAT_SHOTS_ONLY narrows the run to the scenes whose name contains it.
 
 //go:build !race
 
@@ -22,8 +22,8 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // chatScene is the real UI on a fake scenario at a fixed window size and
@@ -91,7 +91,7 @@ func stepUIScale(percent int) []uiStep {
 // has exactly sc's size unless the UI's minimum is larger.
 func runChatScene(t *testing.T, sc chatScene, more ...uiStep) {
 	t.Helper()
-	t.Setenv("W4L_TEST_WINDOW", fmt.Sprintf("%dx%d", sc.w, sc.h))
+	t.Setenv("WHATS4_TEST_WINDOW", fmt.Sprintf("%dx%d", sc.w, sc.h))
 	theme := "light"
 	if sc.dark {
 		theme = "dark"
@@ -107,12 +107,12 @@ func runChatScene(t *testing.T, sc chatScene, more ...uiStep) {
 	runUISteps(t, sceneBackend(t, sc.scenario), Options{Theme: theme}, append(all, more...)...)
 }
 
-// shotsDir is $W4L_CHAT_SHOTS, the directory tests write their renders to,
+// shotsDir is $WHATS4_CHAT_SHOTS, the directory tests write their renders to,
 // made if it is missing; "" when it is not set (stepShot then writes
 // nothing).
 func shotsDir(t *testing.T) string {
 	t.Helper()
-	dir := os.Getenv("W4L_CHAT_SHOTS")
+	dir := os.Getenv("WHATS4_CHAT_SHOTS")
 	if dir == "" {
 		return ""
 	}
@@ -123,7 +123,7 @@ func shotsDir(t *testing.T) string {
 }
 
 // shotsDirOrTemp is shotsDir for a test that reads its render back: a
-// directory of the test's own when $W4L_CHAT_SHOTS is not set.
+// directory of the test's own when $WHATS4_CHAT_SHOTS is not set.
 func shotsDirOrTemp(t *testing.T) string {
 	t.Helper()
 	if dir := shotsDir(t); dir != "" {
@@ -203,9 +203,9 @@ func sceneMessage(u *ui, ok func(model.Message) bool) (model.Message, bool) {
 func TestChatScaleShots(t *testing.T) {
 	dir := shotsDir(t)
 	if dir == "" {
-		t.Skip("W4L_CHAT_SHOTS not set")
+		t.Skip("WHATS4_CHAT_SHOTS not set")
 	}
-	only := os.Getenv("W4L_CHAT_SHOTS_ONLY")
+	only := os.Getenv("WHATS4_CHAT_SHOTS_ONLY")
 	shot := func(name string, sc chatScene, more ...uiStep) {
 		name = name + "-" + sc.String()
 		if !strings.Contains(name, only) {
@@ -256,13 +256,13 @@ func TestChatScaleShots(t *testing.T) {
 }
 
 // The renders directory is made when it is missing: every test that writes
-// a render can be the first to run with $W4L_CHAT_SHOTS set.
+// a render can be the first to run with $WHATS4_CHAT_SHOTS set.
 func TestShotsDirIsCreated(t *testing.T) {
 	isDir := func(path string) bool {
 		st, err := os.Stat(path)
 		return err == nil && st.IsDir()
 	}
-	t.Setenv("W4L_CHAT_SHOTS", "")
+	t.Setenv("WHATS4_CHAT_SHOTS", "")
 	if got := shotsDir(t); got != "" {
 		t.Errorf("shotsDir without the variable = %q", got)
 	}
@@ -270,7 +270,7 @@ func TestShotsDirIsCreated(t *testing.T) {
 		t.Errorf("shotsDirOrTemp without the variable = %q, not a directory", got)
 	}
 	want := filepath.Join(t.TempDir(), "not", "there", "yet")
-	t.Setenv("W4L_CHAT_SHOTS", want)
+	t.Setenv("WHATS4_CHAT_SHOTS", want)
 	if got := shotsDir(t); got != want || !isDir(want) {
 		t.Errorf("shotsDir = %q (a directory: %v), want %q made", got, isDir(want), want)
 	}

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // checkV7 asserts the v7 business card table (keys, cascades) and the

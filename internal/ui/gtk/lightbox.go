@@ -10,26 +10,26 @@ package gtkui
 //
 // // Keep the viewer's pixel allocation entirely under GTK ownership.
 // // Count actual backing buffers, including those still held by a frame.
-// static gint w4l_picture_buffers;
-// static void w4l_free_picture(gpointer pixels) {
+// static gint whats4_picture_buffers;
+// static void whats4_free_picture(gpointer pixels) {
 //     g_free(pixels);
-//     g_atomic_int_dec_and_test(&w4l_picture_buffers);
+//     g_atomic_int_dec_and_test(&whats4_picture_buffers);
 // }
-// static int w4l_live_pictures(void) {
-//     return g_atomic_int_get(&w4l_picture_buffers);
+// static int whats4_live_pictures(void) {
+//     return g_atomic_int_get(&whats4_picture_buffers);
 // }
-// static void w4l_show_picture(uintptr_t picture, int w, int h, int stride, const void *src) {
+// static void whats4_show_picture(uintptr_t picture, int w, int h, int stride, const void *src) {
 //     gsize size = (gsize)stride * h;
 //     gpointer pixels = g_memdup2(src, size);
-//     g_atomic_int_inc(&w4l_picture_buffers);
-//     GBytes *bytes = g_bytes_new_with_free_func(pixels, size, w4l_free_picture, pixels);
+//     g_atomic_int_inc(&whats4_picture_buffers);
+//     GBytes *bytes = g_bytes_new_with_free_func(pixels, size, whats4_free_picture, pixels);
 //     GdkTexture *tex = gdk_memory_texture_new(w, h, GDK_MEMORY_R8G8B8A8_PREMULTIPLIED, bytes, stride);
 //     g_bytes_unref(bytes);
 //     gtk_picture_set_paintable(GTK_PICTURE((gpointer)picture), GDK_PAINTABLE(tex));
 //     g_object_unref(tex);
 // }
 //
-// static gpointer w4l_lightbox_root(void) {
+// static gpointer whats4_lightbox_root(void) {
 // 	return g_object_new(GTK_TYPE_OVERLAY, "accessible-role", GTK_ACCESSIBLE_ROLE_DIALOG, NULL);
 // }
 import "C"
@@ -47,9 +47,9 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 	"github.com/diamondburned/gotk4/pkg/pango"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // Lightbox (Lightbox.tsx, M4 Task 6): a full page over the window with
@@ -296,13 +296,13 @@ func (lb *lightbox) installPicture(d decodeResult) cachedTexture {
 	if img.W <= 0 || img.H <= 0 || img.Stride < 4*img.W || len(img.Pix)/img.Stride < img.H {
 		return cachedTexture{}
 	}
-	C.w4l_show_picture(C.uintptr_t(nativeOf(lb.pic)), C.int(img.W), C.int(img.H),
+	C.whats4_show_picture(C.uintptr_t(nativeOf(lb.pic)), C.int(img.W), C.int(img.H),
 		C.int(img.Stride), unsafe.Pointer(&img.Pix[0]))
 	runtime.KeepAlive(lb.pic)
 	return cachedTexture{W: img.W, H: img.H, Cost: img.Bytes()}
 }
 
-func livePictureBuffers() int { return int(C.w4l_live_pictures()) }
+func livePictureBuffers() int { return int(C.whats4_live_pictures()) }
 
 func newLightbox(h *Host, chat model.Chat, msg model.Message) *lightbox {
 	lb := &lightbox{h: h, chat: chat, msg: msg, nav: newMediaNav(msg), post: hostPost(h), z: fitZoom()}
@@ -326,7 +326,7 @@ func newLightbox(h *Host, chat model.Chat, msg model.Message) *lightbox {
 
 // newLightboxRoot is a GtkOverlay with the dialog accessible role.
 func newLightboxRoot() *gtk.Overlay {
-	obj := coreglib.Take(unsafe.Pointer(C.w4l_lightbox_root()))
+	obj := coreglib.Take(unsafe.Pointer(C.whats4_lightbox_root()))
 	if ov, ok := obj.Cast().(*gtk.Overlay); ok {
 		return ov
 	}
@@ -751,7 +751,6 @@ func (lb *lightbox) release() {
 	lb.closed = true
 	lb.cancel()
 	lb.loader = nil
-	noteHeapDrop()
 	if lb.relayout != 0 {
 		coreglib.SourceRemove(lb.relayout)
 		lb.relayout = 0

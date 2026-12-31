@@ -12,7 +12,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 	glibv2 "github.com/diamondburned/gotk4/pkg/glib/v2"
 
-	"github.com/lugvitc/whats4linux/internal/imaging"
+	"github.com/evertonbazu/whats4/internal/imaging"
 )
 
 // imageRequest asks the loader for a picture of a file.
@@ -420,7 +420,6 @@ func (l *mediaLoader) finish(j *loadJob, res decodeResult, err error) {
 		if l.cache != nil && !j.evicted {
 			l.cache.Add(j.key, t, t.Cost)
 		}
-		noteHeapDrop() // a decode's work buffers were freed; the cache may have evicted
 	}
 	ids := make([]uint64, 0, len(waiters))
 	for id := range waiters {

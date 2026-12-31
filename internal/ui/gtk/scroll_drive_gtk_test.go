@@ -194,10 +194,10 @@ scrollbar.vertical > range > trough > slider { min-height: 40px; }
 // every other sheet, paint its pulled end: the positive control of the
 // overshoot checks (the pull really is held past the end).
 const (
-	scrollControlClass = "w4l-test-overshoot"
+	scrollControlClass = "whats4-test-overshoot"
 	scrollControlCSS   = `
-scrolledwindow.w4l-test-overshoot > overshoot.top, scrolledwindow.w4l-test-overshoot > overshoot.bottom,
-scrolledwindow.w4l-test-overshoot > overshoot.left, scrolledwindow.w4l-test-overshoot > overshoot.right {
+scrolledwindow.whats4-test-overshoot > overshoot.top, scrolledwindow.whats4-test-overshoot > overshoot.bottom,
+scrolledwindow.whats4-test-overshoot > overshoot.left, scrolledwindow.whats4-test-overshoot > overshoot.right {
   background: #ff00ff; }
 `
 )

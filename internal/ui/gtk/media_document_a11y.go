@@ -7,7 +7,7 @@ package gtkui
 // #cgo pkg-config: gtk4
 // #include <gtk/gtk.h>
 //
-// static gpointer w4l_doc_button_box(int spacing) {
+// static gpointer whats4_doc_button_box(int spacing) {
 // 	return g_object_new(GTK_TYPE_BOX, "orientation", GTK_ORIENTATION_HORIZONTAL,
 // 		"spacing", spacing, "accessible-role", GTK_ACCESSIBLE_ROLE_BUTTON, NULL);
 // }
@@ -22,7 +22,7 @@ import (
 
 // newDocCardBox is a horizontal box with the button accessible role.
 func newDocCardBox(spacing int) *gtk.Box {
-	obj := coreglib.Take(unsafe.Pointer(C.w4l_doc_button_box(C.int(spacing))))
+	obj := coreglib.Take(unsafe.Pointer(C.whats4_doc_button_box(C.int(spacing))))
 	if b, ok := obj.Cast().(*gtk.Box); ok {
 		return b
 	}

@@ -8,7 +8,7 @@ package gtkui
 import (
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/i18n"
 )
 
 // settingsLogoutAction is the action the button activates.
@@ -16,7 +16,7 @@ const settingsLogoutAction = "app.logout"
 
 func newSettingsLogout(sc *settingsCtx) gtk.Widgetter {
 	col := newSettingsColumn("settings-logout")
-	col.Append(newSettingsParagraph(i18n.T("Logging out removes Whats4Linux from your linked devices and deletes the chats, messages and media stored on this computer. Your phone and your other devices keep them.")))
+	col.Append(newSettingsParagraph(i18n.T("Logging out removes Whats4 from your linked devices and deletes the chats, messages and media stored on this computer. Your phone and your other devices keep them.")))
 	b := gtk.NewButton()
 	b.SetLabel(i18n.T("Log out"))
 	b.AddCSSClass("settings-logout-button")

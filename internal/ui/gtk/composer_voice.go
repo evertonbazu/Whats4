@@ -14,9 +14,9 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 	"github.com/diamondburned/gotk4/pkg/pango"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/misc"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/misc"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 var iconComposerClock = iconDef{24, "M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20ZM12 4a8 8 0 1 1 0 16a8 8 0 0 1 0-16ZM11 6h2v5.6l4 4-1.4 1.4-4.6-4.6Z"}

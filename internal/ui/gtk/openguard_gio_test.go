@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Tests of the GIO content-type check (gioInert) with the real GIO guess:
@@ -18,12 +18,12 @@ import (
 
 // requireMimeDB skips the test when GIO cannot tell the types it relies on
 // (no or an old shared-mime-info). CI must not skip silently: with
-// W4L_REQUIRE_MIMEDB=1 (set it in CI, with shared-mime-info installed) a
+// WHATS4_REQUIRE_MIMEDB=1 (set it in CI, with shared-mime-info installed) a
 // missing database fails the test instead.
 func requireMimeDB(t *testing.T) {
 	t.Helper()
 	skip := t.Skipf
-	if os.Getenv("W4L_REQUIRE_MIMEDB") == "1" {
+	if os.Getenv("WHATS4_REQUIRE_MIMEDB") == "1" {
 		skip = t.Fatalf
 	}
 	for name, want := range map[string]string{

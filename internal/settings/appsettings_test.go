@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/misc"
+	"github.com/evertonbazu/whats4/internal/misc"
 )
 
 func withConfigDir(t *testing.T) string {

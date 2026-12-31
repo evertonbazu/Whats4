@@ -7,8 +7,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 func TestMessageRange(t *testing.T) {

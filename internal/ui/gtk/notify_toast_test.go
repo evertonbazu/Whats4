@@ -7,8 +7,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/notify"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/notify"
 )
 
 // toastRecorder is a notify.Toaster that records what it is asked.

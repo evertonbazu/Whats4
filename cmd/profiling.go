@@ -2,7 +2,7 @@ package cmd
 
 // profiling.go: opt-in runtime profiling for memory investigations.
 //
-//	W4L_PPROF=127.0.0.1:6060 whats4linux   # net/http/pprof on loopback only
+//	WHATS4_PPROF=127.0.0.1:6060 whats4   # net/http/pprof on loopback only
 //
 // Off by default. The pprof server only listens on a loopback address,
 // answers only requests addressed to a loopback name (a DNS-rebinding web
@@ -25,9 +25,9 @@ import (
 )
 
 // envPprof is the environment variable of the profiling hook.
-const envPprof = "W4L_PPROF"
+const envPprof = "WHATS4_PPROF"
 
-// profilingAddr validates a W4L_PPROF value: host:port where host is
+// profilingAddr validates a WHATS4_PPROF value: host:port where host is
 // "localhost" or a loopback IP (no zone) and port is 0..65535.
 func profilingAddr(v string) (string, error) {
 	v = strings.TrimSpace(v)
@@ -95,7 +95,7 @@ func profilingListenAddr() string {
 	return profiling.addr
 }
 
-// startProfiling starts the W4L_PPROF server when it is set (problems are
+// startProfiling starts the WHATS4_PPROF server when it is set (problems are
 // reported to log; the app runs anyway). stop (idempotent) shuts it down.
 func startProfiling(lookup func(string) (string, bool), log io.Writer) (stop func()) {
 	v, ok := lookup(envPprof)

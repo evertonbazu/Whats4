@@ -10,7 +10,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/i18n"
 )
 
 // Pasting into the composer (React ChatDetail.tsx onPaste): an image on

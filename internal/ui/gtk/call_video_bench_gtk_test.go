@@ -9,18 +9,18 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // TestCallVideoBench is what a video call costs the interface: 30 frames of
 // 1280x720 a second for 8 s, the CPU time, the frames the interface keeps
-// from being freed, and the resident memory. Skipped unless W4L_IDLE_BENCH
+// from being freed, and the resident memory. Skipped unless WHATS4_IDLE_BENCH
 // is set (see settings_idle_bench_gtk_test.go):
 //
-//	W4L_IDLE_BENCH=1 GSK_RENDERER=cairo go test ./internal/ui/gtk/ -run TestCallVideoBench -v
+//	WHATS4_IDLE_BENCH=1 GSK_RENDERER=cairo go test ./internal/ui/gtk/ -run TestCallVideoBench -v
 func TestCallVideoBench(t *testing.T) {
-	if os.Getenv("W4L_IDLE_BENCH") == "" {
-		t.Skip("W4L_IDLE_BENCH not set")
+	if os.Getenv("WHATS4_IDLE_BENCH") == "" {
+		t.Skip("WHATS4_IDLE_BENCH not set")
 	}
 	b, _, _, _ := camSetup(t)
 	src := callSheetFrame(1280, 720)

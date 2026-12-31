@@ -1,8 +1,8 @@
 // Screenshot actions of the Communities and Channels tabs.
 // TestCommunitiesShots runs them on the fake m5 scenario; with
-// $W4L_SHOTS_DIR set it also writes the PNGs (light and dark):
+// $WHATS4_SHOTS_DIR set it also writes the PNGs (light and dark):
 //
-//	W4L_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestCommunitiesShots
+//	WHATS4_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestCommunitiesShots
 
 //go:build !race
 
@@ -18,8 +18,8 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 var communitiesShotNames = []string{"m5-communities", "m5-community-home", "m5-channels"}
@@ -63,8 +63,8 @@ func TestCommunitiesShots(t *testing.T) {
 			)...)
 		})
 	}
-	if os.Getenv("W4L_SHOTS_DIR") != "" {
-		writeCommunitiesShots(t, os.Getenv("W4L_SHOTS_DIR"))
+	if os.Getenv("WHATS4_SHOTS_DIR") != "" {
+		writeCommunitiesShots(t, os.Getenv("WHATS4_SHOTS_DIR"))
 	}
 }
 

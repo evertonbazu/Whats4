@@ -8,10 +8,10 @@ import (
 	"path/filepath"
 )
 
-const APP_NAME = "whats4linux"
-const APP_ID = "net.lugvitc.whats4linux"
+const APP_NAME = "whats4"
+const APP_ID = "com.evertonbazu.whats4"
 
-// ConfigDir is $XDG_CONFIG_HOME/whats4linux. It is only a path: whoever
+// ConfigDir is %APPDATA%\whats4. It is only a path: whoever
 // writes into it creates it with EnsurePrivateDir (0700).
 var ConfigDir = defaultConfigDir()
 

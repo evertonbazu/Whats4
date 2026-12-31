@@ -13,9 +13,9 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/lugvitc/whats4linux/internal/fileopen"
-	"github.com/lugvitc/whats4linux/internal/misc"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fileopen"
+	"github.com/evertonbazu/whats4/internal/misc"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // bootPrefsMax bounds app_settings.json as read at boot (the settings

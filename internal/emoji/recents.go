@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"syscall"
 
-	"github.com/lugvitc/whats4linux/internal/fileopen"
+	"github.com/evertonbazu/whats4/internal/fileopen"
 )
 
 // MaxRecents is the number of recently used emojis kept (three rows of nine).

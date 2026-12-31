@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // Pure helpers of the Status tab and the story viewer (React Status.tsx).

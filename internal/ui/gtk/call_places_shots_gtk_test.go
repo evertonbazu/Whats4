@@ -1,8 +1,8 @@
 // Where calls are placed from, for looking at: the chat header, the Calls
 // tab's history and its dial page, light and dark, written into
-// $W4L_SHOTS_DIR.
+// $WHATS4_SHOTS_DIR.
 //
-//	W4L_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestCallPlacesShots
+//	WHATS4_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestCallPlacesShots
 
 //go:build !race
 
@@ -17,8 +17,8 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // callPlacesBackend is the fake m6 scenario with a call history that has
@@ -44,13 +44,13 @@ func (b callPlacesBackend) SetCallFavorite(string, bool) error { return nil }
 func (b callPlacesBackend) DeleteCalls([]string, bool) error   { return nil }
 
 func TestCallPlacesShots(t *testing.T) {
-	dir := os.Getenv("W4L_SHOTS_DIR")
+	dir := os.Getenv("WHATS4_SHOTS_DIR")
 	if dir == "" {
-		t.Skip("W4L_SHOTS_DIR not set")
+		t.Skip("WHATS4_SHOTS_DIR not set")
 	}
 	for _, theme := range []string{"dark", "light"} {
 		for _, sz := range []struct{ w, h, pc int }{{1280, 800, 100}, {701, 498, 100}, {1000, 800, 150}} {
-			t.Setenv("W4L_TEST_WINDOW", fmt.Sprintf("%dx%d", sz.w, sz.h))
+			t.Setenv("WHATS4_TEST_WINDOW", fmt.Sprintf("%dx%d", sz.w, sz.h))
 			save := func(name string) []uiStep {
 				return steps(sbStepPainted(20), uiStep{"save " + name, func(u *ui) bool {
 					path := filepath.Join(dir, fmt.Sprintf("place-%s-%s-%dx%d-%d.png", name, theme, sz.w, sz.h, sz.pc))

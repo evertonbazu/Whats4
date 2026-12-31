@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 type eventDetails struct {

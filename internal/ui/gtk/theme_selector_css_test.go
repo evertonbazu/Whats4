@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // advTestDefineColors parses the @define-color values of an embedded CSS

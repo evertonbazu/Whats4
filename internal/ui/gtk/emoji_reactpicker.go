@@ -9,10 +9,10 @@ import (
 	coreglib "github.com/diamondburned/gotk4/pkg/core/glib"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/emoji"
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/emoji"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 var iconReactFace = iconDef{24, "M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20ZM12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16ZM10 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 1 1 2.5 0ZM16.5 10a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 1 1 2.5 0ZM7 14h10a5.5 5.5 0 0 1-10 0Z"}

@@ -134,16 +134,16 @@ func jpegInfo(src jpegSource) (JPEGInfo, error) {
 // cJPEGInfo reads the headers of src (its C arguments p, n, fd). libjpeg
 // refuses an empty image itself (JERR_EMPTY_IMAGE).
 func cJPEGInfo(src jpegSource, p *C.uchar, n C.size_t, fd C.intptr_t) (JPEGInfo, error) {
-	var errbuf [C.W4L_JPEG_ERRLEN]C.char
-	var ci C.struct_w4l_jpeg_info
-	rc := C.w4l_jpeg_info(p, n, fd, &ci, &errbuf[0])
+	var errbuf [C.WHATS4_JPEG_ERRLEN]C.char
+	var ci C.struct_whats4_jpeg_info
+	rc := C.whats4_jpeg_info(p, n, fd, &ci, &errbuf[0])
 	runtime.KeepAlive(src.data)
 	runtime.KeepAlive(src.f)
 	info := JPEGInfo{Width: int(ci.w), Height: int(ci.h), CoefBytes: int64(ci.coef_bytes), FullSizeOnly: ci.full_only != 0}
 	switch rc {
-	case C.W4L_JPEG_OK:
+	case C.WHATS4_JPEG_OK:
 		return info, nil
-	case C.W4L_JPEG_UNSUPPORTED:
+	case C.WHATS4_JPEG_UNSUPPORTED:
 		return info, ErrUnsupported
 	default:
 		return JPEGInfo{}, fmt.Errorf("%w: %s", ErrInvalid, C.GoString(&errbuf[0]))
@@ -220,19 +220,19 @@ func decodeScaled(src jpegSource, minW, minH int, lim Limits) (*image.RGBA, erro
 	}
 	n, ow, oh := info.ScaledSize(minW, minH)
 	img := image.NewRGBA(image.Rect(0, 0, ow, oh))
-	var errbuf [C.W4L_JPEG_ERRLEN]C.char
-	rc := C.w4l_jpeg_decode(p, ln, fd, C.int(n), C.long(lim.MaxMemory), C.int(lim.MaxScans),
+	var errbuf [C.WHATS4_JPEG_ERRLEN]C.char
+	rc := C.whats4_jpeg_decode(p, ln, fd, C.int(n), C.long(lim.MaxMemory), C.int(lim.MaxScans),
 		(*C.uchar)(unsafe.Pointer(&img.Pix[0])), C.int(ow), C.int(oh), C.int(img.Stride), &errbuf[0])
 	runtime.KeepAlive(src.data)
 	runtime.KeepAlive(src.f)
 	switch rc {
-	case C.W4L_JPEG_OK:
+	case C.WHATS4_JPEG_OK:
 		return img, nil
-	case C.W4L_JPEG_UNSUPPORTED:
+	case C.WHATS4_JPEG_UNSUPPORTED:
 		return nil, ErrUnsupported
-	case C.W4L_JPEG_LIMIT:
+	case C.WHATS4_JPEG_LIMIT:
 		return nil, fmt.Errorf("%w: %s", ErrTooLarge, C.GoString(&errbuf[0]))
-	case C.W4L_JPEG_MISMATCH:
+	case C.WHATS4_JPEG_MISMATCH:
 		return nil, fmt.Errorf("%w: unexpected scaled size", ErrInvalid)
 	default:
 		return nil, fmt.Errorf("%w: %s", ErrInvalid, C.GoString(&errbuf[0]))

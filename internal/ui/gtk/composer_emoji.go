@@ -5,7 +5,7 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // The composer side of the ":" emoji suggestions (emojipopup.go). Only

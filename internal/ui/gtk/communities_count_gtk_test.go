@@ -8,7 +8,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // TestCommunityRowCountFollowsHome: the list row counts what the home

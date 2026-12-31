@@ -16,31 +16,35 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/glib/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
+	"golang.org/x/sys/windows"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Saving and opening media (M4 Task 5, R-M4-3 and R-M4-7). The bubble's
-// download buttons save into the XDG Downloads folder under the suggested
+// download buttons save into the Windows Downloads folder under the suggested
 // name and ask with a save dialog only on a name clash (React
 // DownloadImageToFile); "Save as…" in the message menu always asks.
 // Documents open with the desktop's handler (GtkFileLauncher, which uses
-// the OpenURI portal when sandboxed) only when the open guard
+// the default Windows application) only when the open guard
 // (openguard.go) finds them inert; anything else is saved instead. Every backend call and file access runs off the main
 // thread; the UI goes through FetchMedia before it touches a LocalPath.
 
 const (
-	maxSaveNameBytes = 255 // longest file name on Linux file systems
+	maxSaveNameBytes = 255 // conservative limit for a file name
 	fallbackSaveName = "download"
 )
 
 // Seams for tests: the Downloads folder lookup, the save dialog and the
-// file launcher never reach a portal in tests.
+// file launcher never open external programs in tests.
 var (
-	xdgDownloadDir = func() string { return glib.GetUserSpecialDir(glib.UserDirectoryDownload) }
-	userHomeDir    = os.UserHomeDir
-	isDirectory    = func(p string) bool {
+	systemDownloadsDir = func() string {
+		path, _ := windows.KnownFolderPath(windows.FOLDERID_Downloads, 0)
+		return path
+	}
+	userHomeDir = os.UserHomeDir
+	isDirectory = func(p string) bool {
 		fi, err := os.Stat(p)
 		return err == nil && fi.IsDir()
 	}
@@ -62,11 +66,11 @@ var errNoSaveDir = errors.New("gtkui: no downloads folder")
 // errNotLocal: the dialog chose a location without a local path.
 var errNotLocal = errors.New("gtkui: chosen file has no local path")
 
-// downloadsDir is the XDG Downloads folder, else $HOME/Downloads, else the
+// downloadsDir is the Windows Downloads folder, else $HOME/Downloads, else the
 // home directory ("" without one). Blocking I/O (Stat): never on the main
 // thread.
 func downloadsDir() string {
-	if d := xdgDownloadDir(); d != "" && filepath.IsAbs(d) && isDirectory(d) {
+	if d := systemDownloadsDir(); d != "" && filepath.IsAbs(d) && isDirectory(d) {
 		return filepath.Clean(d)
 	}
 	home, err := userHomeDir()

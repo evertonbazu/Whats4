@@ -1,7 +1,6 @@
 package gtkui
 
-// Settings → General (React GeneralSettingsScreen.tsx): start at login,
-// minimize to tray, language, font size, the zoom hint, and the GSK
+// Settings → General: minimize to tray, language, font size, and the GSK
 // renderer (applies after a restart).
 
 import (
@@ -10,9 +9,9 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 func newSettingsGeneral(sc *settingsCtx) gtk.Widgetter {
@@ -23,16 +22,9 @@ func newSettingsGeneral(sc *settingsCtx) gtk.Widgetter {
 
 func settingsGeneralRows(*Host) []settingsRow {
 	var rows []settingsRow
-	if linuxDesktop {
-		rows = append(rows, settingsToggleRow("start-at-login", i18n.Tf("Start %s at login", appName), "",
-			func(s model.Settings) bool { return s.StartAtLogin },
-			func(s *model.Settings, on bool) { s.StartAtLogin = on }, settingsToggleOpts{errText: startAtLoginSaveError}))
-	}
-	if linuxDesktop || startNativeTray != nil {
-		rows = append(rows, settingsToggleRow("minimize-to-tray", i18n.T("Minimize to system tray"), i18n.Tf("Keep %s running when you close the window", appName),
-			func(s model.Settings) bool { return s.MinimizeToTray },
-			func(s *model.Settings, on bool) { s.MinimizeToTray = on }, settingsToggleOpts{}))
-	}
+	rows = append(rows, settingsToggleRow("minimize-to-tray", i18n.T("Minimize to system tray"), i18n.Tf("Keep %s running when you close the window", appName),
+		func(s model.Settings) bool { return s.MinimizeToTray },
+		func(s *model.Settings, on bool) { s.MinimizeToTray = on }, settingsToggleOpts{}))
 
 	langs := i18n.Languages()
 	names := make([]string, len(langs))

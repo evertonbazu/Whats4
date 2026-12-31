@@ -24,8 +24,8 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // atspiScript queries this process's accessibility tree. Commands:
@@ -624,10 +624,10 @@ func hyprKey(ctx context.Context, class, key string) {
 // Real key events (Hyprland send_shortcut) through a ListBox list: arrows
 // move the focus without selecting a row, Enter still opens it.
 // send_shortcut briefly moves the desktop's keyboard focus to the test
-// window, so it only runs when asked for (W4L_REAL_KEYS=1).
+// window, so it only runs when asked for (WHATS4_REAL_KEYS=1).
 func TestListBoxRealKeysDoNotSelect(t *testing.T) {
-	if os.Getenv("W4L_REAL_KEYS") != "1" {
-		t.Skip("set W4L_REAL_KEYS=1 to send real keys through Hyprland")
+	if os.Getenv("WHATS4_REAL_KEYS") != "1" {
+		t.Skip("set WHATS4_REAL_KEYS=1 to send real keys through Hyprland")
 	}
 	if os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") == "" {
 		t.Skip("not on Hyprland")

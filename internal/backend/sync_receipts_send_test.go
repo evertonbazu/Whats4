@@ -13,9 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/textfmt"
-	"github.com/lugvitc/whats4linux/shared/socket"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/textfmt"
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/proto/waHistorySync"
@@ -608,58 +607,6 @@ func TestMentionJIDs(t *testing.T) {
 	}
 	if got := mergeMentions([]string{"a", "", "b"}, []string{"b", "c"}); !reflect.DeepEqual(got, []string{"a", "b", "c"}) {
 		t.Errorf("mergeMentions = %v", got)
-	}
-}
-
-// fakeTray is an in-memory tray socket.
-type fakeTray struct {
-	mu   sync.Mutex
-	sent []string
-}
-
-func (f *fakeTray) SetCommandHandler(socket.CommandHandler) {}
-func (f *fakeTray) Listen() error                           { return nil }
-func (f *fakeTray) Serve() error                            { return errors.New("stopped") }
-func (f *fakeTray) SendCommand(cmd string) error {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	f.sent = append(f.sent, cmd)
-	return nil
-}
-func (f *fakeTray) Close() error { return nil }
-
-// B-tray: StartTray runs once; Close shuts the tray down.
-func TestStartTrayOnce(t *testing.T) {
-	b, _ := newTestBackend(t)
-	tray := &fakeTray{}
-	helpers := 0
-	b.newTraySocket = func() (traySocket, error) { return tray, nil }
-	b.startSystray = func([]string) error { helpers++; return errors.New("no helper binary") }
-	if err := b.StartTray(nil); !errors.Is(err, ErrTrayHelper) {
-		t.Fatalf("helper failure: %v", err)
-	}
-	if err := b.StartTray(nil); !errors.Is(err, ErrTrayStarted) {
-		t.Fatalf("second StartTray: %v", err)
-	}
-	if helpers != 1 {
-		t.Fatalf("helper started %d times", helpers)
-	}
-	withSettings(t)
-	if err := b.SetNotificationsEnabled(false); err != nil {
-		t.Fatal(err)
-	}
-	if err := b.Close(); err != nil {
-		t.Fatal(err)
-	}
-	tray.mu.Lock()
-	defer tray.mu.Unlock()
-	if !reflect.DeepEqual(tray.sent, []string{trayNotifStateOff, "shutdown"}) {
-		t.Fatalf("tray commands %v", tray.sent)
-	}
-	b2, _ := newTestBackend(t)
-	b2.newTraySocket = func() (traySocket, error) { return nil, errors.New("in use") }
-	if err := b2.StartTray(nil); err == nil {
-		t.Fatal("socket error swallowed")
 	}
 }
 

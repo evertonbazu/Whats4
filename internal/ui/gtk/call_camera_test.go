@@ -3,7 +3,7 @@ package gtkui
 import (
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // The card's view of our camera through the states of a call.

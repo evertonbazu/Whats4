@@ -11,7 +11,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/graphene"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 // Where real popups land, as the compositor placed them, in a floating
@@ -43,7 +43,7 @@ func popPointIn(u *ui, w gtk.Widgetter, x, y int) image.Point {
 func TestMenuButtonsOpenUpwardsInsideWindow(t *testing.T) {
 	for _, size := range popWindowSizes {
 		t.Run(size, func(t *testing.T) {
-			t.Setenv("W4L_TEST_WINDOW", size)
+			t.Setenv("WHATS4_TEST_WINDOW", size)
 			twoVoiceSources(t) // a short recording source menu: room for it above and below
 			bad := &popProblems{}
 			defer bad.report(t)

@@ -52,16 +52,16 @@ package gtkui
 // #include <stdint.h>
 // #include <gtk/gtk.h>
 //
-// static GtkWidget *w4l_widget(uintptr_t p) { return GTK_WIDGET((gpointer)p); }
+// static GtkWidget *whats4_widget(uintptr_t p) { return GTK_WIDGET((gpointer)p); }
 //
-// static gboolean w4l_is_popover(GtkWidget *w) { return GTK_IS_POPOVER(w); }
+// static gboolean whats4_is_popover(GtkWidget *w) { return GTK_IS_POPOVER(w); }
 //
-// static void w4l_clear_draw_func(GtkWidget *w) {
+// static void whats4_clear_draw_func(GtkWidget *w) {
 // 	if (GTK_IS_DRAWING_AREA(w))
 // 		gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(w), NULL, NULL, NULL);
 // }
 //
-// static void w4l_disconnect_closure(gpointer obj, gpointer closure) {
+// static void whats4_disconnect_closure(gpointer obj, gpointer closure) {
 // 	g_signal_handlers_disconnect_matched(obj, G_SIGNAL_MATCH_CLOSURE, 0, 0, (GClosure *)closure, NULL, NULL);
 // }
 import "C"
@@ -85,17 +85,17 @@ func releaseGoHandlers(root gtk.Widgetter) {
 		return
 	}
 	w := gtk.BaseWidget(root)
-	releaseWidgetHandlers(C.w4l_widget(C.uintptr_t(coreglib.InternObject(w).Native())))
+	releaseWidgetHandlers(C.whats4_widget(C.uintptr_t(coreglib.InternObject(w).Native())))
 }
 
 func releaseWidgetHandlers(w *C.GtkWidget) {
-	if C.w4l_is_popover(w) != C.FALSE {
+	if C.whats4_is_popover(w) != C.FALSE {
 		return // maybe shared; see the file comment
 	}
 	disconnectGoClosures(unsafe.Pointer(w))
 	// gotk4 keeps a draw func in its global registry until GTK drops it:
 	// replacing it frees the Go func (and what it captures) now.
-	C.w4l_clear_draw_func(w)
+	C.whats4_clear_draw_func(w)
 	// The controller list model is the only public way to enumerate a
 	// widget's controllers; GTK's extra bookkeeping for it ends when the
 	// model is freed (right below).
@@ -121,7 +121,7 @@ func disconnectGoClosures(obj unsafe.Pointer) {
 	}
 	reg := box.Closures()
 	reg.RangeSignals(func(gclosure unsafe.Pointer, _ *closure.FuncStack) bool {
-		C.w4l_disconnect_closure(C.gpointer(obj), C.gpointer(gclosure))
+		C.whats4_disconnect_closure(C.gpointer(obj), C.gpointer(gclosure))
 		reg.Delete(gclosure)
 		return true
 	})
@@ -145,7 +145,7 @@ type widgetKeep struct{ v any }
 // Go value instead of a GClosure's. That address stays taken for as long as
 // the entry holds the value, so no GClosure can have it. Main thread only.
 func keepWithWidget(w gtk.Widgetter, v any) bool {
-	obj := C.w4l_widget(C.uintptr_t(coreglib.InternObject(gtk.BaseWidget(w)).Native()))
+	obj := C.whats4_widget(C.uintptr_t(coreglib.InternObject(gtk.BaseWidget(w)).Native()))
 	box := intern.TryGet(unsafe.Pointer(obj))
 	runtime.KeepAlive(w)
 	if box == nil {

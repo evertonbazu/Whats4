@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // The bubble cap's breakpoint is in px of the unscaled UI: a window shows

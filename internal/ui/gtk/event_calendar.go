@@ -9,9 +9,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/misc"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/misc"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // RFC 5545 uses CRLF and folds long content lines at UTF-8 boundaries.
@@ -37,9 +37,9 @@ func eventCalendar(ev model.CalendarEvent, now time.Time) string {
 	stamp := func(t time.Time) string { return t.UTC().Format("20060102T150405Z") }
 	line("BEGIN:VCALENDAR")
 	line("VERSION:2.0")
-	line("PRODID:-//Whats4Linux//Events//EN")
+	line("PRODID:-//Whats4//Events//EN")
 	line("BEGIN:VEVENT")
-	line(fmt.Sprintf("UID:%x@whats4linux", sha256.Sum256([]byte(eventKey(ev)))))
+	line(fmt.Sprintf("UID:%x@whats4", sha256.Sum256([]byte(eventKey(ev)))))
 	line("DTSTAMP:" + stamp(now))
 	line("DTSTART:" + stamp(ev.StartAt))
 	if !ev.EndAt.IsZero() {

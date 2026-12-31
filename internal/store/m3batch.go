@@ -1,7 +1,7 @@
 package store
 
 import (
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Batch reads for M3's enrichers (quotes, link previews): one query per

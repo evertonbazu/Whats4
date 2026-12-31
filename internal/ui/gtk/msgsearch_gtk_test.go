@@ -21,8 +21,8 @@ import (
 	"github.com/diamondburned/gotk4/pkg/glib/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 const searchChat = "alice@s.whatsapp.net"
@@ -836,8 +836,8 @@ func TestSearchEscapeOrder(t *testing.T) {
 // TestSearchEscapeRealKeys sends real Escapes through Hyprland: the
 // sender popover closes first, then the panel; the reply stays.
 func TestSearchEscapeRealKeys(t *testing.T) {
-	if os.Getenv("W4L_REAL_KEYS") != "1" {
-		t.Skip("set W4L_REAL_KEYS=1 to send real keys through Hyprland")
+	if os.Getenv("WHATS4_REAL_KEYS") != "1" {
+		t.Skip("set WHATS4_REAL_KEYS=1 to send real keys through Hyprland")
 	}
 	if os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") == "" {
 		t.Skip("not on Hyprland")

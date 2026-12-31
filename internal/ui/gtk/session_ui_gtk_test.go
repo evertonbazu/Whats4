@@ -13,8 +13,8 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // I7: the confirmation offers Cancel (default, Escape) and Log out.
@@ -63,8 +63,8 @@ func TestSessionRulesGTK(t *testing.T) {
 			return
 		}
 		app.ConnectShutdown(u.shutdown)
-		if u.window.Title() != "Whats4Linux" || !hasLabel(u.content, "Whats4Linux") {
-			fail("window and welcome pane must identify Whats4Linux")
+		if u.window.Title() != "Whats4" || !hasLabel(u.content, "Whats4") {
+			fail("window and welcome pane must identify Whats4")
 			return
 		}
 		deadline := time.Now().Add(20 * time.Second)

@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Call is a call_history row. EndedAt is zero while the call is ongoing.

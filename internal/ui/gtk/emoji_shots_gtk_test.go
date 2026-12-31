@@ -1,12 +1,12 @@
 // Emoji tray and reaction picker gallery (M3 Task 10). Like
 // sidebar_shots_gtk_test.go it runs the real UI, here on the fake "m3"
 // scenario, opens the popover through the registered screenshot actions
-// and composites it onto the window image. Without $W4L_SHOTS_DIR it
+// and composites it onto the window image. Without $WHATS4_SHOTS_DIR it
 // skips:
 //
-//	W4L_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestEmojiShots
+//	WHATS4_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestEmojiShots
 //
-// W4L_SHOTS_ONLY=<substring> takes only the matching files.
+// WHATS4_SHOTS_ONLY=<substring> takes only the matching files.
 
 //go:build !race
 
@@ -25,7 +25,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 // emojiShot is one gallery image: action names the screenshot action
@@ -45,9 +45,9 @@ func composerPop(h *Host) *gtk.Popover {
 func reactPop(h *Host) *gtk.Popover { return reactionPickerOf(h).pop }
 
 func TestEmojiShots(t *testing.T) {
-	dir := os.Getenv("W4L_SHOTS_DIR")
+	dir := os.Getenv("WHATS4_SHOTS_DIR")
 	if dir == "" {
-		t.Skip("W4L_SHOTS_DIR not set")
+		t.Skip("WHATS4_SHOTS_DIR not set")
 	}
 	testUI(t)
 	prev := emojiStatePath
@@ -65,7 +65,7 @@ func TestEmojiShots(t *testing.T) {
 		emojiShot{"m3-emoji-tones-light.png", "light", fake.M3DirectID, "m3-emoji-tones", composerPop},
 		emojiShot{"m3-reaction-picker-full-light.png", "light", fake.M3GroupID, "m3-react-full", reactPop},
 	)
-	only := os.Getenv("W4L_SHOTS_ONLY") // substring of the file names to take
+	only := os.Getenv("WHATS4_SHOTS_ONLY") // substring of the file names to take
 	for _, sh := range shots {
 		if only != "" && !strings.Contains(sh.file, only) {
 			continue

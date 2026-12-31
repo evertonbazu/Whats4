@@ -1,8 +1,8 @@
 // Screenshot harness for the media player (M4 Task 4). It runs the real UI
-// on the fake "m4" scenario and writes PNGs into $W4L_SHOTS_DIR; without
+// on the fake "m4" scenario and writes PNGs into $WHATS4_SHOTS_DIR; without
 // it the test skips.
 //
-//	W4L_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestM4PlayerShots
+//	WHATS4_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestM4PlayerShots
 //
 // m4-player-*: Leo Park's chat scrolled to the GIF, with the GIF rested
 // on its first frame (gif-first-frame), the video placeholder, the voice
@@ -23,13 +23,13 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 func TestM4PlayerShots(t *testing.T) {
-	dir := os.Getenv("W4L_SHOTS_DIR")
+	dir := os.Getenv("WHATS4_SHOTS_DIR")
 	if dir == "" {
-		t.Skip("W4L_SHOTS_DIR not set")
+		t.Skip("WHATS4_SHOTS_DIR not set")
 	}
 	testUI(t)
 	if err := os.MkdirAll(dir, 0o755); err != nil {

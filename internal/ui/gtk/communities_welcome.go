@@ -3,7 +3,7 @@ package gtkui
 import (
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/i18n"
 )
 
 // communitiesWelcomeID is the content page shown while the Communities

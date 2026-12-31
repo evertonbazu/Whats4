@@ -10,7 +10,7 @@ package gtkui
 #include <gtk/gtk.h>
 #include <gdk/win32/gdkwin32.h>
 
-static void w4l_titlebar_theme(uintptr_t window, gboolean dark) {
+static void whats4_titlebar_theme(uintptr_t window, gboolean dark) {
 	GdkSurface *surface = gtk_native_get_surface(GTK_NATIVE((gpointer)window));
 	if (!surface || !GDK_IS_WIN32_SURFACE(surface)) return;
 	HWND hwnd = gdk_win32_surface_get_handle(surface);
@@ -53,6 +53,6 @@ func init() {
 		if dark {
 			enabled = 1
 		}
-		C.w4l_titlebar_theme(C.uintptr_t(glib.InternObject(window).Native()), enabled)
+		C.whats4_titlebar_theme(C.uintptr_t(glib.InternObject(window).Native()), enabled)
 	}
 }

@@ -3,16 +3,17 @@
 package gtkui
 
 import (
-	"github.com/diamondburned/gotk4/pkg/gtk/v4"
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
 	"os"
 	"testing"
+
+	"github.com/diamondburned/gotk4/pkg/gtk/v4"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 func TestConversationContactFromGroup(t *testing.T) {
 	setupChatInfo(t)
-	dir := os.Getenv("W4L_FORWARD_SHOTS")
+	dir := os.Getenv("WHATS4_FORWARD_SHOTS")
 	runUISteps(t, newM5(t), Options{Theme: "dark", Width: 1200, Height: 850}, steps(
 		patient(stepLoaded, 3), stepSelf, stepOpenSlow(fake.M5GroupID),
 		uiStep{"open contact over group", func(u *ui) bool {

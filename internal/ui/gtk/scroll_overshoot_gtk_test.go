@@ -1,6 +1,6 @@
 // GTK display tests of what a scrolled window paints at an end it is pulled
 // past (see sidebar_gtk_test.go for why they skip -race). With
-// W4L_SHOTS_DIR set, a picture of every pulled end is written there.
+// WHATS4_SHOTS_DIR set, a picture of every pulled end is written there.
 
 //go:build !race
 
@@ -17,8 +17,8 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // overGrey is c's brightness (0–255) over mid grey: a scrolled window
@@ -254,7 +254,7 @@ func overshootSteps(e scrollEdge, theme, tmp, shots string) []uiStep {
 // tracks its width. The message list shows its own soft glow, the same at
 // both ends. In both themes.
 func TestOvershootPaintsNoThemeGlow(t *testing.T) {
-	shots := os.Getenv("W4L_SHOTS_DIR")
+	shots := os.Getenv("WHATS4_SHOTS_DIR")
 	chat := fake.M5GroupID
 	chatList := func(u *ui) *gtk.ScrolledWindow {
 		return findScrolled(u.sidebar.Root, func(sw *gtk.ScrolledWindow) bool { return sw.HasCSSClass("chat-list-scroll") })
@@ -319,7 +319,7 @@ func TestOvershootPaintsNoThemeGlow(t *testing.T) {
 	}
 	for _, theme := range []string{"dark", "light"} {
 		t.Run(theme, func(t *testing.T) {
-			t.Setenv("W4L_TEST_WINDOW", "1000x640") // lists longer than their views, whatever the compositor's tile
+			t.Setenv("WHATS4_TEST_WINDOW", "1000x640") // lists longer than their views, whatever the compositor's tile
 			testUI(t)
 			useScrollProbe(t)
 			tmp := t.TempDir()

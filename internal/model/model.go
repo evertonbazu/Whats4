@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/textfmt"
+	"github.com/evertonbazu/whats4/internal/textfmt"
 )
 
 // EntityType is the kind of a formatted text range (see textfmt).

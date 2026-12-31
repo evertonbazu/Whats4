@@ -6,7 +6,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/lugvitc/whats4linux/internal/textfmt"
+	"github.com/evertonbazu/whats4/internal/textfmt"
 )
 
 func pn(user string) string { return user + "@s.whatsapp.net" }

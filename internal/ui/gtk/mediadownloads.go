@@ -9,8 +9,8 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/core/glib"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Download coordinator (R-M4-3): images, stickers and GIFs auto-download

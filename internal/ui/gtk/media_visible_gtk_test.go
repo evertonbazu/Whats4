@@ -8,7 +8,7 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // TestGIFBudgetOnlyVisible: a mapped GIF outside the scrolled window's

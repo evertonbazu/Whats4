@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // These snapshots are suggestions only. Never use disk data to authorize

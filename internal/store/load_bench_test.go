@@ -8,15 +8,15 @@ import (
 
 // TestStoreLoadMemory measures the Go heap of opening a database copy and
 // loading what the UI shows first: the chat list, then the newest page of
-// the 20 busiest chats. Skipped unless W4L_STORE_BENCH_DB names a copy of
+// the 20 busiest chats. Skipped unless WHATS4_STORE_BENCH_DB names a copy of
 // a data.db (never the live one: the store writes its schema):
 //
-//	sqlite3 -readonly ~/.config/whats4linux/data.db ".backup /tmp/x/data.db"
-//	W4L_STORE_BENCH_DB=/tmp/x/data.db go test ./internal/store/ -run TestStoreLoadMemory -v
+//	sqlite3 -readonly ~/.config/whats4/data.db ".backup /tmp/x/data.db"
+//	WHATS4_STORE_BENCH_DB=/tmp/x/data.db go test ./internal/store/ -run TestStoreLoadMemory -v
 func TestStoreLoadMemory(t *testing.T) {
-	path := os.Getenv("W4L_STORE_BENCH_DB")
+	path := os.Getenv("WHATS4_STORE_BENCH_DB")
 	if path == "" {
-		t.Skip("W4L_STORE_BENCH_DB not set")
+		t.Skip("WHATS4_STORE_BENCH_DB not set")
 	}
 	snap := func() runtime.MemStats {
 		var ms runtime.MemStats

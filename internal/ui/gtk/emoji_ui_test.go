@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/emoji"
-	"github.com/lugvitc/whats4linux/internal/misc"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/emoji"
+	"github.com/evertonbazu/whats4/internal/misc"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 func TestTrayColumns(t *testing.T) {

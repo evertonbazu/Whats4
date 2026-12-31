@@ -23,8 +23,8 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // writeGalleryPNG writes a w×h PNG and returns its path.
@@ -320,16 +320,16 @@ func TestGalleryGridAdapts(t *testing.T) {
 }
 
 // TestRealAccountFixShots writes the W2-B screenshots (light and dark)
-// into $W4L_SHOTS_DIR: the gallery at the default size, the gallery with
+// into $WHATS4_SHOTS_DIR: the gallery at the default size, the gallery with
 // real-account-shaped media (no embedded thumbnails; downloaded, expired,
 // failed and video tiles) and group info in a 975 px window (the panel
 // overlays the chat instead of being clipped).
 //
-//	W4L_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestRealAccountFixShots
+//	WHATS4_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestRealAccountFixShots
 func TestRealAccountFixShots(t *testing.T) {
-	dir := os.Getenv("W4L_SHOTS_DIR")
+	dir := os.Getenv("WHATS4_SHOTS_DIR")
 	if dir == "" {
-		t.Skip("W4L_SHOTS_DIR not set")
+		t.Skip("WHATS4_SHOTS_DIR not set")
 	}
 	testUI(t)
 	setupGallery(t)

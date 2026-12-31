@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/textfmt"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/textfmt"
 )
 
 // checkV6 asserts the v6 star table, its index and the view-once column.

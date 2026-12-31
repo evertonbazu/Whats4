@@ -17,9 +17,9 @@ typedef struct {
  GActionGroup *actions;
 } W4LTray;
 
-enum { W4L_NOTIFY=WM_APP+1, W4L_SHOW=1, W4L_HIDE, W4L_QUIT };
+enum { WHATS4_NOTIFY=WM_APP+1, WHATS4_SHOW=1, WHATS4_HIDE, WHATS4_QUIT };
 
-static LRESULT CALLBACK w4l_tray_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+static LRESULT CALLBACK whats4_tray_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
  W4LTray *t=(W4LTray*)GetWindowLongPtrW(hwnd, GWLP_USERDATA);
  if(!t) return DefWindowProcW(hwnd,msg,wp,lp);
  if(msg == t->restart && t->restart != 0) {
@@ -30,9 +30,9 @@ static LRESULT CALLBACK w4l_tray_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
   return 0;
  }
  if(msg==WM_CLOSE) return 0;
- if(msg!=W4L_NOTIFY) return DefWindowProcW(hwnd,msg,wp,lp);
+ if(msg!=WHATS4_NOTIFY) return DefWindowProcW(hwnd,msg,wp,lp);
  UINT item=0;
- if(lp==WM_LBUTTONUP) item=W4L_SHOW;
+ if(lp==WM_LBUTTONUP) item=WHATS4_SHOW;
  if(lp==WM_RBUTTONUP) {
   POINT pt;
   if(!GetCursorPos(&pt)) return 0;
@@ -40,13 +40,13 @@ static LRESULT CALLBACK w4l_tray_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
   item=TrackPopupMenu(t->menu,TPM_RETURNCMD|TPM_RIGHTBUTTON,pt.x,pt.y,0,hwnd,NULL);
   PostMessageW(hwnd,WM_NULL,0,0);
  }
- if(item==W4L_SHOW) g_action_group_activate_action(t->actions,"tray-show",NULL);
- if(item==W4L_HIDE) g_action_group_activate_action(t->actions,"tray-hide",NULL);
- if(item==W4L_QUIT) g_action_group_activate_action(t->actions,"tray-quit",NULL);
+ if(item==WHATS4_SHOW) g_action_group_activate_action(t->actions,"tray-show",NULL);
+ if(item==WHATS4_HIDE) g_action_group_activate_action(t->actions,"tray-hide",NULL);
+ if(item==WHATS4_QUIT) g_action_group_activate_action(t->actions,"tray-quit",NULL);
  return 0;
 }
 
-static void w4l_tray_free(W4LTray *t) {
+static void whats4_tray_free(W4LTray *t) {
  if(t->icon.hWnd) {
   SetWindowLongPtrW(t->icon.hWnd,GWLP_USERDATA,0);
   Shell_NotifyIconW(NIM_DELETE,&t->icon);
@@ -56,36 +56,36 @@ static void w4l_tray_free(W4LTray *t) {
  g_free(t);
 }
 
-static W4LTray *w4l_tray_new(uintptr_t app, const WCHAR *show, const WCHAR *hide, const WCHAR *quit) {
+static W4LTray *whats4_tray_new(uintptr_t app, const WCHAR *show, const WCHAR *hide, const WCHAR *quit) {
  HINSTANCE instance=GetModuleHandleW(NULL);
  WNDCLASSW cls={0};
  cls.hInstance=instance;
- cls.lpfnWndProc=w4l_tray_proc;
- cls.lpszClassName=L"Whats4LinuxTray";
+ cls.lpfnWndProc=whats4_tray_proc;
+ cls.lpszClassName=L"Whats4Tray";
  if(!RegisterClassW(&cls) && GetLastError()!=ERROR_CLASS_ALREADY_EXISTS) return NULL;
  W4LTray *t=g_new0(W4LTray,1);
  t->actions=G_ACTION_GROUP((gpointer)app);
  t->restart=RegisterWindowMessageW(L"TaskbarCreated");
  t->menu=CreatePopupMenu();
- if(!t->menu || !AppendMenuW(t->menu,MF_STRING,W4L_SHOW,show) ||
-    !AppendMenuW(t->menu,MF_STRING,W4L_HIDE,hide) ||
+ if(!t->menu || !AppendMenuW(t->menu,MF_STRING,WHATS4_SHOW,show) ||
+    !AppendMenuW(t->menu,MF_STRING,WHATS4_HIDE,hide) ||
     !AppendMenuW(t->menu,MF_SEPARATOR,0,NULL) ||
-    !AppendMenuW(t->menu,MF_STRING,W4L_QUIT,quit)) goto fail;
+    !AppendMenuW(t->menu,MF_STRING,WHATS4_QUIT,quit)) goto fail;
  t->icon.cbSize=sizeof(t->icon);
  t->icon.uID=1;
  t->icon.uFlags=NIF_ICON|NIF_MESSAGE|NIF_TIP;
- t->icon.uCallbackMessage=W4L_NOTIFY;
+ t->icon.uCallbackMessage=WHATS4_NOTIFY;
  t->icon.hIcon=LoadImageW(instance,MAKEINTRESOURCEW(1),IMAGE_ICON,
      GetSystemMetrics(SM_CXSMICON),GetSystemMetrics(SM_CYSMICON),LR_SHARED);
  if(!t->icon.hIcon) goto fail;
- lstrcpyW(t->icon.szTip,L"Whats4Linux");
+ lstrcpyW(t->icon.szTip,L"Whats4");
  t->icon.hWnd=CreateWindowExW(WS_EX_TOOLWINDOW,cls.lpszClassName,L"",WS_POPUP,
                               0,0,0,0,NULL,NULL,instance,NULL);
  if(!t->icon.hWnd) goto fail;
  SetWindowLongPtrW(t->icon.hWnd,GWLP_USERDATA,(LONG_PTR)t);
  if(Shell_NotifyIconW(NIM_ADD,&t->icon)) return t;
 fail:
- w4l_tray_free(t);
+ whats4_tray_free(t);
  return NULL;
 }
 */
@@ -100,18 +100,16 @@ import (
 	"github.com/diamondburned/gotk4/pkg/glib/v2"
 	"golang.org/x/sys/windows"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
 )
-
-func init() { startNativeTray = windowsTray }
 
 func windowsTray(u *ui) func() {
 	label := func(s string) *C.WCHAR {
 		p, _ := windows.UTF16PtrFromString(s)
 		return (*C.WCHAR)(unsafe.Pointer(p))
 	}
-	tray := C.w4l_tray_new(C.uintptr_t(coreglib.InternObject(u.app).Native()),
+	tray := C.whats4_tray_new(C.uintptr_t(coreglib.InternObject(u.app).Native()),
 		label(i18n.T("Show")), label(i18n.T("Hide")), label(i18n.T("Quit")))
 	if tray == nil {
 		log.Print("Windows notification icon unavailable, closing the window will quit")
@@ -140,7 +138,7 @@ func windowsTray(u *ui) func() {
 	}
 	u.trayRunning = true
 	return func() {
-		C.w4l_tray_free(tray)
+		C.whats4_tray_free(tray)
 		for name := range commands {
 			u.app.RemoveAction(name)
 		}

@@ -12,8 +12,8 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Files picked with a slow GIF show at once; the GIF is converted in its

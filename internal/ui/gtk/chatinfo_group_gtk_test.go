@@ -10,7 +10,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/glib/v2"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 // aboutSectionOf is the open panel's group description section.

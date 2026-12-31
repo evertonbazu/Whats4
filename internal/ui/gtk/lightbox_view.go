@@ -13,9 +13,9 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // The lightbox stage: loading the shown item (thumbnail at once, then
@@ -315,7 +315,6 @@ func (lb *lightbox) setThumbnail(t *cachedTexture) {
 		lb.pic.SetPaintable(texPaintable(t.Tex))
 	}
 	if dropped {
-		noteHeapDrop()
 	}
 	lb.layout()
 }

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 // TestSendLockSurvivesRelogin pins M3: the send lock lives in the

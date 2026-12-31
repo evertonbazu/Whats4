@@ -12,8 +12,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/store"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/store"
 )
 
 // FetchMedia returns the media of a message, downloading it when needed.
@@ -228,7 +228,7 @@ func copyFileAtomic(ctx context.Context, src, dest string) (err error) {
 		return fmt.Errorf("backend: read media: %w", err)
 	}
 	defer in.Close()
-	tmp, err := os.CreateTemp(filepath.Dir(dest), ".w4l-save-*")
+	tmp, err := os.CreateTemp(filepath.Dir(dest), ".whats4-save-*")
 	if err != nil {
 		return fmt.Errorf("backend: save media: %w", err)
 	}

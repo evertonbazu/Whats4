@@ -12,7 +12,7 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 // A label made selectable for the pointer is skipped by Tab both ways,
@@ -181,13 +181,13 @@ func hyprDispatch(t *testing.T, arg string) {
 	}
 }
 
-// With the real pointer (W4L_REAL_KEYS=1 on Hyprland, the window tiled at
+// With the real pointer (WHATS4_REAL_KEYS=1 on Hyprland, the window tiled at
 // the output's origin): a double click on the contact's About text
 // selects a word and gives the label the focus, so Ctrl+C copies; Tab
 // then leaves the label and Shift+Tab does not come back to it.
 func TestMouseSelectableLabelRealPointer(t *testing.T) {
 	if !realTabKeys() {
-		t.Skip("set W4L_REAL_KEYS=1 on Hyprland to use the real pointer")
+		t.Skip("set WHATS4_REAL_KEYS=1 on Hyprland to use the real pointer")
 	}
 	var about *gtk.Label
 	var sent time.Time

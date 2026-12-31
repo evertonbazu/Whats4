@@ -11,8 +11,8 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // The open guard (R-M4-7). A received file is handed to the desktop's
@@ -480,7 +480,7 @@ var inertContentTypes = setOf(
 
 // activeMediaTypes are image/audio/video types that are not inert, refused
 // whatever the host's MIME database maps to them (shared-mime-info
-// versions and Flatpak runtimes differ): playlists make the player fetch
+// runtime versions differ): playlists make the player fetch
 // other files or URLs (M3U/HLS, PLS, ASX/WAX/WVX/WMX, RealAudio .ram, WPL),
 // and PostScript/EPS and Windows/enhanced metafiles are programs for
 // their renderers (Ghostscript, metafile record players).

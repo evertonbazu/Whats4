@@ -12,7 +12,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/imaging"
+	"github.com/evertonbazu/whats4/internal/imaging"
 )
 
 // quadrantJPEG is a w×h JPEG with four coloured quadrants.

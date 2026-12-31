@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	maxFileNameBytes = 255 // longest name written on Linux file systems
+	maxFileNameBytes = 255 // conservative limit for a file name
 	maxSafeExtBytes  = 8   // a document's own extension is kept up to this length
 )
 

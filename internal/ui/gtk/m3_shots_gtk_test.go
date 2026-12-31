@@ -1,7 +1,7 @@
 // M3 integration gallery (T12): the screenshots that need the fake's T6
 // fixtures and a popover or a simulated receipt, which the CLI cannot take:
 //
-//	W4L_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestM3IntegrationShots
+//	WHATS4_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestM3IntegrationShots
 
 //go:build !race
 
@@ -20,8 +20,8 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // m3Shot is one integration gallery image: act starts the state on the
@@ -34,9 +34,9 @@ type m3Shot struct {
 }
 
 func TestM3IntegrationShots(t *testing.T) {
-	dir := os.Getenv("W4L_SHOTS_DIR")
+	dir := os.Getenv("WHATS4_SHOTS_DIR")
 	if dir == "" {
-		t.Skip("W4L_SHOTS_DIR not set")
+		t.Skip("WHATS4_SHOTS_DIR not set")
 	}
 	testUI(t)
 	prev := emojiStatePath

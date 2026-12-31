@@ -5,9 +5,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // Pure helpers of the chat info panel (React ChatInfo.tsx).
@@ -178,7 +178,7 @@ func exitConfirm(name string) confirmSpec {
 	}
 }
 
-// reportNotice is what Report shows: whats4linux cannot report chats
+// reportNotice is what Report shows: whats4 cannot report chats
 // (user decision), so it says so, points to the phone, and offers the
 // alternative (block the contact / exit the group) when alt is true.
 // Nothing is sent to WhatsApp.
@@ -189,17 +189,17 @@ func reportNotice(k infoKind, name string, alt bool) confirmSpec {
 		SafeDefault: true,
 	}
 	if k == infoGroup {
-		s.Body = i18n.Tf("Whats4Linux can't report chats. To report \"%s\", open the group in WhatsApp on your phone and report it there.", name)
+		s.Body = i18n.Tf("Whats4 can't report chats. To report \"%s\", open the group in WhatsApp on your phone and report it there.", name)
 		if alt {
 			s.Confirm, s.Danger = i18n.T("Exit group"), true
 		}
 		return s
 	}
 	if k == infoChannel {
-		s.Body = i18n.Tf("Whats4Linux can't report chats. To report \"%s\", open the channel in WhatsApp on your phone and report it there.", name)
+		s.Body = i18n.Tf("Whats4 can't report chats. To report \"%s\", open the channel in WhatsApp on your phone and report it there.", name)
 		return s
 	}
-	s.Body = i18n.Tf("Whats4Linux can't report chats. To report %s, open the chat in WhatsApp on your phone and report it there.", name)
+	s.Body = i18n.Tf("Whats4 can't report chats. To report %s, open the chat in WhatsApp on your phone and report it there.", name)
 	if alt {
 		s.Confirm, s.Danger = i18n.T("Block contact"), true
 	}

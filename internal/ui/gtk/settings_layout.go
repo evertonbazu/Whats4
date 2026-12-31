@@ -23,19 +23,19 @@ package gtkui
 // #include <string.h>
 // #include <gtk/gtk.h>
 //
-// #define W4L_CLAMP_MAX_KEY "w4l-clamp-max"
-// #define W4L_REFLOW_GAP_KEY "w4l-reflow-gap"
-// #define W4L_REFLOW_DIVIDER "reflow-divider"
-// #define W4L_REFLOW_LINE 1
-// #define W4L_REFLOW_MAX 8
+// #define WHATS4_CLAMP_MAX_KEY "whats4-clamp-max"
+// #define WHATS4_REFLOW_GAP_KEY "whats4-reflow-gap"
+// #define WHATS4_REFLOW_DIVIDER "reflow-divider"
+// #define WHATS4_REFLOW_LINE 1
+// #define WHATS4_REFLOW_MAX 8
 //
-// static GtkSizeRequestMode w4l_settings_mode(GtkWidget *w) {
+// static GtkSizeRequestMode whats4_settings_mode(GtkWidget *w) {
 // 	return GTK_SIZE_REQUEST_HEIGHT_FOR_WIDTH;
 // }
 //
 // /* The width of a clamped child in a box width px wide: at most max
 //  * (<= 0: no limit), never under the child's minimum cmin. */
-// static int w4l_clamp_width(int width, int max, int cmin) {
+// static int whats4_clamp_width(int width, int max, int cmin) {
 // 	int w = width;
 // 	if (max > 0 && w > max) w = max;
 // 	if (w < cmin) w = cmin;
@@ -44,97 +44,97 @@ package gtkui
 //
 // /* The clamp's child (NULL when missing or hidden), the limit and the
 //  * child's minimum width. */
-// static GtkWidget *w4l_clamp_child(GtkWidget *w, int *max, int *cmin) {
+// static GtkWidget *whats4_clamp_child(GtkWidget *w, int *max, int *cmin) {
 // 	GtkWidget *child = gtk_widget_get_first_child(w);
-// 	*max = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), W4L_CLAMP_MAX_KEY));
+// 	*max = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), WHATS4_CLAMP_MAX_KEY));
 // 	*cmin = 0;
 // 	if (child && !gtk_widget_should_layout(child)) child = NULL;
 // 	if (child) gtk_widget_measure(child, GTK_ORIENTATION_HORIZONTAL, -1, cmin, NULL, NULL, NULL);
 // 	return child;
 // }
 //
-// static void w4l_clamp_measure(GtkWidget *w, GtkOrientation o, int for_size,
+// static void whats4_clamp_measure(GtkWidget *w, GtkOrientation o, int for_size,
 // 		int *min, int *nat, int *min_base, int *nat_base) {
 // 	int max, cmin;
-// 	GtkWidget *child = w4l_clamp_child(w, &max, &cmin);
+// 	GtkWidget *child = whats4_clamp_child(w, &max, &cmin);
 // 	*min = *nat = 0;
 // 	if (!child) return;
 // 	if (o == GTK_ORIENTATION_HORIZONTAL) {
 // 		gtk_widget_measure(child, o, -1, min, nat, NULL, NULL);
-// 		*nat = w4l_clamp_width(*nat, max, *min);
+// 		*nat = whats4_clamp_width(*nat, max, *min);
 // 		return;
 // 	}
-// 	gtk_widget_measure(child, o, for_size < 0 ? -1 : w4l_clamp_width(for_size, max, cmin), min, nat, NULL, NULL);
+// 	gtk_widget_measure(child, o, for_size < 0 ? -1 : whats4_clamp_width(for_size, max, cmin), min, nat, NULL, NULL);
 // }
 //
-// static void w4l_clamp_allocate(GtkWidget *w, int width, int height, int baseline) {
+// static void whats4_clamp_allocate(GtkWidget *w, int width, int height, int baseline) {
 // 	int max, cmin;
-// 	GtkWidget *child = w4l_clamp_child(w, &max, &cmin);
+// 	GtkWidget *child = whats4_clamp_child(w, &max, &cmin);
 // 	if (!child) return;
-// 	int cw = w4l_clamp_width(width, max, cmin);
+// 	int cw = whats4_clamp_width(width, max, cmin);
 // 	int x = gtk_widget_get_direction(w) == GTK_TEXT_DIR_RTL ? width - cw : 0;
 // 	GtkAllocation a = { x, 0, cw, height };
 // 	gtk_widget_size_allocate(child, &a, -1);
 // }
 //
-// static void w4l_set_clamp_layout(uintptr_t p, int max) {
+// static void whats4_set_clamp_layout(uintptr_t p, int max) {
 // 	GtkWidget *w = GTK_WIDGET((gpointer)p);
-// 	g_object_set_data(G_OBJECT(w), W4L_CLAMP_MAX_KEY, GINT_TO_POINTER(max));
-// 	gtk_widget_set_layout_manager(w, gtk_custom_layout_new(w4l_settings_mode, w4l_clamp_measure, w4l_clamp_allocate));
+// 	g_object_set_data(G_OBJECT(w), WHATS4_CLAMP_MAX_KEY, GINT_TO_POINTER(max));
+// 	gtk_widget_set_layout_manager(w, gtk_custom_layout_new(whats4_settings_mode, whats4_clamp_measure, whats4_clamp_allocate));
 // }
 //
-// static void w4l_set_clamp_max(uintptr_t p, int max) {
+// static void whats4_set_clamp_max(uintptr_t p, int max) {
 // 	GtkWidget *w = GTK_WIDGET((gpointer)p);
-// 	if (GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), W4L_CLAMP_MAX_KEY)) == max) return;
-// 	g_object_set_data(G_OBJECT(w), W4L_CLAMP_MAX_KEY, GINT_TO_POINTER(max));
+// 	if (GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), WHATS4_CLAMP_MAX_KEY)) == max) return;
+// 	g_object_set_data(G_OBJECT(w), WHATS4_CLAMP_MAX_KEY, GINT_TO_POINTER(max));
 // 	gtk_widget_queue_resize(w);
 // }
 //
 // /* The width n columns need side by side: each an equal share that holds
 //  * the widest minimum cmin, the gap to both neighbours and a divider. */
-// static int w4l_reflow_row_width(int n, int cmin, int gap) {
+// static int whats4_reflow_row_width(int n, int cmin, int gap) {
 // 	if (n <= 0) return 0;
 // 	if (cmin < 0) cmin = 0;
 // 	if (gap < 0) gap = 0;
-// 	gint64 need = (gint64)n * ((gint64)cmin + 2 * (gint64)gap + W4L_REFLOW_LINE);
+// 	gint64 need = (gint64)n * ((gint64)cmin + 2 * (gint64)gap + WHATS4_REFLOW_LINE);
 // 	return need > G_MAXINT ? G_MAXINT : (int)need;
 // }
 //
 // /* Whether n columns sit side by side in width px (< 0: not known yet,
 //  * measured at the natural width, which is the row's). */
-// static gboolean w4l_reflow_in_row(int width, int n, int cmin, int gap) {
-// 	return n > 0 && (width < 0 || width >= w4l_reflow_row_width(n, cmin, gap));
+// static gboolean whats4_reflow_in_row(int width, int n, int cmin, int gap) {
+// 	return n > 0 && (width < 0 || width >= whats4_reflow_row_width(n, cmin, gap));
 // }
 //
 // /* Column i of n side by side in width px: its x and width. The columns
 //  * share the width equally; a divider sits at the start of every share
 //  * but the first, the gap on both sides of it. */
-// static void w4l_reflow_slot(int width, int n, int i, int gap, int *x, int *w) {
+// static void whats4_reflow_slot(int width, int n, int i, int gap, int *x, int *w) {
 // 	int x0 = (int)((gint64)width * i / n), x1 = (int)((gint64)width * (i + 1) / n);
-// 	if (i > 0) x0 += W4L_REFLOW_LINE + gap;
+// 	if (i > 0) x0 += WHATS4_REFLOW_LINE + gap;
 // 	if (i < n - 1) x1 -= gap;
 // 	*x = x0;
 // 	*w = x1 > x0 ? x1 - x0 : 0;
 // }
 //
 // typedef struct {
-// 	GtkWidget *cols[W4L_REFLOW_MAX], *divs[W4L_REFLOW_MAX];
+// 	GtkWidget *cols[WHATS4_REFLOW_MAX], *divs[WHATS4_REFLOW_MAX];
 // 	int n, nd, gap, cmin, cnat;
 // } W4lReflow;
 //
 // /* The shown columns and the dividers of w in order, the gap, and the
 //  * widest minimum and natural width of a column. Dividers count whether
 //  * or not the last layout had a place for them (child visibility). */
-// static void w4l_reflow_read(GtkWidget *w, W4lReflow *r) {
+// static void whats4_reflow_read(GtkWidget *w, W4lReflow *r) {
 // 	memset(r, 0, sizeof *r);
-// 	r->gap = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), W4L_REFLOW_GAP_KEY));
+// 	r->gap = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), WHATS4_REFLOW_GAP_KEY));
 // 	if (r->gap < 0) r->gap = 0;
 // 	for (GtkWidget *c = gtk_widget_get_first_child(w); c; c = gtk_widget_get_next_sibling(c)) {
-// 		if (gtk_widget_has_css_class(c, W4L_REFLOW_DIVIDER)) {
-// 			if (gtk_widget_get_visible(c) && r->nd < W4L_REFLOW_MAX) r->divs[r->nd++] = c;
+// 		if (gtk_widget_has_css_class(c, WHATS4_REFLOW_DIVIDER)) {
+// 			if (gtk_widget_get_visible(c) && r->nd < WHATS4_REFLOW_MAX) r->divs[r->nd++] = c;
 // 			continue;
 // 		}
-// 		if (!gtk_widget_should_layout(c) || r->n == W4L_REFLOW_MAX) continue;
+// 		if (!gtk_widget_should_layout(c) || r->n == WHATS4_REFLOW_MAX) continue;
 // 		int m = 0, n = 0;
 // 		gtk_widget_measure(c, GTK_ORIENTATION_HORIZONTAL, -1, &m, &n, NULL, NULL);
 // 		if (m > r->cmin) r->cmin = m;
@@ -143,23 +143,23 @@ package gtkui
 // 	}
 // }
 //
-// static void w4l_reflow_measure(GtkWidget *w, GtkOrientation o, int for_size,
+// static void whats4_reflow_measure(GtkWidget *w, GtkOrientation o, int for_size,
 // 		int *min, int *nat, int *min_base, int *nat_base) {
 // 	W4lReflow r;
-// 	w4l_reflow_read(w, &r);
+// 	whats4_reflow_read(w, &r);
 // 	*min = *nat = 0;
 // 	if (r.n == 0) return;
-// 	int between = (r.n - 1) * (2 * r.gap + W4L_REFLOW_LINE);
+// 	int between = (r.n - 1) * (2 * r.gap + WHATS4_REFLOW_LINE);
 // 	if (o == GTK_ORIENTATION_HORIZONTAL) {
 // 		*min = r.cmin;
-// 		*nat = w4l_reflow_row_width(r.n, r.cnat, r.gap);
+// 		*nat = whats4_reflow_row_width(r.n, r.cnat, r.gap);
 // 		if (*nat < *min) *nat = *min;
 // 		return;
 // 	}
-// 	gboolean row = w4l_reflow_in_row(for_size, r.n, r.cmin, r.gap);
+// 	gboolean row = whats4_reflow_in_row(for_size, r.n, r.cmin, r.gap);
 // 	for (int i = 0; i < r.n; i++) {
 // 		int cw = for_size, x, m = 0, n = 0;
-// 		if (row && for_size >= 0) w4l_reflow_slot(for_size, r.n, i, r.gap, &x, &cw);
+// 		if (row && for_size >= 0) whats4_reflow_slot(for_size, r.n, i, r.gap, &x, &cw);
 // 		gtk_widget_measure(r.cols[i], o, cw, &m, &n, NULL, NULL);
 // 		if (!row) {
 // 			*min += m;
@@ -175,9 +175,9 @@ package gtkui
 // 	}
 // }
 //
-// static void w4l_reflow_allocate(GtkWidget *w, int width, int height, int baseline) {
+// static void whats4_reflow_allocate(GtkWidget *w, int width, int height, int baseline) {
 // 	W4lReflow r;
-// 	w4l_reflow_read(w, &r);
+// 	whats4_reflow_read(w, &r);
 // 	/* A divider with no column after it (a column is hidden) has no place. */
 // 	for (int i = 0; i < r.nd; i++) {
 // 		gboolean used = i < r.n - 1;
@@ -186,21 +186,21 @@ package gtkui
 // 	if (r.nd > r.n - 1) r.nd = r.n > 0 ? r.n - 1 : 0;
 // 	if (r.n == 0) return;
 // 	gboolean rtl = gtk_widget_get_direction(w) == GTK_TEXT_DIR_RTL;
-// 	if (w4l_reflow_in_row(width, r.n, r.cmin, r.gap)) {
+// 	if (whats4_reflow_in_row(width, r.n, r.cmin, r.gap)) {
 // 		for (int i = 0; i < r.n; i++) {
 // 			int x, cw;
-// 			w4l_reflow_slot(width, r.n, i, r.gap, &x, &cw);
+// 			whats4_reflow_slot(width, r.n, i, r.gap, &x, &cw);
 // 			GtkAllocation a = { rtl ? width - x - cw : x, 0, cw, height };
 // 			gtk_widget_size_allocate(r.cols[i], &a, -1);
 // 			if (i > 0 && i - 1 < r.nd) {
 // 				int dx = (int)((gint64)width * i / r.n);
-// 				GtkAllocation d = { rtl ? width - dx - W4L_REFLOW_LINE : dx, 0, W4L_REFLOW_LINE, height };
+// 				GtkAllocation d = { rtl ? width - dx - WHATS4_REFLOW_LINE : dx, 0, WHATS4_REFLOW_LINE, height };
 // 				gtk_widget_size_allocate(r.divs[i - 1], &d, -1);
 // 			}
 // 		}
 // 	} else {
-// 		GtkRequestedSize sizes[W4L_REFLOW_MAX];
-// 		int extra = height - (r.n - 1) * (2 * r.gap + W4L_REFLOW_LINE);
+// 		GtkRequestedSize sizes[WHATS4_REFLOW_MAX];
+// 		int extra = height - (r.n - 1) * (2 * r.gap + WHATS4_REFLOW_LINE);
 // 		for (int i = 0; i < r.n; i++) {
 // 			sizes[i].data = r.cols[i];
 // 			gtk_widget_measure(r.cols[i], GTK_ORIENTATION_VERTICAL, width,
@@ -214,10 +214,10 @@ package gtkui
 // 			if (i > 0) {
 // 				y += r.gap;
 // 				if (i - 1 < r.nd) {
-// 					GtkAllocation d = { 0, y, width, W4L_REFLOW_LINE };
+// 					GtkAllocation d = { 0, y, width, WHATS4_REFLOW_LINE };
 // 					gtk_widget_size_allocate(r.divs[i - 1], &d, -1);
 // 				}
-// 				y += W4L_REFLOW_LINE + r.gap;
+// 				y += WHATS4_REFLOW_LINE + r.gap;
 // 			}
 // 			GtkAllocation a = { 0, y, width, sizes[i].minimum_size };
 // 			gtk_widget_size_allocate(r.cols[i], &a, -1);
@@ -226,16 +226,16 @@ package gtkui
 // 	}
 // }
 //
-// static void w4l_set_reflow_layout(uintptr_t p, int gap) {
+// static void whats4_set_reflow_layout(uintptr_t p, int gap) {
 // 	GtkWidget *w = GTK_WIDGET((gpointer)p);
-// 	g_object_set_data(G_OBJECT(w), W4L_REFLOW_GAP_KEY, GINT_TO_POINTER(gap));
-// 	gtk_widget_set_layout_manager(w, gtk_custom_layout_new(w4l_settings_mode, w4l_reflow_measure, w4l_reflow_allocate));
+// 	g_object_set_data(G_OBJECT(w), WHATS4_REFLOW_GAP_KEY, GINT_TO_POINTER(gap));
+// 	gtk_widget_set_layout_manager(w, gtk_custom_layout_new(whats4_settings_mode, whats4_reflow_measure, whats4_reflow_allocate));
 // }
 //
-// static void w4l_set_reflow_gap(uintptr_t p, int gap) {
+// static void whats4_set_reflow_gap(uintptr_t p, int gap) {
 // 	GtkWidget *w = GTK_WIDGET((gpointer)p);
-// 	if (GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), W4L_REFLOW_GAP_KEY)) == gap) return;
-// 	g_object_set_data(G_OBJECT(w), W4L_REFLOW_GAP_KEY, GINT_TO_POINTER(gap));
+// 	if (GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), WHATS4_REFLOW_GAP_KEY)) == gap) return;
+// 	g_object_set_data(G_OBJECT(w), WHATS4_REFLOW_GAP_KEY, GINT_TO_POINTER(gap));
 // 	gtk_widget_queue_resize(w);
 // }
 import "C"
@@ -250,34 +250,34 @@ import (
 // tells them from the columns by it).
 const reflowDividerClass = "reflow-divider"
 
-// clampWidth is w4l_clamp_width: the width of a clamped child in a box
+// clampWidth is whats4_clamp_width: the width of a clamped child in a box
 // width px wide, at most limit (<= 0: no limit) and never under the
 // child's minimum.
 func clampWidth(width, limit, childMin int) int {
-	return int(C.w4l_clamp_width(C.int(width), C.int(limit), C.int(childMin)))
+	return int(C.whats4_clamp_width(C.int(width), C.int(limit), C.int(childMin)))
 }
 
-// reflowRowWidth is w4l_reflow_row_width: the width n columns whose
+// reflowRowWidth is whats4_reflow_row_width: the width n columns whose
 // widest minimum is colMin need to sit side by side, gap px from the
 // dividers between them.
 func reflowRowWidth(n, colMin, gap int) int {
-	return int(C.w4l_reflow_row_width(C.int(n), C.int(colMin), C.int(gap)))
+	return int(C.whats4_reflow_row_width(C.int(n), C.int(colMin), C.int(gap)))
 }
 
-// reflowInRow is w4l_reflow_in_row: whether the columns sit side by side
+// reflowInRow is whats4_reflow_in_row: whether the columns sit side by side
 // in width px (< 0: not known, the natural layout).
 func reflowInRow(width, n, colMin, gap int) bool {
-	return C.w4l_reflow_in_row(C.int(width), C.int(n), C.int(colMin), C.int(gap)) != 0
+	return C.whats4_reflow_in_row(C.int(width), C.int(n), C.int(colMin), C.int(gap)) != 0
 }
 
-// reflowSlot is w4l_reflow_slot: the x and width of column i of n side by
+// reflowSlot is whats4_reflow_slot: the x and width of column i of n side by
 // side in width px.
 func reflowSlot(width, n, i, gap int) (x, w int) {
 	if n <= 0 || i < 0 || i >= n {
 		return 0, 0
 	}
 	var cx, cw C.int
-	C.w4l_reflow_slot(C.int(width), C.int(n), C.int(i), C.int(gap), &cx, &cw)
+	C.whats4_reflow_slot(C.int(width), C.int(n), C.int(i), C.int(gap), &cx, &cw)
 	return int(cx), int(cw)
 }
 
@@ -286,11 +286,11 @@ func reflowSlot(width, n, i, gap int) (x, w int) {
 // start edge of the room it gets.
 func newWidthClamp(child gtk.Widgetter, limit int) *gtk.Box {
 	b := gtk.NewBox(gtk.OrientationHorizontal, 0)
-	C.w4l_set_clamp_layout(chatWidgetPtr(b), C.int(scaleSize(limit, uiScalePercent)))
+	C.whats4_set_clamp_layout(chatWidgetPtr(b), C.int(scaleSize(limit, uiScalePercent)))
 	runtime.KeepAlive(b)
 	b.Append(child)
 	followUIScale(b, func(percent int) {
-		C.w4l_set_clamp_max(chatWidgetPtr(b), C.int(scaleSize(limit, percent)))
+		C.whats4_set_clamp_max(chatWidgetPtr(b), C.int(scaleSize(limit, percent)))
 		runtime.KeepAlive(b)
 	})
 	return b
@@ -301,7 +301,7 @@ func newWidthClamp(child gtk.Widgetter, limit int) *gtk.Box {
 // it, and one under the other in a box too narrow for that.
 func newReflowColumns(gap int, cols ...gtk.Widgetter) *gtk.Box {
 	b := gtk.NewBox(gtk.OrientationHorizontal, 0)
-	C.w4l_set_reflow_layout(chatWidgetPtr(b), C.int(scaleSize(gap, uiScalePercent)))
+	C.whats4_set_reflow_layout(chatWidgetPtr(b), C.int(scaleSize(gap, uiScalePercent)))
 	runtime.KeepAlive(b)
 	for i, c := range cols {
 		if i > 0 {
@@ -312,7 +312,7 @@ func newReflowColumns(gap int, cols ...gtk.Widgetter) *gtk.Box {
 		b.Append(c)
 	}
 	followUIScale(b, func(percent int) {
-		C.w4l_set_reflow_gap(chatWidgetPtr(b), C.int(scaleSize(gap, percent)))
+		C.whats4_set_reflow_gap(chatWidgetPtr(b), C.int(scaleSize(gap, percent)))
 		runtime.KeepAlive(b)
 	})
 	return b

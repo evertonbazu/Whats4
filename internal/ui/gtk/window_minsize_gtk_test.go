@@ -13,7 +13,7 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 // Small tiled windows the UI must fit without clipping (real account:
@@ -228,7 +228,7 @@ func normalSizeProblem(u *ui) string {
 // fixed blocks scroll in small windows show everything (nothing scrolls)
 // and the sidebar is wide enough for the whole pill strip, as before.
 func TestWindowNormalSizeLook(t *testing.T) {
-	t.Setenv("W4L_TEST_WINDOW", fmt.Sprintf("%dx%d", normalWindowW, normalWindowH))
+	t.Setenv("WHATS4_TEST_WINDOW", fmt.Sprintf("%dx%d", normalWindowW, normalWindowH))
 	var last string
 	t.Cleanup(func() {
 		if t.Failed() {

@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/store"
-	mtypes "github.com/lugvitc/whats4linux/internal/types"
-	"github.com/lugvitc/whats4linux/internal/wa"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/store"
+	mtypes "github.com/evertonbazu/whats4/internal/types"
+	"github.com/evertonbazu/whats4/internal/wa"
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/types"
 )

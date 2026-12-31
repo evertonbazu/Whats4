@@ -16,7 +16,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // advTestBackend adds a stored custom.css and a model.Reconnector to
@@ -288,8 +288,8 @@ func TestThemeSelectorDraftLive(t *testing.T) {
 			}
 			// Other class changes on the window do not rebuild.
 			r := s.rows["sent bubble dark bg"]
-			u.window.AddCSSClass("w4l-test-class")
-			u.window.RemoveCSSClass("w4l-test-class")
+			u.window.AddCSSClass("whats4-test-class")
+			u.window.RemoveCSSClass("whats4-test-class")
 			if s.rows["sent bubble dark bg"] != r {
 				failf("rebuilt on an unrelated class change")
 			}

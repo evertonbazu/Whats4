@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // mutedForever is the stored muted_until of a chat muted with no end

@@ -1,180 +1,44 @@
-name: Build
+name: Build Windows
 
 on:
   pull_request:
   push:
     branches: [master]
   workflow_dispatch:
-    inputs:
-      platform:
-        description: Packages to build and test
-        type: choice
-        options: [all, linux, windows]
-        default: all
   workflow_call:
     inputs:
       version:
+        description: Version for the executable and installer
         type: string
         required: true
       variant:
+        description: Build variant
         type: string
         required: true
 
 permissions:
   contents: read
 
-concurrency:
-  group: build-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 env:
-  BUILD_VERSION: ${{ inputs.version || format('0.0.{0}', github.run_number) }}
   BUILD_TYPE: ${{ inputs.variant || 'snapshot' }}
 
 jobs:
-  linux:
-    if: ${{ !inputs.platform || inputs.platform == 'all' || inputs.platform == 'linux' }}
-    runs-on: ubuntu-latest
-    container: debian:forky-slim
-    timeout-minutes: 40
-    steps:
-      - name: Install checkout tools
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends ca-certificates git
-      - uses: actions/checkout@v6
-      - name: Install GTK and media dependencies
-        run: ./scripts/install-linux-deps.sh
-      - uses: actions/setup-go@v6
-        with:
-          go-version: '1.26'
-          cache-dependency-path: |
-            go.sum
-            systray/go.sum
-      - name: Check formatting
-        shell: bash
-        run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          files=$(git ls-files -z '*.go' | xargs -0 gofmt -l)
-          if [[ -n "$files" ]]; then
-            echo "$files"
-            exit 1
-          fi
-      - name: Run Go tests
-        run: |
-          go test -trimpath ./...
-          (cd systray && go test -trimpath ./...)
-      - name: Package Linux x86-64
-        run: ./scripts/build-appimage.sh
-      - uses: actions/upload-artifact@v7
-        with:
-          path: build/bin/Whats4Linux-Linux-x86_64.AppImage
-          archive: false
-          if-no-files-found: error
-
-  nix:
-    name: Nix package
-    if: ${{ !inputs.variant && (!inputs.platform || inputs.platform == 'all' || inputs.platform == 'linux') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@v3
-      - name: Evaluate both Linux architectures and build the native check
-        run: |
-          nix flake check --all-systems --no-build --no-write-lock-file
-          nix flake check --print-build-logs --no-write-lock-file
-
-  native-linux:
-    name: Linux package (${{ matrix.format }})
-    if: ${{ inputs.variant != '' || github.event_name == 'pull_request' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - format: deb
-            image: debian:forky-slim
-            artifact: Whats4Linux-Debian-amd64.deb
-          - format: rpm
-            image: fedora:45
-            artifact: Whats4Linux-Fedora-x86_64.rpm
-          - format: arch
-            image: archlinux:base-devel
-            artifact: Whats4Linux-Arch-x86_64.pkg.tar.zst
-    env:
-      FORMAT: ${{ matrix.format }}
-      IMAGE: ${{ matrix.image }}
-      ARTIFACT: ${{ matrix.artifact }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Build and test the selected release commit
-        shell: bash
-        run: |
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          stage=$(mktemp -d)
-          chmod 755 "$stage"
-          git archive --format=tar.gz --prefix=whats4linux/ "$GITHUB_SHA" > "$stage/whats4linux.tar.gz"
-          SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$GITHUB_SHA")
-          export SOURCE_DATE_EPOCH
-          docker pull "$IMAGE"
-          docker run --rm --pull=never -v "$stage:/work" -v "$PWD/scripts:/ci:ro" \
-            -e BUILD_VERSION -e BUILD_TYPE -e GITHUB_SHA -e SOURCE_DATE_EPOCH \
-            "$IMAGE" bash /ci/build-linux-package.sh "$FORMAT" "$ARTIFACT"
-          test -s "$stage/$ARTIFACT"
-          docker run --rm --pull=never -v "$stage/$ARTIFACT:/package/$ARTIFACT:ro" -v "$PWD/scripts:/ci:ro" \
-            -e BUILD_VERSION -e BUILD_TYPE -e GITHUB_SHA \
-            "$IMAGE" bash /ci/test-linux-package.sh "$FORMAT" "/package/$ARTIFACT"
-          install -Dm644 "$stage/$ARTIFACT" "build/bin/$ARTIFACT"
-          if [[ "$FORMAT" == rpm ]]; then
-            install -Dm644 "$stage/Whats4Linux-Fedora.src.rpm" build/bin/Whats4Linux-Fedora.src.rpm
-          fi
-      - uses: actions/upload-artifact@v7
-        with:
-          path: build/bin/${{ matrix.artifact }}
-          archive: false
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: matrix.format == 'rpm' && inputs.variant == 'release' && !contains(inputs.version, '-')
-        with:
-          path: build/bin/Whats4Linux-Fedora.src.rpm
-          archive: false
-          if-no-files-found: error
-
-  portable:
-    name: AppImage on Ubuntu 20.04
-    needs: linux
-    runs-on: ubuntu-latest
-    container: ubuntu:20.04
-    timeout-minutes: 15
-    steps:
-      - name: Install virtual display
-        run: |
-          apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git xvfb xauth dbus
-      - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v8
-        with:
-          name: Whats4Linux-Linux-x86_64.AppImage
-          skip-decompress: true
-      - name: Test extracted helpers and launch the AppImage
-        run: ./scripts/test-appimage.sh Whats4Linux-Linux-x86_64.AppImage
-
   windows:
-    if: ${{ !inputs.platform || inputs.platform == 'all' || inputs.platform == 'windows' }}
     timeout-minutes: 45
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Set package version
+        shell: pwsh
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          $version = $env:REQUESTED_VERSION
+          if (-not $version) { $version = (Get-Content VERSION -Raw).Trim() }
+          "BUILD_VERSION=$version" >> $env:GITHUB_ENV
       - uses: actions/setup-go@v6
         with:
-          go-version: '1.26'
+          go-version-file: go.mod
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -200,6 +64,7 @@ jobs:
         run: |
           set -eu
           export CGO_ENABLED=1 CC=gcc
+          go test ./internal/i18n ./internal/view ./internal/model ./internal/notify
           go test ./internal/imaging ./internal/fileopen
           go test ./internal/emoji -run '^Test(DataIntegrity|Parse|Tone)'
           go test ./internal/store -run "^TestOpen(PragmasAndSchema|TwiceIsIdempotent)$"
@@ -207,13 +72,13 @@ jobs:
         shell: pwsh
         run: ./scripts/test-windows.ps1
       - name: Archive the portable runtime
-        working-directory: build/bin/Whats4Linux
-        run: 7z a -tzip ../Whats4Linux-Windows-x64.zip .
+        working-directory: build/bin/Whats4
+        run: 7z a -tzip ../Whats4-Windows-x64.zip .
       # Upload the portable ZIP first: an installer failure must not withhold it.
       - uses: actions/upload-artifact@v7
         with:
           archive: false
-          path: build/bin/Whats4Linux-Windows-x64.zip
+          path: build/bin/Whats4-Windows-x64.zip
           if-no-files-found: error
       - name: Build the Windows installer
         shell: pwsh
@@ -230,12 +95,12 @@ jobs:
       - name: Smoke test the installer
         shell: pwsh
         run: |
-          $setup = (Resolve-Path build/bin/Whats4Linux-Setup-x64.exe).Path
-          $prog = Join-Path $env:LOCALAPPDATA 'Programs\Whats4Linux'
-          $data = Join-Path $env:APPDATA 'whats4linux'
-          $cache = Join-Path $env:LOCALAPPDATA 'whats4linux'
-          $shortcut = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Whats4Linux\Whats4Linux.lnk'
-          $arp = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Whats4Linux'
+          $setup = (Resolve-Path build/bin/Whats4-Setup-x64.exe).Path
+          $prog = Join-Path $env:LOCALAPPDATA 'Programs\Whats4'
+          $data = Join-Path $env:APPDATA 'whats4'
+          $cache = Join-Path $env:LOCALAPPDATA 'whats4'
+          $shortcut = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Whats4\Whats4.lnk'
+          $arp = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Whats4'
 
           # Sentinels prove the silent uninstaller keeps account data.
           New-Item -ItemType Directory -Force $data, $cache | Out-Null
@@ -243,14 +108,14 @@ jobs:
           'keep' | Out-File (Join-Path $cache 'sentinel.txt')
 
           Start-Process -FilePath $setup -ArgumentList '/S' -Wait
-          foreach ($p in @((Join-Path $prog 'bin\Whats4Linux.exe'), (Join-Path $prog 'uninstall.exe'), $shortcut)) {
+          foreach ($p in @((Join-Path $prog 'bin\Whats4.exe'), (Join-Path $prog 'uninstall.exe'), $shortcut)) {
             if (-not (Test-Path -LiteralPath $p)) { throw "installer did not create $p" }
           }
           if (-not (Test-Path $arp)) { throw 'installer did not write the Add/Remove Programs entry' }
 
           # The installed layout (bin + lib + share under $prog) must start.
           $shot = Join-Path $env:RUNNER_TEMP 'installed.png'
-          $app = Start-Process -FilePath (Join-Path $prog 'bin\Whats4Linux.exe') `
+          $app = Start-Process -FilePath (Join-Path $prog 'bin\Whats4.exe') `
             -ArgumentList '--fake','default','--screenshot',$shot,'--select','alice@s.whatsapp.net' -PassThru
           if (-not $app.WaitForExit(60000)) { $app.Kill(); throw 'installed app timed out' }
           if ($app.ExitCode -ne 0 -or -not (Test-Path $shot)) { throw "installed app failed with exit code $($app.ExitCode)" }
@@ -266,5 +131,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           archive: false
-          path: build/bin/Whats4Linux-Setup-x64.exe
+          path: build/bin/Whats4-Setup-x64.exe
           if-no-files-found: error

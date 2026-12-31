@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Count encrypted request bytes consumed by the HTTP transport. Counting

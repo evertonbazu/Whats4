@@ -5,7 +5,7 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/cairo"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Chat view icons copied from frontend/src/assets/svgs/chat_icons.tsx,

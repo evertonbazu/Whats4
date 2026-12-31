@@ -8,9 +8,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/store"
-	"github.com/lugvitc/whats4linux/internal/voip"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/store"
+	"github.com/evertonbazu/whats4/internal/voip"
 	"go.mau.fi/whatsmeow/types"
 	waLog "go.mau.fi/whatsmeow/util/log"
 )

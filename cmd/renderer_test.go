@@ -4,8 +4,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	gtkui "github.com/lugvitc/whats4linux/internal/ui/gtk"
+	"github.com/evertonbazu/whats4/internal/model"
+	gtkui "github.com/evertonbazu/whats4/internal/ui/gtk"
 )
 
 // L8: the UI picks the renderer (Auto) only when the user did not set

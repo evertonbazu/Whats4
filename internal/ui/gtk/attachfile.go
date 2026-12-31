@@ -21,8 +21,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Pure helpers of the attachment flow (M4 Task 7): classification,
@@ -202,7 +202,7 @@ func pickFirstAttachable(paths []string) (attachCandidate, error) {
 // attachCacheDir is the user cache root (a seam for tests).
 var attachCacheDir = os.UserCacheDir
 
-// outboxPath is $XDG_CACHE_HOME/whats4linux/outbox (not created).
+// outboxPath is %LOCALAPPDATA%\whats4/outbox (not created).
 func outboxPath() (string, error) {
 	cache, err := attachCacheDir()
 	if err != nil {
@@ -211,7 +211,7 @@ func outboxPath() (string, error) {
 	if cache == "" {
 		return "", errors.New("outbox: no cache directory")
 	}
-	return filepath.Join(cache, "whats4linux", "outbox"), nil
+	return filepath.Join(cache, "whats4", "outbox"), nil
 }
 
 // outboxDir is outboxPath, created 0700; a symlink or non-directory there

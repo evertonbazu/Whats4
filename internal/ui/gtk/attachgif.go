@@ -8,9 +8,9 @@ import (
 	"os"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/misc"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/misc"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Animated GIFs: WhatsApp animates a GIF only as an MP4 with the GIF

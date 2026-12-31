@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // recSender is a recording model.MediaService for the attachment tests.

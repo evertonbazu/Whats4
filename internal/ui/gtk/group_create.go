@@ -7,8 +7,8 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 var iconNewGroup = iconDef{24, "M9 4a4 4 0 1 0 0 8 4 4 0 1 0 0-8M1 20v-2c0-6 16-6 16 0v2zM15 4a4 4 0 0 1 0 8 6 6 0 0 0 0-8M19 7h2v2h2v2h-2v2h-2v-2h-2V9h2z"}

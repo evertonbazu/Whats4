@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/i18n"
 )
 
 // replyInputID is the toast text input the Reply action reads.

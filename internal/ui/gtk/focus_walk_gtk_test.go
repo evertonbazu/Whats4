@@ -15,12 +15,12 @@ import (
 	coreglib "github.com/diamondburned/gotk4/pkg/core/glib"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 // realTabKeys reports whether Hyprland input tests are enabled.
 func realTabKeys() bool {
-	if os.Getenv("W4L_REAL_KEYS") != "1" || os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") == "" {
+	if os.Getenv("WHATS4_REAL_KEYS") != "1" || os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") == "" {
 		return false
 	}
 	_, err := exec.LookPath("hyprctl")

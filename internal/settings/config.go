@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/lugvitc/whats4linux/internal/misc"
+	"github.com/evertonbazu/whats4/internal/misc"
 )
 
 type _settings struct {

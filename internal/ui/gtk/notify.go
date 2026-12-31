@@ -6,123 +6,33 @@ package gtkui
 // Windows as a native toast: notify_toast.go).
 
 import (
-	"context"
 	"log"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"unicode"
 
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/glib/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 const (
 	actionOpenChat = "open-chat" // app.open-chat(s chatID)
 	notifyIDPrefix = "chat:"     // one notification per chat; a newer one replaces it
 	notifyCategory = "im.received"
-
-	// envNotifyBackend selects GLib's GNotification backend (a GIO
-	// extension point): "freedesktop", "gtk", "portal".
-	envNotifyBackend = "GNOTIFICATION_BACKEND"
-	// notifyFallbackBackend talks org.freedesktop.Notifications directly;
-	// every notification daemon (dunst, mako, GNOME Shell, Plasma) serves
-	// it and it needs no installed .desktop file.
-	notifyFallbackBackend = "freedesktop"
-	flatpakInfo           = "/.flatpak-info"
 )
 
 // notificationID is the GNotification ID of a chat's notification.
 func notificationID(chatID string) string { return notifyIDPrefix + chatID }
 
-// desktopFileInstalled reports whether <appID>.desktop is in one of the XDG
-// applications directories ($XDG_DATA_HOME, $XDG_DATA_DIRS, with the spec's
-// defaults). Relative entries are ignored, as the spec requires.
-func desktopFileInstalled(getenv func(string) string, exists func(string) bool, appID string) bool {
-	home := getenv("XDG_DATA_HOME")
-	if !filepath.IsAbs(home) {
-		home = ""
-		if h := getenv("HOME"); filepath.IsAbs(h) {
-			home = filepath.Join(h, ".local", "share")
-		}
-	}
-	dirs := getenv("XDG_DATA_DIRS")
-	if dirs == "" {
-		dirs = "/usr/local/share:/usr/share"
-	}
-	for _, d := range append([]string{home}, filepath.SplitList(dirs)...) {
-		if !filepath.IsAbs(d) {
-			continue
-		}
-		if exists(filepath.Join(d, "applications", appID+".desktop")) {
-			return true
-		}
-	}
-	return false
-}
-
-// notificationBackend picks the GNotification backend to force, "" to keep
-// GLib's choice. GLib prefers org.gtk.Notifications (GNOME Shell) and the
-// portal, which both identify the app by its desktop ID: without an
-// installed net.lugvitc.whats4linux.desktop GNOME Shell drops the
-// notification. So when no such file is installed (a plain binary or
-// `go run`), outside a sandbox (Flatpak or Snap, where GLib uses the
-// portal, which knows the app), and the user did not choose a backend, the
-// freedesktop backend is used.
-func notificationBackend(getenv func(string) string, exists func(string) bool, appID string) string {
-	if getenv(envNotifyBackend) != "" || exists(flatpakInfo) || getenv("SNAP") != "" {
-		return ""
-	}
-	if desktopFileInstalled(getenv, exists, appID) {
-		return ""
-	}
-	return notifyFallbackBackend
-}
-
-// fileExists reports whether path names an existing file.
-func fileExists(path string) bool {
-	_, err := os.Stat(path)
-	return err == nil
-}
-
 var appNameOnce sync.Once
 
-// setupNotificationBackend applies notificationBackend to the process
-// environment and reports whether it set GNOTIFICATION_BACKEND (then
-// scrubEnv unsets it again once GLib has created the backend). Call before
-// the GApplication sends its first notification.
-func setupNotificationBackend() bool {
-	// Learn the backend's markup handling off the main thread now, so the
-	// first notification does not wait for D-Bus (notifyPrefMarkup).
-	// g_set_application_name may only be called once per process.
-	appNameOnce.Do(func() { glib.SetApplicationName(appName) })
-	if !linuxDesktop {
-		return false // let GIO select the platform backend
-	}
-	defer func() { go notifyPrefMarkup() }()
-	be := notificationBackend(os.Getenv, fileExists, AppID)
-	if be == "" {
-		return false
-	}
-	if err := os.Setenv(envNotifyBackend, be); err != nil {
-		log.Printf("notifications: %v", err)
-		return false
-	}
-	notifyPrefForcedFdo.Store(be == notifyFallbackBackend)
-	return true
-}
-
 // scrubEnv unsets Options.TransientEnv once the variables have been read:
-// GTK reads GSK_RENDERER when it creates its first renderer (the window is
-// realized by now) and GLib reads GNOTIFICATION_BACKEND when it creates the
-// application's notification backend, which happens lazily, so it is
-// created here first (withdrawing an ID never sent is a no-op). Programs
+// GTK reads GSK_RENDERER when it creates its first renderer. Programs
 // the app launches (link handlers) then get the user's own environment.
 // Main thread.
 func (u *ui) scrubEnv() {
@@ -134,9 +44,6 @@ func (u *ui) scrubEnv() {
 		return
 	}
 	for _, k := range u.opts.TransientEnv {
-		if k == envNotifyBackend {
-			u.app.WithdrawNotification(notifyIDPrefix) // instantiate the backend
-		}
 		if err := os.Unsetenv(k); err != nil {
 			log.Printf("env: unset %s: %v", k, err)
 		}
@@ -186,7 +93,6 @@ func (u *ui) notify(n *model.Notification) {
 	}
 	nn, epoch := *n, u.logouts
 	go func() {
-		notifyPrefMarkup() // the backend lookup (D-Bus) runs here, off the main thread
 		avatar, err := u.b.AvatarPath(u.ctx, nn.ChatID)
 		if err != nil {
 			avatar = ""
@@ -207,7 +113,7 @@ func (u *ui) sendNotification(n model.Notification, avatar string, epoch int) {
 	if u.ctx.Err() != nil || epoch != u.logouts {
 		return
 	}
-	title, body := notifyPrefText(n.Title, n.Body, notifyPrefMarkup())
+	title, body := notifyPrefText(n.Title, n.Body, false)
 	gn := gio.NewNotification(title)
 	gn.SetBody(body)
 	gn.SetCategory(notifyCategory)
@@ -356,54 +262,6 @@ func notifyPrefJamoVT(r rune) bool {
 
 func notifyPrefHangul(r rune) bool {
 	return (r >= 0x1100 && r <= 0x11FF) || (r >= 0xAC00 && r <= 0xD7A3) || (r >= 0xD7B0 && r <= 0xD7FF)
-}
-
-// notifyPrefForcedFdo records that setupNotificationBackend forced GLib's
-// freedesktop backend (the variable is unset again once read).
-var notifyPrefForcedFdo atomic.Bool
-
-// notifyPrefMarkup reports, once per process, whether notification
-// bodies may be read as markup (notifyPrefBodyMarkup). The first call
-// may query D-Bus: make it off the main thread.
-var notifyPrefMarkup = sync.OnceValue(func() bool {
-	return linuxDesktop && notifyPrefBodyMarkup(notifyPrefForcedFdo.Load(), os.Getenv, fileExists, notifyPrefGtkOwned)
-})
-
-// notifyPrefBodyMarkup reports whether GLib sends notifications through
-// its freedesktop backend, whose servers may read the body as markup: the
-// backend was forced (by us or GNOTIFICATION_BACKEND), or GLib picks it
-// because the app is not sandboxed (the portal) and nothing owns
-// org.gtk.Notifications (GNOME Shell, which shows bodies as plain text).
-// When the owner cannot be asked, the body is escaped (safe side).
-func notifyPrefBodyMarkup(forced bool, getenv func(string) string, exists func(string) bool, gtkOwned func() (bool, error)) bool {
-	if forced {
-		return true
-	}
-	if be := getenv(envNotifyBackend); be != "" {
-		return be == notifyFallbackBackend
-	}
-	if exists(flatpakInfo) || getenv("SNAP") != "" {
-		return false
-	}
-	owned, err := gtkOwned()
-	return err != nil || !owned
-}
-
-// notifyPrefGtkOwned asks the session bus whether org.gtk.Notifications
-// has an owner (≤ 500 ms). Blocking D-Bus I/O: off the main thread.
-func notifyPrefGtkOwned() (bool, error) {
-	ctx := context.Background()
-	conn, err := gio.BusGetSync(ctx, gio.BusTypeSession)
-	if err != nil {
-		return false, err
-	}
-	args := glib.NewVariantTuple([]*glib.Variant{glib.NewVariantString("org.gtk.Notifications")})
-	res, err := conn.CallSync(ctx, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
-		"NameHasOwner", args, glib.NewVariantType("(b)"), gio.DBusCallFlagsNone, 500)
-	if err != nil {
-		return false, err
-	}
-	return res.ChildValue(0).Boolean(), nil
 }
 
 // notifyPrefSend sends a message notification (tests record it instead).

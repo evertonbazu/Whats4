@@ -11,7 +11,7 @@ import (
 	"golang.org/x/image/draw"
 	"golang.org/x/image/webp"
 
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // Animated WebP in pure Go (ruling R-M4-2): the RIFF ANIM/ANMF container

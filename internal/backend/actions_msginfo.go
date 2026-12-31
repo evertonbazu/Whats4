@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/store"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/store"
 )
 
 // MessageInfoOf reports the delivery state of one of our messages (message

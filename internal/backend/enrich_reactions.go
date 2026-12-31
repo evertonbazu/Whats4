@@ -1,8 +1,8 @@
 package backend
 
 import (
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/store"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/store"
 )
 
 func init() { registerEnricher("reactions", enrichReactions) }

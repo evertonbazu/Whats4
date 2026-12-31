@@ -16,7 +16,7 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 func init() { registerEventHandler(model.EventMessageStatus, "outgoing-sound", outgoingSound) }

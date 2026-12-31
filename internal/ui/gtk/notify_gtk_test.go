@@ -17,26 +17,22 @@ import (
 // realized (not before), so launched apps do not inherit them.
 func TestScrubEnvAfterRealize(t *testing.T) {
 	testUI(t)
-	const probe = "W4L_TEST_TRANSIENT"
+	const probe = "WHATS4_TEST_TRANSIENT"
 	t.Setenv(probe, "x")
-	t.Setenv(envNotifyBackend, notifyFallbackBackend)
 	app := gtk.NewApplication(AppID+".scrub", gio.ApplicationNonUnique)
 	if err := app.Register(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	u := &ui{app: app, window: gtk.NewApplicationWindow(app),
-		opts: Options{TransientEnv: []string{probe, envNotifyBackend}}}
+		opts: Options{TransientEnv: []string{probe}}}
 	defer u.window.Destroy()
 	u.scrubEnv()
-	if os.Getenv(probe) != "x" || os.Getenv(envNotifyBackend) == "" {
+	if os.Getenv(probe) != "x" {
 		t.Fatal("unset before the window was realized")
 	}
 	u.window.Realize()
 	if _, ok := os.LookupEnv(probe); ok {
 		t.Fatal("transient variable kept after realize")
-	}
-	if _, ok := os.LookupEnv(envNotifyBackend); ok {
-		t.Fatal("notification backend variable kept after realize")
 	}
 	if u.opts.TransientEnv != nil {
 		t.Fatal("transient list not cleared")

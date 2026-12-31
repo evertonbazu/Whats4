@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/settings"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/settings"
 	"go.mau.fi/whatsmeow/types"
 	"go.mau.fi/whatsmeow/types/events"
 )
@@ -38,7 +38,7 @@ func setLocalReadReceipts(t *testing.T, v any) {
 func newStatusViewedBackend(t *testing.T) (*Backend, *fakeWA) {
 	t.Helper()
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, fk := newPairedFake(t)
 	b.now = func() time.Time { return t0.Add(time.Hour) }
 	b.handleEvent(msgEvent(statusChatJID, "555@s.whatsapp.net", "s1", false, t0, text("one")))

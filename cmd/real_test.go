@@ -2,18 +2,17 @@ package cmd
 
 import (
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/backend"
-	"github.com/lugvitc/whats4linux/internal/fileopen"
-	"github.com/lugvitc/whats4linux/internal/misc"
-	"github.com/lugvitc/whats4linux/internal/model"
-	gtkui "github.com/lugvitc/whats4linux/internal/ui/gtk"
+	"github.com/evertonbazu/whats4/internal/backend"
+	"github.com/evertonbazu/whats4/internal/fileopen"
+	"github.com/evertonbazu/whats4/internal/misc"
+	"github.com/evertonbazu/whats4/internal/model"
+	gtkui "github.com/evertonbazu/whats4/internal/ui/gtk"
 )
 
 // stubSeams replaces the GTK runner and settings loading for one test. The
@@ -21,11 +20,10 @@ import (
 func stubSeams(t *testing.T, code int) *[]gtkui.Options {
 	t.Helper()
 	var runs []gtkui.Options
-	prevRun, prevLoad, prevNew, prevIntegrate := runGTK, loadAppSettings, newBackend, integrateDesktop
+	prevRun, prevLoad, prevNew := runGTK, loadAppSettings, newBackend
 	t.Cleanup(func() {
-		runGTK, loadAppSettings, newBackend, integrateDesktop = prevRun, prevLoad, prevNew, prevIntegrate
+		runGTK, loadAppSettings, newBackend = prevRun, prevLoad, prevNew
 	})
-	integrateDesktop = func() error { return nil }
 	loadAppSettings = func() error { return nil }
 	runGTK = func(open func() (model.Backend, error), opts gtkui.Options) int {
 		runs = append(runs, opts)
@@ -47,22 +45,12 @@ func writeTestFile(t *testing.T, path string) {
 	}
 }
 
-// TestRunRealCleansThenOpens: legacy files go before the backend opens its
-// databases in the same dirs; settings files stay; the run is unique.
-func TestRunRealCleansThenOpens(t *testing.T) {
+// TestRunRealOpens verifies that the run uses the configured data directory.
+func TestRunRealOpens(t *testing.T) {
 	runs := stubSeams(t, 0)
-	installed := 0
-	integrateDesktop = func() error {
-		installed++
-		return errors.New("read-only desktop")
-	}
 	root := t.TempDir()
 	dirs := dataDirs{config: filepath.Join(root, "config"), cache: filepath.Join(root, "cache")}
-	for _, n := range []string{"messages.db", "session.wa", "app.db", "app.db-wal"} {
-		writeTestFile(t, filepath.Join(dirs.config, n))
-	}
 	writeTestFile(t, filepath.Join(dirs.config, "app_settings.json"))
-	writeTestFile(t, filepath.Join(dirs.cache, "idxdb"))
 
 	var logs strings.Builder
 	log := newTextLogger(&logs, "Main", "INFO")
@@ -72,28 +60,12 @@ func TestRunRealCleansThenOpens(t *testing.T) {
 	if len(*runs) != 1 || !(*runs)[0].Unique {
 		t.Fatalf("runs = %+v, want one unique run", *runs)
 	}
-	if installed != 1 || !strings.Contains(logs.String(), "desktop integration: read-only desktop") {
-		t.Fatalf("expected one non-fatal desktop integration attempt, got %d\n%s", installed, logs.String())
-	}
-	for _, n := range []string{"messages.db", "session.wa", "app.db", "app.db-wal"} {
-		if _, err := os.Lstat(filepath.Join(dirs.config, n)); err == nil {
-			t.Errorf("%s not removed", n)
-		}
-	}
 	for _, p := range []string{filepath.Join(dirs.config, "app_settings.json"), filepath.Join(dirs.config, "data.db"), filepath.Join(dirs.config, "session.db")} {
 		if _, err := os.Lstat(p); err != nil {
 			t.Errorf("%s missing: %v", p, err)
 		}
 	}
-	if !strings.Contains(logs.String(), "removed legacy data: "+filepath.Join(dirs.config, "messages.db")) {
-		t.Fatalf("removals not logged:\n%s", logs.String())
-	}
-	// A screenshot run skips integration and the legacy data is already gone.
-	logs.Reset()
-	cfg := gtkConfig{opts: gtkui.Options{Screenshot: "test.png"}}
-	if code := runReal(cfg, dirs, log); code != 0 || installed != 1 || strings.Contains(logs.String(), "removed legacy") {
-		t.Fatalf("second run: %d\n%s", code, logs.String())
-	}
+
 }
 
 func TestRunRealOpenError(t *testing.T) {
@@ -101,19 +73,9 @@ func TestRunRealOpenError(t *testing.T) {
 	newBackend = func(backend.Options) (model.Backend, error) { return nil, errors.New("boom") }
 	var logs strings.Builder
 	root := t.TempDir()
-	// A symlinked legacy name is reported as a warning, not fatal.
-	if err := os.MkdirAll(filepath.Join(root, "c"), 0o700); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Symlink(filepath.Join(root, "elsewhere"), filepath.Join(root, "c", "messages.db")); err != nil {
-		t.Fatal(err)
-	}
 	code := runReal(gtkConfig{}, dataDirs{config: filepath.Join(root, "c"), cache: filepath.Join(root, "k")}, newTextLogger(&logs, "Main", "DEBUG"))
 	if code != 1 {
 		t.Fatalf("code = %d", code)
-	}
-	if !strings.Contains(logs.String(), "[Main INFO] legacy data cleanup: backend: legacy path is a symlink") || strings.Contains(logs.String(), "WARN") {
-		t.Fatalf("symlink refusal not logged at INFO:\n%s", logs.String())
 	}
 	if _, err := openReal(dataDirs{config: filepath.Join(root, "c"), cache: filepath.Join(root, "k")}, newTextLogger(&logs, "Main", "INFO")); err == nil || !strings.Contains(err.Error(), "open backend: boom") {
 		t.Fatalf("openReal error = %v", err)
@@ -135,10 +97,6 @@ func TestOpenRealSettingsError(t *testing.T) {
 
 func TestRunRealRefusesLockedAccount(t *testing.T) {
 	stubSeams(t, 0)
-	integrateDesktop = func() error {
-		t.Fatal("changed desktop while another instance held the account lock")
-		return nil
-	}
 	root := t.TempDir()
 	dirs := dataDirs{config: filepath.Join(root, "config"), cache: filepath.Join(root, "cache")}
 	if err := os.MkdirAll(dirs.config, 0o700); err != nil {
@@ -180,7 +138,7 @@ func TestDefaultDataDirs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if d.cache != filepath.Join("/tmp/x-cache", "whats4linux") || d.config != misc.ConfigDir {
+	if d.cache != filepath.Join("/tmp/x-cache", "whats4") || d.config != misc.ConfigDir {
 		t.Fatalf("dirs = %+v", d)
 	}
 	t.Setenv("XDG_CACHE_HOME", "")
@@ -224,33 +182,5 @@ func TestTextLogger(t *testing.T) {
 	dbg.Debugf("x")
 	if !strings.Contains(b.String(), "[M DEBUG] x") {
 		t.Fatalf("got %q", b.String())
-	}
-}
-
-func TestLogCleanupErrors(t *testing.T) {
-	var b strings.Builder
-	log := newTextLogger(&b, "M", "INFO")
-	logCleanupErrors(log, nil)
-	if b.Len() != 0 {
-		t.Fatalf("nil error logged: %q", b.String())
-	}
-	sym := fmt.Errorf("%w: /x/app.db", backend.ErrSymlinkRefused)
-	logCleanupErrors(log, errors.Join(sym, errors.New("permission denied")))
-	logCleanupErrors(log, errors.New("single"))
-	want := []string{
-		"[M INFO] legacy data cleanup: backend: legacy path is a symlink; left alone: /x/app.db",
-		"[M WARN] legacy data cleanup: permission denied",
-		"[M WARN] legacy data cleanup: single",
-	}
-	for _, w := range want {
-		if !strings.Contains(b.String(), w) {
-			t.Errorf("missing %q in\n%s", w, b.String())
-		}
-	}
-	// A WARN-level logger hides the symlink notice.
-	b.Reset()
-	logCleanupErrors(newTextLogger(&b, "M", "WARN"), sym)
-	if b.Len() != 0 {
-		t.Fatalf("symlink notice shown at WARN level: %q", b.String())
 	}
 }

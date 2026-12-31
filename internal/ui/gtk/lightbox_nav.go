@@ -4,7 +4,7 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Lightbox ←/→ navigation (pure). The neighbours of the shown message

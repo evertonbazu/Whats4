@@ -3,7 +3,7 @@ package cmd
 import (
 	"os"
 
-	gtkui "github.com/lugvitc/whats4linux/internal/ui/gtk"
+	gtkui "github.com/evertonbazu/whats4/internal/ui/gtk"
 )
 
 // envRenderer is GTK's renderer override (ngl, gl, vulkan, cairo).

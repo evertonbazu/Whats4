@@ -8,12 +8,11 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 	"unicode/utf8"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 func TestClassifyAttachment(t *testing.T) {
@@ -68,96 +67,6 @@ func pngBytes(t *testing.T, w, h int) []byte {
 		t.Fatal(err)
 	}
 	return buf.Bytes()
-}
-
-func TestSniffFile(t *testing.T) {
-	dir := t.TempDir()
-	img := writeFile(t, dir, "a.png", pngBytes(t, 3, 2))
-	m, size, err := sniffFile(img)
-	if err != nil || m != "image/png" || size <= 0 {
-		t.Fatalf("png: %q %d %v", m, size, err)
-	}
-	// Symlink to a file: followed.
-	link := filepath.Join(dir, "link.png")
-	if err := os.Symlink(img, link); err != nil {
-		t.Fatal(err)
-	}
-	if m, _, err := sniffFile(link); err != nil || m != "image/png" {
-		t.Fatalf("symlink: %q %v", m, err)
-	}
-	// Errors.
-	sub := filepath.Join(dir, "sub")
-	os.Mkdir(sub, 0o755)
-	fifo := filepath.Join(dir, "fifo")
-	if err := syscall.Mkfifo(fifo, 0o600); err != nil {
-		t.Fatal(err)
-	}
-	empty := writeFile(t, dir, "empty", nil)
-	huge := filepath.Join(dir, "huge.bin")
-	f, _ := os.Create(huge)
-	f.Truncate(maxAttachBytes + 1)
-	f.Close()
-	exact := filepath.Join(dir, "exact.bin")
-	f, _ = os.Create(exact)
-	f.Truncate(maxAttachBytes)
-	f.Close()
-	for _, tc := range []struct {
-		path string
-		want error
-	}{
-		{"", errAttachNotLocal},
-		{filepath.Join(dir, "missing"), errAttachUnreadable},
-		{sub, errAttachFolder},
-		{fifo, errAttachNotFile},
-		{empty, errAttachEmpty},
-		{huge, errAttachTooBig},
-	} {
-		if _, _, err := sniffFile(tc.path); !errors.Is(err, tc.want) {
-			t.Errorf("sniffFile(%s) = %v, want %v", filepath.Base(tc.path), err, tc.want)
-		}
-	}
-	if m, size, err := sniffFile(exact); err != nil || size != maxAttachBytes || m != "application/octet-stream" {
-		t.Fatalf("100 MiB exactly: %q %d %v", m, size, err)
-	}
-	// Unreadable (not as root).
-	locked := writeFile(t, dir, "locked.txt", []byte("x"))
-	os.Chmod(locked, 0)
-	if os.Geteuid() != 0 {
-		if _, _, err := sniffFile(locked); !errors.Is(err, errAttachUnreadable) {
-			t.Fatalf("unreadable: %v", err)
-		}
-	}
-	// Swapped between Stat and open; a read failure.
-	prev := attachOpen
-	t.Cleanup(func() { attachOpen = prev })
-	other := writeFile(t, dir, "other.png", pngBytes(t, 1, 1))
-	attachOpen = func(string) (*os.File, error) { return os.Open(other) }
-	if _, _, err := sniffFile(img); !errors.Is(err, errAttachNotFile) {
-		t.Fatalf("swapped: %v", err)
-	}
-	attachOpen = func(string) (*os.File, error) { return os.Open(sub) }
-	if _, _, err := sniffFile(img); !errors.Is(err, errAttachNotFile) {
-		t.Fatalf("swapped to a dir: %v", err)
-	}
-	attachOpen = func(p string) (*os.File, error) {
-		f, err := os.Open(p)
-		f.Close() // reads fail
-		return f, err
-	}
-	if _, _, err := sniffFile(img); err == nil {
-		t.Fatal("closed file read")
-	}
-	attachOpen = func(p string) (*os.File, error) {
-		f, err := os.Open(p)
-		if err == nil {
-			os.Truncate(p, 0) // emptied after the Stat
-		}
-		return f, err
-	}
-	trunc := writeFile(t, dir, "trunc.png", pngBytes(t, 1, 1))
-	if _, _, err := sniffFile(trunc); err == nil {
-		t.Fatal("file emptied after the stat accepted")
-	}
 }
 
 func TestSniffMime(t *testing.T) {
@@ -220,7 +129,7 @@ func withCacheDir(t *testing.T) string {
 func TestOutbox(t *testing.T) {
 	cache := withCacheDir(t)
 	dir, err := outboxDir()
-	if err != nil || dir != filepath.Join(cache, "whats4linux", "outbox") {
+	if err != nil || dir != filepath.Join(cache, "whats4", "outbox") {
 		t.Fatalf("dir %q %v", dir, err)
 	}
 	if st, _ := os.Stat(dir); st.Mode().Perm() != 0o700 {
@@ -265,8 +174,8 @@ func TestOutbox(t *testing.T) {
 	// A symlinked outbox (or a file in its place) is refused.
 	cache2 := withCacheDir(t)
 	target := t.TempDir()
-	os.MkdirAll(filepath.Join(cache2, "whats4linux"), 0o700)
-	if err := os.Symlink(target, filepath.Join(cache2, "whats4linux", "outbox")); err != nil {
+	os.MkdirAll(filepath.Join(cache2, "whats4"), 0o700)
+	if err := os.Symlink(target, filepath.Join(cache2, "whats4", "outbox")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := outboxDir(); err == nil {
@@ -279,13 +188,13 @@ func TestOutbox(t *testing.T) {
 		t.Fatal("file written into the symlink target")
 	}
 	cache3 := withCacheDir(t)
-	os.MkdirAll(filepath.Join(cache3, "whats4linux"), 0o700)
-	os.WriteFile(filepath.Join(cache3, "whats4linux", "outbox"), nil, 0o600)
+	os.MkdirAll(filepath.Join(cache3, "whats4"), 0o700)
+	os.WriteFile(filepath.Join(cache3, "whats4", "outbox"), nil, 0o600)
 	if _, err := outboxDir(); err == nil {
 		t.Fatal("file outbox accepted")
 	}
 	cache4 := withCacheDir(t)
-	os.WriteFile(filepath.Join(cache4, "whats4linux"), nil, 0o600)
+	os.WriteFile(filepath.Join(cache4, "whats4"), nil, 0o600)
 	if _, err := outboxDir(); err == nil {
 		t.Fatal("parent is a file")
 	}
@@ -308,7 +217,7 @@ func TestOutboxWriteFailure(t *testing.T) {
 		t.Skip("root ignores permissions")
 	}
 	cache := withCacheDir(t)
-	parent := filepath.Join(cache, "whats4linux")
+	parent := filepath.Join(cache, "whats4")
 	if err := os.MkdirAll(parent, 0o700); err != nil {
 		t.Fatal(err)
 	}

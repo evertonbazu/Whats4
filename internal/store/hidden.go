@@ -3,7 +3,7 @@ package store
 import (
 	"fmt"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Hidden reports whether m is left out of everything user-visible: a row

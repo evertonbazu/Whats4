@@ -6,7 +6,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/cairo"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/emoji"
+	"github.com/evertonbazu/whats4/internal/emoji"
 )
 
 // Icons of the emoji tray's category nav (emoji-picker-react shows one

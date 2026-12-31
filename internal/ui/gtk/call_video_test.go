@@ -3,7 +3,7 @@ package gtkui
 import (
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // The picture keeps its shape, fills the card's width or the height limit,

@@ -16,7 +16,7 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // dumpTree renders a widget tree as indented lines: GType, CSS classes,
@@ -66,13 +66,13 @@ func m2Trees(t *testing.T) string {
 
 // TestM2LookUnchanged: without registrations the header, composer and
 // sidebar widget trees equal M2's (testdata/m2-trees.golden, dumped at
-// the M2 commit). W4L_UPDATE_GOLDEN=1 rewrites the file.
+// the M2 commit). WHATS4_UPDATE_GOLDEN=1 rewrites the file.
 func TestM2LookUnchanged(t *testing.T) {
 	testUI(t)
 	isolateExtensions(t)
 	got := m2Trees(t)
 	path := filepath.Join("testdata", "m2-trees.golden")
-	if os.Getenv("W4L_UPDATE_GOLDEN") != "" {
+	if os.Getenv("WHATS4_UPDATE_GOLDEN") != "" {
 		if err := os.MkdirAll("testdata", 0o755); err != nil {
 			t.Fatal(err)
 		}

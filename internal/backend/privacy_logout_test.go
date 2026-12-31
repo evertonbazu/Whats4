@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/settings"
+	"github.com/evertonbazu/whats4/internal/settings"
 	"go.mau.fi/whatsmeow/types"
 	"go.mau.fi/whatsmeow/types/events"
 )
@@ -21,7 +21,7 @@ import (
 // first and the write land after it.
 func TestPrivacyWriteNotAfterLogoutStop(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, _ := m6sTestPrivacy(t)
 	setLocalReadReceipts(t, true)
 	stopped := make(chan any, 1)
@@ -67,7 +67,7 @@ func (w snapCacheFailWA) TryFetchPrivacySettings(ctx context.Context, ignoreCach
 // values are read instead (one fresh fetch).
 func TestPrivacySnapshotFailureReloads(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, pw := m6sTestPrivacy(t)
 	setClient(b, snapCacheFailWA{pw})
 	setLocalReadReceipts(t, true)
@@ -107,7 +107,7 @@ func TestPrivacySnapshotFailureReloads(t *testing.T) {
 // is known; Close keeps it (same account on the next start).
 func TestLogoutForgetsReadReceipts(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, fk := newPairedFake(t)
 	ctx := context.Background()
 	if err := settings.Update(func(m map[string]any) { m[keyReadReceipts] = true; m["theme"] = "dark" }); err != nil {
@@ -147,7 +147,7 @@ func TestLogoutForgetsReadReceipts(t *testing.T) {
 // account is stored; block unknown is forgotten too.
 func TestForgetPrivacyUnwritableSettings(t *testing.T) {
 	path := m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, pw := m6sTestPrivacy(t)
 	if err := settings.Update(func(m map[string]any) { m[keyReadReceipts] = true; m[keyBlockUnknown] = true }); err != nil {
 		t.Fatal(err)
@@ -191,7 +191,7 @@ func TestForgetPrivacyUnwritableSettings(t *testing.T) {
 // server's value is stored by a load after it.
 func TestForgetPrivacyDeletesBoth(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, _ := m6sTestPrivacy(t)
 	if err := settings.Update(func(m map[string]any) { m[keyReadReceipts] = true; m[keyBlockUnknown] = true }); err != nil {
 		t.Fatal(err)
@@ -227,7 +227,7 @@ func TestForgetPrivacyDeletesBoth(t *testing.T) {
 // settings lock (logout must not hang); the override still closes receipts.
 func TestForgetPrivacyBoundedWait(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, _ := m6sTestPrivacy(t)
 	setLocalReadReceipts(t, true)
 	old := forgetPrivacyWait
@@ -250,7 +250,7 @@ func TestForgetPrivacyBoundedWait(t *testing.T) {
 // worker, few fresh fetches, not one per event.
 func TestPrivacySnapshotFailuresCoalesce(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, pw := m6sTestPrivacy(t)
 	setClient(b, snapCacheFailWA{pw})
 	settingsSvcMu.Lock() // hold the worker's first LoadSettings
@@ -285,7 +285,7 @@ func (w forgetDuringFetchWA) TryFetchPrivacySettings(ctx context.Context, ignore
 // the override set.
 func TestLoadSettingsDuringForgetWritesNothing(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, pw := m6sTestPrivacy(t)
 	old := forgetPrivacyWait
 	forgetPrivacyWait = 10 * time.Millisecond

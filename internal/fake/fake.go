@@ -16,8 +16,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/textfmt"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/textfmt"
 )
 
 const (
@@ -51,8 +51,8 @@ type Options struct {
 	IncomingEvery time.Duration    // 0 = no simulated incoming messages
 	StatusStep    time.Duration    // delay between sent->delivered->read; default 700ms
 	LoginDelay    time.Duration    // QR scenarios: time until logged_in; "offline": time until disconnected; default 6s
-	AvatarDir     string           // generated avatar PNGs; default <user cache dir>/whats4linux/fake/<scenario>/avatars
-	MediaDir      string           // generated media files; default <user cache dir>/whats4linux/fake/<scenario>/media
+	AvatarDir     string           // generated avatar PNGs; default <user cache dir>/whats4/fake/<scenario>/avatars
+	MediaDir      string           // generated media files; default <user cache dir>/whats4/fake/<scenario>/media
 }
 
 // Backend is a fake model.Backend. It is safe for concurrent use.
@@ -103,14 +103,14 @@ var _ model.Backend = (*Backend)(nil)
 var userCacheDir = os.UserCacheDir
 
 // defaultAvatarDir is the scenario's avatar directory under the user cache
-// dir (per user, unlike the shared temp dir): <cache>/whats4linux/fake/
+// dir (per user, unlike the shared temp dir): <cache>/whats4/fake/
 // <scenario>/avatars.
 func defaultAvatarDir(scenario string, cacheDir func() (string, error)) (string, error) {
 	return scenarioCacheDir(scenario, "avatars", cacheDir)
 }
 
 // defaultMediaDir is the scenario's generated media directory:
-// <cache>/whats4linux/fake/<scenario>/media.
+// <cache>/whats4/fake/<scenario>/media.
 func defaultMediaDir(scenario string, cacheDir func() (string, error)) (string, error) {
 	return scenarioCacheDir(scenario, "media", cacheDir)
 }
@@ -123,7 +123,7 @@ func scenarioCacheDir(scenario, leaf string, cacheDir func() (string, error)) (s
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(cache, "whats4linux", "fake", scenario, leaf), nil
+	return filepath.Join(cache, "whats4", "fake", scenario, leaf), nil
 }
 
 // New builds a Backend for the selected scenario.

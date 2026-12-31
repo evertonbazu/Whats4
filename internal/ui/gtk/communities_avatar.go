@@ -9,7 +9,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/cairo"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // Community avatars (React Communities.tsx CommunityAvatar): a rounded

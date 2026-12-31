@@ -4,7 +4,7 @@ Builds the per-user Windows installer (NSIS) from the staged GTK runtime.
 
 .DESCRIPTION
 Expects the runtime produced by scripts/build-windows.sh (MSYS2 UCRT64) at
-build/bin/Whats4Linux: bin/Whats4Linux.exe plus lib/, share/ and LICENSE.
+build/bin/Whats4: bin/Whats4.exe plus lib/, share/ and LICENSE.
 Generates the installer icon from build/appicon.png with the same generator
 the executable uses (scripts/windows-icon.go), then runs makensis on
 packaging/windows/installer.nsi.
@@ -17,25 +17,26 @@ Version shown in the installer and in Add/Remove Programs. Non-numeric parts
 are dropped for the numeric file version (e.g. v0.0.123 -> 0.0.123.0).
 
 .PARAMETER PayloadDir
-Staged runtime directory. Defaults to build/bin/Whats4Linux.
+Staged runtime directory. Defaults to build/bin/Whats4.
 
 .PARAMETER OutFile
-Installer output path. Defaults to build/bin/Whats4Linux-Setup-x64.exe.
+Installer output path. Defaults to build/bin/Whats4-Setup-x64.exe.
 #>
 [CmdletBinding()]
 param(
-    [string]$Version = '1.0.0',
+    [string]$Version,
     [string]$PayloadDir,
     [string]$OutFile
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+if (-not $Version) { $Version = (Get-Content -LiteralPath (Join-Path $root 'VERSION') -Raw).Trim() }
 
-if (-not $PayloadDir) { $PayloadDir = Join-Path $root 'build\bin\Whats4Linux' }
-if (-not $OutFile) { $OutFile = Join-Path $root 'build\bin\Whats4Linux-Setup-x64.exe' }
+if (-not $PayloadDir) { $PayloadDir = Join-Path $root 'build\bin\Whats4' }
+if (-not $OutFile) { $OutFile = Join-Path $root 'build\bin\Whats4-Setup-x64.exe' }
 
-$exe = Join-Path $PayloadDir 'bin\Whats4Linux.exe'
+$exe = Join-Path $PayloadDir 'bin\Whats4.exe'
 if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
     throw "Windows payload not found: $exe. Run scripts/build-windows.sh from an MSYS2 UCRT64 shell first."
 }

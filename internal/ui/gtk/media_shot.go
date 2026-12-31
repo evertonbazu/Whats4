@@ -11,7 +11,7 @@ import (
 // or download is in flight and every visible media part shows its final
 // picture:
 //
-//	whats4linux --fake m4 --select <M4ChatID> --show media-ready --screenshot out.png
+//	whats4 --fake m4 --select <M4ChatID> --show media-ready --screenshot out.png
 
 const mediaReadyTimeout = 5 * time.Second
 

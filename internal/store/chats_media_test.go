@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // TestScanChatsLastMediaFields: the chat list carries the shown preview's

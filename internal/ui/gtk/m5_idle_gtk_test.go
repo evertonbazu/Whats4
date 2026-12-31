@@ -6,26 +6,32 @@ package gtkui
 
 import (
 	"fmt"
-	"syscall"
+	"unsafe"
+
 	"testing"
 	"time"
+
+	"golang.org/x/sys/windows"
 
 	coreglib "github.com/diamondburned/gotk4/pkg/core/glib"
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
-// threadCPU is the calling thread's CPU time (the GTK main thread when
-// called from a step).
+// threadCPU measures the CPU time consumed by the calling Windows thread.
 func threadCPU() time.Duration {
-	var ru syscall.Rusage
-	if err := syscall.Getrusage(1 /* RUSAGE_THREAD */, &ru); err != nil {
-		return 0
+	var created, exited, kernel, user windows.Filetime
+	result, _, err := getThreadTimes.Call(uintptr(windows.CurrentThread()), uintptr(unsafe.Pointer(&created)),
+		uintptr(unsafe.Pointer(&exited)), uintptr(unsafe.Pointer(&kernel)), uintptr(unsafe.Pointer(&user)))
+	if result == 0 {
+		panic(err)
 	}
-	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+	return filetimeDuration(kernel) + filetimeDuration(user)
 }
+
+var getThreadTimes = windows.NewLazySystemDLL("kernel32.dll").NewProc("GetThreadTimes")
 
 // stepSettle waits d without doing anything.
 func stepSettle(name string, d time.Duration) uiStep {

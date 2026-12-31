@@ -11,7 +11,7 @@ package gtkui
 // #include <stdint.h>
 // #include <stdlib.h>
 //
-// static void w4l_a11y_announce(uintptr_t w, const char *msg) {
+// static void whats4_a11y_announce(uintptr_t w, const char *msg) {
 // #if GTK_CHECK_VERSION(4, 14, 0)
 // 	gtk_accessible_announce(GTK_ACCESSIBLE((gpointer)w), msg, GTK_ACCESSIBLE_ANNOUNCEMENT_PRIORITY_MEDIUM);
 // #endif
@@ -34,6 +34,6 @@ func announceC(w gtk.Widgetter, msg string) {
 	obj := coreglib.InternObject(gtk.BaseWidget(w))
 	cs := C.CString(msg)
 	defer C.free(unsafe.Pointer(cs))
-	C.w4l_a11y_announce(C.uintptr_t(obj.Native()), cs)
+	C.whats4_a11y_announce(C.uintptr_t(obj.Native()), cs)
 	runtime.KeepAlive(obj)
 }

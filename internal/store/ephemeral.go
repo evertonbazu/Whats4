@@ -5,7 +5,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // ChatEphemeral returns a chat's disappearing-messages timer in seconds (0

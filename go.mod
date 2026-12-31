@@ -1,4 +1,4 @@
-module github.com/lugvitc/whats4linux
+module github.com/evertonbazu/whats4
 
 go 1.26.5
 
@@ -7,7 +7,6 @@ require (
 	github.com/diamondburned/gotk4/pkg v0.4.1
 	github.com/gen2brain/malgo v0.11.28
 	github.com/go-ole/go-ole v1.3.0
-	github.com/godbus/dbus/v5 v5.2.4
 	github.com/joho/godotenv v1.5.1
 	github.com/mattn/go-sqlite3 v1.14.53
 	github.com/nyaruka/phonenumbers v1.8.1

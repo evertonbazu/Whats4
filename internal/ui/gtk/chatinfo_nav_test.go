@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // isolateInfoSections swaps in an empty info section registry for the

@@ -12,9 +12,9 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 	"github.com/diamondburned/gotk4/pkg/pango"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // Scrolling thresholds.
@@ -576,7 +576,6 @@ func (v *ChatView) unbindItem(obj *coreglib.Object) {
 		delete(v.bound, w.key)
 	}
 	w.release()
-	noteHeapDrop()
 }
 
 // teardownItem ends a row's life: the list view dropped its list item.
@@ -589,7 +588,6 @@ func (v *ChatView) teardownItem(obj *coreglib.Object) {
 		w.teardown()
 	}
 	delete(v.items, obj.Native())
-	noteHeapDrop()
 }
 
 // releaseRows releases every row's parts, menus and system pills (chat
@@ -605,7 +603,6 @@ func (v *ChatView) releaseRows() {
 	if id := v.ctl.chatID(); id != "" {
 		mediaLoaderFor(v.c.host()).dropChat(id)
 	}
-	noteHeapDrop()
 }
 
 // Open shows chat.

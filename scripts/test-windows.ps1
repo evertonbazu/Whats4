@@ -1,7 +1,7 @@
 # Exercise the extracted package without a development GTK on PATH.
 $ErrorActionPreference = 'Stop'
-$exe = (Resolve-Path build/bin/Whats4Linux/bin/Whats4Linux.exe).Path
-& ./build/bin/Whats4Linux/bin/ffmpeg.exe -version
+$exe = (Resolve-Path build/bin/Whats4/bin/Whats4.exe).Path
+& ./build/bin/Whats4/bin/ffmpeg.exe -version
 if ($LASTEXITCODE -ne 0) { throw 'Bundled FFmpeg failed to start' }
 Set-Location $env:RUNNER_TEMP
 
@@ -32,7 +32,7 @@ try {
         Start-Sleep -Milliseconds 250
         $app.Refresh()
         $window = $app.MainWindowHandle
-        $tray = [DesktopCheck]::FindWindow('Whats4LinuxTray', $null)
+        $tray = [DesktopCheck]::FindWindow('Whats4Tray', $null)
         if ($window -ne [IntPtr]::Zero -and $tray -ne [IntPtr]::Zero) { break }
     }
     if ($window -eq [IntPtr]::Zero -or $tray -eq [IntPtr]::Zero) { throw 'Missing Windows app or tray window' }

@@ -3,7 +3,7 @@ package fake
 import (
 	"strings"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // BusinessReplyCase is one row of the business reply parity table: a

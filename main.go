@@ -1,18 +1,25 @@
+//go:build windows
+
 package main
 
 import (
+	_ "embed"
 	"fmt"
 	"os"
+	"strings"
 
-	"github.com/lugvitc/whats4linux/cmd"
+	"github.com/evertonbazu/whats4/cmd"
 )
 
-// these variable are set at build time
+//go:embed VERSION
+var sourceVersion string
+
+// The packaging workflow can override these values at link time.
 var (
-	version   string = "0.0.0"
+	version   string
 	commit    string
 	date      string
-	buildType string = "unclassified"
+	buildType string = "release"
 )
 
 func main() {
@@ -20,6 +27,9 @@ func main() {
 }
 
 func run(args []string) error {
+	if version == "" {
+		version = strings.TrimSpace(sourceVersion)
+	}
 	return cmd.Execute(args, cmd.BuildArgs{
 		Version:   version,
 		Commit:    commit,

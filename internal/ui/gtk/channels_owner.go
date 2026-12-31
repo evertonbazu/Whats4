@@ -7,9 +7,9 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 var channelCamera = iconDef{24, "M14 3v2H9L7 8H4v11h16v-8h2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2l2-3ZM12 9a4 4 0 1 0 0 8a4 4 0 1 0 0-8ZM12 11a2 2 0 1 1 0 4a2 2 0 1 1 0-4ZM19 1h2v2h2v2h-2v2h-2V5h-2V3h2Z"}

@@ -12,16 +12,16 @@ package gtkui
 //    here, in C: rows are only ever named by their address, compared and
 //    passed back, never wrapped. */
 //
-// static gpointer w4l_address(uintptr_t p) { return (gpointer)p; }
+// static gpointer whats4_address(uintptr_t p) { return (gpointer)p; }
 //
 // /* The widget with the keyboard focus in win (0 = none). */
-// static uintptr_t w4l_focus_widget(uintptr_t win) {
+// static uintptr_t whats4_focus_widget(uintptr_t win) {
 // 	return (uintptr_t)gtk_window_get_focus(GTK_WINDOW((gpointer)win));
 // }
 //
 // /* The child of list that holds win's focus widget (0 = the focus is
 //    not inside list). */
-// static uintptr_t w4l_focus_row(uintptr_t list_p, uintptr_t win) {
+// static uintptr_t whats4_focus_row(uintptr_t list_p, uintptr_t win) {
 // 	GtkWidget *list = GTK_WIDGET((gpointer)list_p);
 // 	GtkWidget *f = gtk_window_get_focus(GTK_WINDOW((gpointer)win));
 // 	if (f == NULL || !gtk_widget_is_ancestor(f, list)) return 0;
@@ -31,14 +31,14 @@ package gtkui
 //
 // /* Whether row (a child of a list) has CSS class cls, or, with inner,
 //    its first child has (the content of a list view's row). */
-// static gboolean w4l_row_has_class(uintptr_t row, const char *cls, gboolean inner) {
+// static gboolean whats4_row_has_class(uintptr_t row, const char *cls, gboolean inner) {
 // 	GtkWidget *w = GTK_WIDGET((gpointer)row);
 // 	if (inner) w = gtk_widget_get_first_child(w);
 // 	return w != NULL && gtk_widget_has_css_class(w, cls);
 // }
 //
 // /* The top of row in list's coordinates. */
-// static float w4l_row_top(uintptr_t row, uintptr_t list) {
+// static float whats4_row_top(uintptr_t row, uintptr_t list) {
 // 	graphene_rect_t r;
 // 	if (!gtk_widget_compute_bounds(GTK_WIDGET((gpointer)row), GTK_WIDGET((gpointer)list), &r)) return 0;
 // 	return r.origin.y;
@@ -47,7 +47,7 @@ package gtkui
 // /* For the content widget of a list view's row: 0 = its row does not
 //    have the focus, 1 = it has and is on screen, 2 = it has and is out of
 //    view (not mapped, or not shown by the list). */
-// static int w4l_row_focus_state(uintptr_t content) {
+// static int whats4_row_focus_state(uintptr_t content) {
 // 	GtkWidget *row = gtk_widget_get_parent(GTK_WIDGET((gpointer)content));
 // 	if (row == NULL || !gtk_widget_is_focus(row)) return 0;
 // 	return gtk_widget_get_mapped(row) && gtk_widget_get_child_visible(row) ? 1 : 2;
@@ -136,11 +136,11 @@ func (s *headingSkipper) focusedRow() uintptr {
 }
 
 func (s *headingSkipper) isHeading(row uintptr) bool {
-	return C.w4l_row_has_class(C.uintptr_t(row), s.class, s.inner) != 0
+	return C.whats4_row_has_class(C.uintptr_t(row), s.class, s.inner) != 0
 }
 
 func (s *headingSkipper) top(row uintptr) float32 {
-	return float32(C.w4l_row_top(C.uintptr_t(row), C.uintptr_t(nativeOf(s.list))))
+	return float32(C.whats4_row_top(C.uintptr_t(row), C.uintptr_t(nativeOf(s.list))))
 }
 
 func (s *headingSkipper) focusChanged() {
@@ -214,7 +214,7 @@ func focusAddress(win *gtk.Window) uintptr {
 	if win == nil {
 		return 0
 	}
-	return uintptr(C.w4l_focus_widget(C.uintptr_t(nativeOf(win))))
+	return uintptr(C.whats4_focus_widget(C.uintptr_t(nativeOf(win))))
 }
 
 // rowFocusState is, for the content widget of a list view's row (the
@@ -222,13 +222,13 @@ func focusAddress(win *gtk.Window) uintptr {
 // has and is on screen, 2 = it has and is out of view. The row itself is
 // not wrapped.
 func rowFocusState(content gtk.Widgetter) int {
-	return int(C.w4l_row_focus_state(C.uintptr_t(nativeOf(content))))
+	return int(C.whats4_row_focus_state(C.uintptr_t(nativeOf(content))))
 }
 
 // hasWrapper reports whether Go holds a wrapper of the GObject at addr
 // (the tests of the rule above ask).
 func hasWrapper(addr uintptr) bool {
-	return addr != 0 && intern.TryGet(unsafe.Pointer(C.w4l_address(C.uintptr_t(addr)))) != nil
+	return addr != 0 && intern.TryGet(unsafe.Pointer(C.whats4_address(C.uintptr_t(addr)))) != nil
 }
 
 // rowAddress is the address of the child of list that holds win's
@@ -238,5 +238,5 @@ func rowAddress(list gtk.Widgetter, win *gtk.Window) uintptr {
 	if list == nil || win == nil {
 		return 0
 	}
-	return uintptr(C.w4l_focus_row(C.uintptr_t(nativeOf(list)), C.uintptr_t(nativeOf(win))))
+	return uintptr(C.whats4_focus_row(C.uintptr_t(nativeOf(list)), C.uintptr_t(nativeOf(win))))
 }

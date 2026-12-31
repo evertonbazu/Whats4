@@ -133,9 +133,6 @@ func SetLanguage(tag string) error {
 // empty or names no registered language.
 const DefaultTag = "en"
 
-// TrayLanguageEnv carries the active language to the separate tray process.
-const TrayLanguageEnv = "WHATS4LINUX_TRAY_LANGUAGE"
-
 // languageAliases maps legacy names and codes (lower case) to their tags.
 var languageAliases = map[string]string{
 	"english": "en", "spanish": "es", "french": "fr", "german": "de", "italian": "it",

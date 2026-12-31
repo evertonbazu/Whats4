@@ -6,7 +6,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/cairo"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // Story progress bars (React: one h-0.5 bg-white/30 bar per update, gap-1,

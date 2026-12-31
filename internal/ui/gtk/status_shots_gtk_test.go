@@ -1,8 +1,8 @@
 // Screenshot actions of the Status tab. TestStatusShotActions runs every
 // action on the fake m5 scenario; TestStatusShots also writes the PNGs
-// (light and dark) into $W4L_SHOTS_DIR:
+// (light and dark) into $WHATS4_SHOTS_DIR:
 //
-//	W4L_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestStatusShots
+//	WHATS4_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestStatusShots
 
 //go:build !race
 
@@ -101,9 +101,9 @@ func TestStatusShotErrors(t *testing.T) {
 }
 
 func TestStatusShots(t *testing.T) {
-	dir := os.Getenv("W4L_SHOTS_DIR")
+	dir := os.Getenv("WHATS4_SHOTS_DIR")
 	if dir == "" {
-		t.Skip("W4L_SHOTS_DIR not set")
+		t.Skip("WHATS4_SHOTS_DIR not set")
 	}
 	testUI(t)
 	setupStatus(t)

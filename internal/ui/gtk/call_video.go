@@ -23,19 +23,19 @@ package gtkui
 // #include <string.h>
 // #include <gtk/gtk.h>
 //
-// #define W4L_VIDEO_W_KEY "w4l-video-w"
-// #define W4L_VIDEO_H_KEY "w4l-video-h"
-// #define W4L_VIDEO_MAX_KEY "w4l-video-max"
-// #define W4L_VIDEO_REDUCE_MAX 16
-// #define W4L_VIDEO_MIN 24
+// #define WHATS4_VIDEO_W_KEY "whats4-video-w"
+// #define WHATS4_VIDEO_H_KEY "whats4-video-h"
+// #define WHATS4_VIDEO_MAX_KEY "whats4-video-max"
+// #define WHATS4_VIDEO_REDUCE_MAX 16
+// #define WHATS4_VIDEO_MIN 24
 //
-// static int w4l_video_get(GtkWidget *w, const char *key) {
+// static int whats4_video_get(GtkWidget *w, const char *key) {
 // 	return GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), key));
 // }
 //
 // /* The size of a vw x vh picture in a width x height box, at most max px
 //  * high (<= 0: no limit) and with its shape kept. */
-// static void w4l_video_fit(int vw, int vh, int width, int height, int max, int *w, int *h) {
+// static void whats4_video_fit(int vw, int vh, int width, int height, int max, int *w, int *h) {
 // 	*w = *h = 0;
 // 	if (vw <= 0 || vh <= 0 || width <= 0 || height <= 0) return;
 // 	if (max > 0 && height > max) height = max;
@@ -50,18 +50,18 @@ package gtkui
 // 	if (*h < 1) *h = 1;
 // }
 //
-// static GtkSizeRequestMode w4l_video_mode(GtkWidget *w) {
+// static GtkSizeRequestMode whats4_video_mode(GtkWidget *w) {
 // 	return GTK_SIZE_REQUEST_HEIGHT_FOR_WIDTH;
 // }
 //
 // /* The children are the picture and the note shown while there is none. */
-// static void w4l_video_measure(GtkWidget *w, GtkOrientation o, int for_size,
+// static void whats4_video_measure(GtkWidget *w, GtkOrientation o, int for_size,
 // 		int *min, int *nat, int *min_base, int *nat_base) {
 // 	GtkWidget *pic = gtk_widget_get_first_child(w);
 // 	*min = *nat = 0;
 // 	if (pic && gtk_widget_should_layout(pic) && o == GTK_ORIENTATION_VERTICAL) {
-// 		int max = w4l_video_get(w, W4L_VIDEO_MAX_KEY), pw;
-// 		w4l_video_fit(w4l_video_get(w, W4L_VIDEO_W_KEY), w4l_video_get(w, W4L_VIDEO_H_KEY),
+// 		int max = whats4_video_get(w, WHATS4_VIDEO_MAX_KEY), pw;
+// 		whats4_video_fit(whats4_video_get(w, WHATS4_VIDEO_W_KEY), whats4_video_get(w, WHATS4_VIDEO_H_KEY),
 // 			for_size < 0 ? G_MAXINT / 2 : for_size, G_MAXINT / 2, max, &pw, nat);
 // 		return;
 // 	}
@@ -74,32 +74,32 @@ package gtkui
 // 	}
 // }
 //
-// static void w4l_video_allocate(GtkWidget *w, int width, int height, int baseline) {
+// static void whats4_video_allocate(GtkWidget *w, int width, int height, int baseline) {
 // 	for (GtkWidget *c = gtk_widget_get_first_child(w); c; c = gtk_widget_get_next_sibling(c)) {
 // 		if (!gtk_widget_should_layout(c)) continue;
 // 		GtkAllocation a = { 0, 0, width, height };
 // 		if (c == gtk_widget_get_first_child(w)) {
-// 			w4l_video_fit(w4l_video_get(w, W4L_VIDEO_W_KEY), w4l_video_get(w, W4L_VIDEO_H_KEY),
-// 				width, height, w4l_video_get(w, W4L_VIDEO_MAX_KEY), &a.width, &a.height);
+// 			whats4_video_fit(whats4_video_get(w, WHATS4_VIDEO_W_KEY), whats4_video_get(w, WHATS4_VIDEO_H_KEY),
+// 				width, height, whats4_video_get(w, WHATS4_VIDEO_MAX_KEY), &a.width, &a.height);
 // 			a.x = (width - a.width) / 2;
 // 			a.y = (height - a.height) / 2;
-// 			gboolean room = a.height >= W4L_VIDEO_MIN;
+// 			gboolean room = a.height >= WHATS4_VIDEO_MIN;
 // 			if (gtk_widget_get_child_visible(c) != room) gtk_widget_set_child_visible(c, room);
 // 		}
 // 		gtk_widget_size_allocate(c, &a, -1);
 // 	}
 // }
 //
-// static void w4l_video_set_layout(uintptr_t p) {
+// static void whats4_video_set_layout(uintptr_t p) {
 // 	gtk_widget_set_layout_manager(GTK_WIDGET((gpointer)p),
-// 		gtk_custom_layout_new(w4l_video_mode, w4l_video_measure, w4l_video_allocate));
+// 		gtk_custom_layout_new(whats4_video_mode, whats4_video_measure, whats4_video_allocate));
 // }
 //
 // /* The tiles of a group call: one keeps its picture's shape (its size is on
 //  * the tile), more share two columns; an odd last one is in the middle. */
-// #define W4L_TILE_GAP 4
+// #define WHATS4_TILE_GAP 4
 //
-// static int w4l_tiles_count(GtkWidget *w, GtkWidget **first) {
+// static int whats4_tiles_count(GtkWidget *w, GtkWidget **first) {
 // 	int n = 0;
 // 	for (GtkWidget *c = gtk_widget_get_first_child(w); c; c = gtk_widget_get_next_sibling(c))
 // 		if (gtk_widget_should_layout(c) && n++ == 0) *first = c;
@@ -107,69 +107,69 @@ package gtkui
 // }
 //
 // /* The size of each of n tiles in a width x height area. */
-// static void w4l_tiles_size(GtkWidget *w, GtkWidget *first, int n, int width, int height, int *tw, int *th) {
-// 	int max = w4l_video_get(w, W4L_VIDEO_MAX_KEY), rows = (n + 1) / 2;
+// static void whats4_tiles_size(GtkWidget *w, GtkWidget *first, int n, int width, int height, int *tw, int *th) {
+// 	int max = whats4_video_get(w, WHATS4_VIDEO_MAX_KEY), rows = (n + 1) / 2;
 // 	if (max > 0 && height > max) height = max;
 // 	if (n == 1) {
-// 		int vw = w4l_video_get(first, W4L_VIDEO_W_KEY), vh = w4l_video_get(first, W4L_VIDEO_H_KEY);
+// 		int vw = whats4_video_get(first, WHATS4_VIDEO_W_KEY), vh = whats4_video_get(first, WHATS4_VIDEO_H_KEY);
 // 		if (vw <= 0 || vh <= 0) { vw = 16; vh = 9; } /* no picture yet */
-// 		w4l_video_fit(vw, vh, width, height, 0, tw, th);
+// 		whats4_video_fit(vw, vh, width, height, 0, tw, th);
 // 		return;
 // 	}
-// 	*tw = MAX((width - W4L_TILE_GAP) / 2, 0);
-// 	*th = CLAMP((height - W4L_TILE_GAP * (rows - 1)) / rows, 0, *tw);
+// 	*tw = MAX((width - WHATS4_TILE_GAP) / 2, 0);
+// 	*th = CLAMP((height - WHATS4_TILE_GAP * (rows - 1)) / rows, 0, *tw);
 // }
 //
-// static void w4l_tiles_measure(GtkWidget *w, GtkOrientation o, int for_size,
+// static void whats4_tiles_measure(GtkWidget *w, GtkOrientation o, int for_size,
 // 		int *min, int *nat, int *min_base, int *nat_base) {
 // 	GtkWidget *first = NULL;
-// 	int n = w4l_tiles_count(w, &first), tw, th, rows = (n + 1) / 2;
+// 	int n = whats4_tiles_count(w, &first), tw, th, rows = (n + 1) / 2;
 // 	*min = *nat = 0;
 // 	if (n == 0 || o == GTK_ORIENTATION_HORIZONTAL) return;
-// 	w4l_tiles_size(w, first, n, for_size < 0 ? G_MAXINT / 2 : for_size, G_MAXINT / 2, &tw, &th);
-// 	*nat = rows * th + (rows - 1) * W4L_TILE_GAP;
+// 	whats4_tiles_size(w, first, n, for_size < 0 ? G_MAXINT / 2 : for_size, G_MAXINT / 2, &tw, &th);
+// 	*nat = rows * th + (rows - 1) * WHATS4_TILE_GAP;
 // }
 //
-// static void w4l_tiles_allocate(GtkWidget *w, int width, int height, int baseline) {
+// static void whats4_tiles_allocate(GtkWidget *w, int width, int height, int baseline) {
 // 	GtkWidget *first = NULL;
-// 	int n = w4l_tiles_count(w, &first), tw, th, i = 0, rows = (n + 1) / 2;
+// 	int n = whats4_tiles_count(w, &first), tw, th, i = 0, rows = (n + 1) / 2;
 // 	if (n == 0) return;
-// 	w4l_tiles_size(w, first, n, width, height, &tw, &th);
-// 	int top = (height - rows * th - (rows - 1) * W4L_TILE_GAP) / 2;
+// 	whats4_tiles_size(w, first, n, width, height, &tw, &th);
+// 	int top = (height - rows * th - (rows - 1) * WHATS4_TILE_GAP) / 2;
 // 	for (GtkWidget *c = first; c; c = gtk_widget_get_next_sibling(c)) {
 // 		if (!gtk_widget_should_layout(c)) continue;
 // 		int mw = 0, mh = 0, in_row = i == n - 1 && n % 2 ? 1 : 2;
 // 		gtk_widget_measure(c, GTK_ORIENTATION_HORIZONTAL, -1, &mw, NULL, NULL, NULL);
 // 		gtk_widget_measure(c, GTK_ORIENTATION_VERTICAL, -1, &mh, NULL, NULL, NULL);
-// 		gboolean room = tw >= mw && th >= MAX(mh, W4L_VIDEO_MIN);
+// 		gboolean room = tw >= mw && th >= MAX(mh, WHATS4_VIDEO_MIN);
 // 		if (gtk_widget_get_child_visible(c) != room) gtk_widget_set_child_visible(c, room);
-// 		GtkAllocation a = { (width - in_row * tw - (in_row - 1) * W4L_TILE_GAP) / 2 + (i % 2) * (tw + W4L_TILE_GAP),
-// 			top + (i / 2) * (th + W4L_TILE_GAP), MAX(tw, mw), MAX(th, mh) };
+// 		GtkAllocation a = { (width - in_row * tw - (in_row - 1) * WHATS4_TILE_GAP) / 2 + (i % 2) * (tw + WHATS4_TILE_GAP),
+// 			top + (i / 2) * (th + WHATS4_TILE_GAP), MAX(tw, mw), MAX(th, mh) };
 // 		gtk_widget_size_allocate(c, &a, -1);
 // 		i++;
 // 	}
 // }
 //
-// static void w4l_tiles_set_layout(uintptr_t p) {
+// static void whats4_tiles_set_layout(uintptr_t p) {
 // 	gtk_widget_set_layout_manager(GTK_WIDGET((gpointer)p),
-// 		gtk_custom_layout_new(w4l_video_mode, w4l_tiles_measure, w4l_tiles_allocate));
+// 		gtk_custom_layout_new(whats4_video_mode, whats4_tiles_measure, whats4_tiles_allocate));
 // }
 //
-// static void w4l_video_set(uintptr_t p, const char *key, int v) {
+// static void whats4_video_set(uintptr_t p, const char *key, int v) {
 // 	GtkWidget *w = GTK_WIDGET((gpointer)p);
-// 	if (w4l_video_get(w, key) == v) return;
+// 	if (whats4_video_get(w, key) == v) return;
 // 	g_object_set_data(G_OBJECT(w), key, GINT_TO_POINTER(v));
 // 	gtk_widget_queue_resize(w);
 // }
-// static void w4l_video_set_size(uintptr_t p, int w, int h) {
-// 	w4l_video_set(p, W4L_VIDEO_W_KEY, w);
-// 	w4l_video_set(p, W4L_VIDEO_H_KEY, h);
+// static void whats4_video_set_size(uintptr_t p, int w, int h) {
+// 	whats4_video_set(p, WHATS4_VIDEO_W_KEY, w);
+// 	whats4_video_set(p, WHATS4_VIDEO_H_KEY, h);
 // }
-// static void w4l_video_set_max(uintptr_t p, int max) { w4l_video_set(p, W4L_VIDEO_MAX_KEY, max); }
+// static void whats4_video_set_max(uintptr_t p, int max) { whats4_video_set(p, WHATS4_VIDEO_MAX_KEY, max); }
 //
 // /* Adds the n source pixels of every output pixel of one row to its sums:
 //  * red and blue in the halves of rb, green in g. */
-// static inline void w4l_video_sum(const guint32 *restrict s, guint32 *restrict rb, guint32 *restrict g, int ow, int n) {
+// static inline void whats4_video_sum(const guint32 *restrict s, guint32 *restrict rb, guint32 *restrict g, int ow, int n) {
 // 	for (int x = 0; x < ow; x++) {
 // 		guint32 a = 0, b = 0;
 // 		for (int i = 0; i < n; i++, s++) {
@@ -183,9 +183,9 @@ package gtkui
 // }
 //
 // /* The w x h RGBA picture src, each n x n pixels averaged into one (n up to
-//  * W4L_VIDEO_REDUCE_MAX: the sums have 16 bits), as a texture. The pixels
+//  * WHATS4_VIDEO_REDUCE_MAX: the sums have 16 bits), as a texture. The pixels
 //  * are opaque: their alpha is ignored. */
-// static GdkTexture *w4l_video_texture(const void *src, int w, int h, int n) {
+// static GdkTexture *whats4_video_texture(const void *src, int w, int h, int n) {
 // 	int ow = w / n, oh = h / n;
 // 	guint32 *out = g_malloc_n((gsize)ow * oh, 4);
 // 	if (n == 1) {
@@ -197,7 +197,7 @@ package gtkui
 // 		for (int y = 0; y < oh; y++) {
 // 			memset(rb, 0, sizeof(guint32) * ow * 2);
 // 			for (int j = 0; j < n; j++)
-// 				w4l_video_sum((const guint32 *)src + (gsize)(y * n + j) * w, rb, g, ow, n);
+// 				whats4_video_sum((const guint32 *)src + (gsize)(y * n + j) * w, rb, g, ow, n);
 // 			for (int x = 0; x < ow; x++)
 // 				*d++ = GUINT32_TO_LE(((rb[x] & 0xffff) * inv + half) >> 16 | (g[x] * inv + half) >> 16 << 8 |
 // 					((rb[x] >> 16) * inv + half) >> 16 << 16 | 0xff000000u);
@@ -210,8 +210,8 @@ package gtkui
 // 	return tex;
 // }
 //
-// static void w4l_video_show(uintptr_t pic, const void *src, int w, int h, int n) {
-// 	GdkTexture *tex = w4l_video_texture(src, w, h, n);
+// static void whats4_video_show(uintptr_t pic, const void *src, int w, int h, int n) {
+// 	GdkTexture *tex = whats4_video_texture(src, w, h, n);
 // 	gtk_picture_set_paintable(GTK_PICTURE((gpointer)pic), GDK_PAINTABLE(tex));
 // 	g_object_unref(tex);
 // }
@@ -223,7 +223,7 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // callVideoMaxHeight is the height of the tallest picture shown (at 100 %):
@@ -232,16 +232,16 @@ const callVideoMaxHeight = 280
 
 // callVideoMinHeight is the lowest picture shown: a window that leaves it
 // less (the device lists are open in a small one) shows none.
-const callVideoMinHeight = int(C.W4L_VIDEO_MIN)
+const callVideoMinHeight = int(C.WHATS4_VIDEO_MIN)
 
 // newCallVideoBox is the picture's area: the picture, then a note.
 func newCallVideoBox(pic *gtk.Picture, note *gtk.Label) *gtk.Box {
 	b := gtk.NewBox(gtk.OrientationVertical, 0)
-	C.w4l_video_set_layout(chatWidgetPtr(b))
+	C.whats4_video_set_layout(chatWidgetPtr(b))
 	b.Append(pic)
 	b.Append(note)
 	followUIScale(b, func(percent int) {
-		C.w4l_video_set_max(chatWidgetPtr(b), C.int(scaleSize(callVideoMaxHeight, percent)))
+		C.whats4_video_set_max(chatWidgetPtr(b), C.int(scaleSize(callVideoMaxHeight, percent)))
 		runtime.KeepAlive(b)
 	})
 	return b
@@ -251,9 +251,9 @@ func newCallVideoBox(pic *gtk.Picture, note *gtk.Label) *gtk.Box {
 // tiles.
 func newCallTileBox() *gtk.Box {
 	b := gtk.NewBox(gtk.OrientationVertical, 0)
-	C.w4l_tiles_set_layout(chatWidgetPtr(b))
+	C.whats4_tiles_set_layout(chatWidgetPtr(b))
 	followUIScale(b, func(percent int) {
-		C.w4l_video_set_max(chatWidgetPtr(b), C.int(scaleSize(callVideoMaxHeight, percent)))
+		C.whats4_video_set_max(chatWidgetPtr(b), C.int(scaleSize(callVideoMaxHeight, percent)))
 		runtime.KeepAlive(b)
 	})
 	return b
@@ -261,7 +261,7 @@ func newCallTileBox() *gtk.Box {
 
 // showTileFrame shows frame f (valid) in pic, which fills tile. Main thread.
 func showTileFrame(tile *gtk.Overlay, pic *gtk.Picture, f model.VideoFrame) {
-	C.w4l_video_set_size(chatWidgetPtr(tile), C.int(f.Width), C.int(f.Height))
+	C.whats4_video_set_size(chatWidgetPtr(tile), C.int(f.Width), C.int(f.Height))
 	w, h := callCover(f.Width, f.Height, tile.Width(), tile.Height())
 	setCallTexture(pic, f, callVideoReduce(f.Width, f.Height, w*tile.ScaleFactor(), h*tile.ScaleFactor()))
 	runtime.KeepAlive(tile)
@@ -279,10 +279,10 @@ func callCover(w, h, boxW, boxH int) (int, int) {
 	return boxW, (h*boxW + w - 1) / w
 }
 
-// callVideoFit is w4l_video_fit: the size of a w×h picture in a box.
+// callVideoFit is whats4_video_fit: the size of a w×h picture in a box.
 func callVideoFit(w, h, boxW, boxH, limit int) (int, int) {
 	var ow, oh C.int
-	C.w4l_video_fit(C.int(w), C.int(h), C.int(boxW), C.int(boxH), C.int(limit), &ow, &oh)
+	C.whats4_video_fit(C.int(w), C.int(h), C.int(boxW), C.int(boxH), C.int(limit), &ow, &oh)
 	return int(ow), int(oh)
 }
 
@@ -300,13 +300,13 @@ func callVideoReduce(w, h, shownW, shownH int) int {
 	if shownW <= 0 || shownH <= 0 {
 		return 1
 	}
-	return min(max(min(w/shownW, h/shownH), 1), C.W4L_VIDEO_REDUCE_MAX)
+	return min(max(min(w/shownW, h/shownH), 1), C.WHATS4_VIDEO_REDUCE_MAX)
 }
 
 // showCallFrame shows frame f (valid, see callFrameValid) in pic, which
 // lies in the area box. f's data is copied, not kept. Main thread.
 func showCallFrame(box *gtk.Box, pic *gtk.Picture, f model.VideoFrame) {
-	C.w4l_video_set_size(chatWidgetPtr(box), C.int(f.Width), C.int(f.Height))
+	C.whats4_video_set_size(chatWidgetPtr(box), C.int(f.Width), C.int(f.Height))
 	limit := scaleSize(callVideoMaxHeight, uiScalePercent)
 	n := 1
 	if width := box.Width(); width > 0 { // not laid out yet: the first frame keeps its size
@@ -319,7 +319,7 @@ func showCallFrame(box *gtk.Box, pic *gtk.Picture, f model.VideoFrame) {
 
 // setCallTexture shows a copy of f in pic, n×n pixels averaged into one.
 func setCallTexture(pic *gtk.Picture, f model.VideoFrame, n int) {
-	C.w4l_video_show(chatWidgetPtr(pic), unsafe.Pointer(&f.Data[0]), C.int(f.Width), C.int(f.Height), C.int(n))
+	C.whats4_video_show(chatWidgetPtr(pic), unsafe.Pointer(&f.Data[0]), C.int(f.Width), C.int(f.Height), C.int(n))
 	runtime.KeepAlive(f.Data)
 	runtime.KeepAlive(pic)
 }

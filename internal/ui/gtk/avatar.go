@@ -13,7 +13,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/pango"
 	"github.com/diamondburned/gotk4/pkg/pangocairo"
 
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // Avatar is a circular contact picture: the image from Backend.AvatarPath, or

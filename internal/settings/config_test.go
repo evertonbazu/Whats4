@@ -54,11 +54,11 @@ func TestEnvOverrides(t *testing.T) {
 		Missing    string
 	}
 	t.Setenv("RETRY_COUNT", "42")
-	t.Setenv("NAME", "w4l")
+	t.Setenv("NAME", "whats4")
 	t.Setenv("ENABLED", "1")
 	t.Setenv("RATIO", "0.5")
 	applyEnv(&typed)
-	if typed.RetryCount != 42 || typed.Name != "w4l" || !typed.Enabled || typed.Ratio != 0 || typed.Missing != "" {
+	if typed.RetryCount != 42 || typed.Name != "whats4" || !typed.Enabled || typed.Ratio != 0 || typed.Missing != "" {
 		t.Fatalf("typed %+v", typed)
 	}
 	// Unparsable numbers and booleans become zero values.

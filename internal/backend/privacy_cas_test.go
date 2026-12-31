@@ -3,14 +3,12 @@ package backend
 import (
 	"context"
 	"errors"
-	"os"
-	"path/filepath"
 	"slices"
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/settings"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/settings"
 	"go.mau.fi/whatsmeow/types"
 	"go.mau.fi/whatsmeow/types/events"
 )
@@ -58,26 +56,19 @@ func TestPrivacyRollbackNeverTurnsUnknownReceiptsOn(t *testing.T) {
 }
 
 // The same through SaveSettings: turning unknown receipts off, then a
-// later step failing (autostart, cancelled context, file write), leaves
+// later step failing (cancelled context, file write), leaves
 // the server off.
 func TestSaveSettingsFailureKeepsUnknownReceiptsOff(t *testing.T) {
-	for _, step := range []string{"autostart", "cancel", "write"} {
+	for _, step := range []string{"cancel", "write"} {
 		t.Run(step, func(t *testing.T) {
 			m6sTestSettings(t)
-			a := m6sTestAutostart(t)
+
 			b, pw := m6sTestPrivacy(t)
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
 			s := model.DefaultSettings()
-			s.ReadReceipts, s.StartAtLogin = false, true
+			s.ReadReceipts = false
 			switch step {
-			case "autostart":
-				if err := os.MkdirAll(a.dir, 0o755); err != nil {
-					t.Fatal(err)
-				}
-				if err := os.Symlink(filepath.Join(t.TempDir(), "x"), a.Path()); err != nil {
-					t.Fatal(err)
-				}
 			case "cancel":
 				pw.setErr = func(types.PrivacySettingType, types.PrivacySetting, int) error { cancel(); return nil }
 			case "write":
@@ -117,7 +108,7 @@ func TestPrivacyCAS(t *testing.T) {
 // save must not turn the server on.
 func TestSaveSettingsFromStaleBaseNeverTurnsReceiptsOn(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, pw := m6sTestPrivacy(t)
 	pw.p.ReadReceipts = types.PrivacySettingNone
 	ctx := context.Background()
@@ -219,7 +210,7 @@ func TestPrivacySyncRetries(t *testing.T) {
 	t.Cleanup(func() { privacySyncDelays, privacySyncEvery = prevD, prevE })
 
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, pw := m6sTestPrivacy(t)
 	fetches := func() int { pw.pmu.Lock(); defer pw.pmu.Unlock(); return len(pw.fetches) }
 	pw.pmu.Lock()
@@ -270,7 +261,7 @@ func TestPrivacySyncRetries(t *testing.T) {
 // at once.
 func TestPrivacyEventFromPhone(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, pw := m6sTestPrivacy(t)
 	pw.modelCache = true
 	drain(b)
@@ -309,7 +300,7 @@ func TestPrivacyEventFromPhone(t *testing.T) {
 // events arrive in, the newest cached value wins.
 func TestPrivacyEventsSerialised(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, pw := m6sTestPrivacy(t)
 	pw.modelCache = true
 	fetches := func() int { pw.pmu.Lock(); defer pw.pmu.Unlock(); return len(pw.fetches) }
@@ -349,7 +340,7 @@ func TestPrivacySyncBounded(t *testing.T) {
 	}
 
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, pw := m6sTestPrivacy(t)
 	fetches := func() int { pw.pmu.Lock(); defer pw.pmu.Unlock(); return len(pw.fetches) }
 	pw.pmu.Lock()
@@ -412,7 +403,7 @@ func waitPrivacyIdle(t *testing.T, b *Backend) {
 // our code reads the shared struct elsewhere.
 func TestPrivacyCacheNoRace(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, pw := m6sTestPrivacy(t)
 	pw.modelCache = true
 	vals := []types.PrivacySetting{types.PrivacySettingNone, types.PrivacySettingAll}
@@ -440,7 +431,7 @@ func TestPrivacyCacheNoRace(t *testing.T) {
 // phone change (after logout and login) starts a new one.
 func TestPrivacyWorkerSkippedBySessionSwap(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, _ := m6sTestPrivacy(t)
 	running := func() bool { b.privacy.mu.Lock(); defer b.privacy.mu.Unlock(); return b.privacy.running }
 	old := b.sess.Load()
@@ -462,7 +453,7 @@ func TestPrivacyWorkerSkippedBySessionSwap(t *testing.T) {
 // writes nothing and the slot is free for the next session's changes.
 func TestPrivacyWorkerStoppedByLogout(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, _ := m6sTestPrivacy(t)
 	settingsSvcMu.Lock() // the worker blocks in its pass
 	b.notePrivacyChange(types.PrivacySettings{ReadReceipts: types.PrivacySettingNone})
@@ -489,7 +480,7 @@ func TestPrivacyWorkerStoppedByLogout(t *testing.T) {
 // applied over it: the server's current value decides (LoadSettings).
 func TestPrivacyPhoneChangeOlderThanSave(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, pw := m6sTestPrivacy(t)
 	ctx := context.Background()
 	if _, err := b.LoadSettings(ctx); err != nil { // stores all (true)

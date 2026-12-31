@@ -7,13 +7,13 @@ package gtkui
 import (
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 func TestLoginViewStates(t *testing.T) {
 	testUI(t)
 	l := NewLoginView(&Context{})
-	if !hasLabel(l.Root, "Link Whats4Linux") || !hasLabel(l.Root, "Open WhatsApp on your phone") {
+	if !hasLabel(l.Root, "Link Whats4") || !hasLabel(l.Root, "Open WhatsApp on your phone") {
 		t.Fatal("pairing must distinguish the desktop client from the phone app")
 	}
 	retries := 0

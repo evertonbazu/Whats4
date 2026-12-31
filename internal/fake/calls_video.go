@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Both cameras of a simulated call. Ours follows the real backend's rules:

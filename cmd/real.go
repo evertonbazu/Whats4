@@ -3,7 +3,6 @@ package cmd
 // real.go: the default run path — the GTK UI on the real WhatsApp backend.
 
 import (
-	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -14,22 +13,20 @@ import (
 
 	waLog "go.mau.fi/whatsmeow/util/log"
 
-	"github.com/lugvitc/whats4linux/internal/backend"
-	"github.com/lugvitc/whats4linux/internal/desktop"
-	"github.com/lugvitc/whats4linux/internal/fileopen"
-	"github.com/lugvitc/whats4linux/internal/logredact"
-	"github.com/lugvitc/whats4linux/internal/misc"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/settings"
-	gtkui "github.com/lugvitc/whats4linux/internal/ui/gtk"
-	"github.com/lugvitc/whats4linux/internal/wake"
+	"github.com/evertonbazu/whats4/internal/backend"
+	"github.com/evertonbazu/whats4/internal/fileopen"
+	"github.com/evertonbazu/whats4/internal/logredact"
+	"github.com/evertonbazu/whats4/internal/misc"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/settings"
+	gtkui "github.com/evertonbazu/whats4/internal/ui/gtk"
+	"github.com/evertonbazu/whats4/internal/wake"
 )
 
 // dataDirs are the config and cache directories of the real backend.
 type dataDirs struct{ config, cache string }
 
-// defaultDataDirs: $XDG_CONFIG_HOME/whats4linux (misc.ConfigDir, shared with
-// the settings files) and $XDG_CACHE_HOME/whats4linux.
+// defaultDataDirs: %APPDATA% for settings and %LOCALAPPDATA% for cache.
 func defaultDataDirs() (dataDirs, error) {
 	cache, err := os.UserCacheDir()
 	if err != nil {
@@ -40,15 +37,14 @@ func defaultDataDirs() (dataDirs, error) {
 
 // Seams for tests: the GTK runner and the backend constructor.
 var (
-	runGTK           = gtkui.RunOpen
-	newBackend       = func(opts backend.Options) (model.Backend, error) { return backend.New(opts) }
-	loadAppSettings  = settings.LoadSettings
-	integrateDesktop = desktop.Integrate
+	runGTK          = gtkui.RunOpen
+	newBackend      = func(opts backend.Options) (model.Backend, error) { return backend.New(opts) }
+	loadAppSettings = settings.LoadSettings
 )
 
 // runReal runs the GTK UI on the real backend and returns the exit code.
 // The backend is opened only by the primary instance (a second launch just
-// presents the running window), after the one-time legacy data cleanup.
+// presents the running window).
 func runReal(cfg gtkConfig, dirs dataDirs, log waLog.Logger) int {
 	cfg.opts.Unique = true
 	// GApplication normally delegates to the session bus. Desktop ports
@@ -62,18 +58,11 @@ func runReal(cfg gtkConfig, dirs dataDirs, log waLog.Logger) int {
 		}
 		lock, err = fileopen.Lock(filepath.Join(dirs.config, "instance.lock"))
 		if err != nil {
-			return nil, fmt.Errorf("cannot lock account directory (is Whats4Linux already running?): %w", err)
+			return nil, fmt.Errorf("cannot lock account directory (is Whats4 already running?): %w", err)
 		}
 		b, err = openReal(dirs, log)
 		if err != nil {
 			return nil, err
-		}
-		// Only the primary instance reaches here. Do this before the
-		// first window is mapped so the shell can resolve its icon.
-		if cfg.opts.Screenshot == "" {
-			if err := integrateDesktop(); err != nil {
-				log.Warnf("desktop integration: %v", err)
-			}
 		}
 		return b, nil
 	}, cfg.opts)
@@ -88,42 +77,16 @@ func runReal(cfg gtkConfig, dirs dataDirs, log waLog.Logger) int {
 	return code
 }
 
-// openReal loads app_settings.json, deletes the Wails app's data once
-// (before the new databases are opened) and opens the backend.
+// openReal loads the settings and opens the backend.
 func openReal(dirs dataDirs, log waLog.Logger) (model.Backend, error) {
 	if err := loadAppSettings(); err != nil {
 		return nil, fmt.Errorf("load app settings: %w", err)
 	}
-	removed, err := backend.RemoveLegacyData(dirs.config, dirs.cache)
-	for _, p := range removed {
-		log.Infof("removed legacy data: %s", p)
-	}
-	logCleanupErrors(log, err)
 	b, err := newBackend(backend.Options{ConfigDir: dirs.config, CacheDir: dirs.cache, Log: log, Wake: wake.Watch})
 	if err != nil {
 		return nil, fmt.Errorf("open backend: %w", err)
 	}
 	return b, nil
-}
-
-// logCleanupErrors logs RemoveLegacyData's errors one by one: a refused
-// symlink is reported on every start while it exists, so it is only INFO;
-// anything else is a WARN.
-func logCleanupErrors(log waLog.Logger, err error) {
-	if err == nil {
-		return
-	}
-	errs := []error{err}
-	if j, ok := err.(interface{ Unwrap() []error }); ok {
-		errs = j.Unwrap()
-	}
-	for _, e := range errs {
-		if errors.Is(e, backend.ErrSymlinkRefused) {
-			log.Infof("legacy data cleanup: %v", e)
-		} else {
-			log.Warnf("legacy data cleanup: %v", e)
-		}
-	}
 }
 
 // Log levels of settings.GetLogLevel, lowest first.

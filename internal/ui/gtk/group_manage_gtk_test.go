@@ -13,8 +13,8 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 type manageProbe struct {
@@ -211,7 +211,7 @@ func TestGroupAdminDirectory(t *testing.T) {
 	var promote, demote model.Member
 	var regular, admin *memberRow
 	shot := func(name string, w gtk.Widgetter) {
-		if dir := os.Getenv("W4L_GROUP_SHOTS"); dir != "" {
+		if dir := os.Getenv("WHATS4_GROUP_SHOTS"); dir != "" {
 			widget := gtk.BaseWidget(w)
 			if err := saveWidgetPNG(w, widget.Width(), widget.Height(), filepath.Join(dir, name+".png")); err != nil {
 				failf("save %s: %v", name, err)

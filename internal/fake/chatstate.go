@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // ToggleChatPin pins or unpins a chat and publishes EventChatUpdate, like

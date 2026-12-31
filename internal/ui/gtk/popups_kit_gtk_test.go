@@ -22,8 +22,8 @@ import (
 )
 
 // popShotsDir is where the popup tests leave their renders for a person
-// to look at ("" = nowhere): W4L_POPUPS_SHOTS.
-func popShotsDir() string { return os.Getenv("W4L_POPUPS_SHOTS") }
+// to look at ("" = nowhere): WHATS4_POPUPS_SHOTS.
+func popShotsDir() string { return os.Getenv("WHATS4_POPUPS_SHOTS") }
 
 // popContents is p's contents node: the painted box inside the shadow
 // margin of the popover's surface.
@@ -146,7 +146,7 @@ func popWindowRect(win *gtk.Window, p *gtk.Popover) (image.Rectangle, bool) {
 }
 
 // popSave writes the window with p drawn at its place to
-// $W4L_POPUPS_SHOTS/name.png (nothing without the variable). It reports
+// $WHATS4_POPUPS_SHOTS/name.png (nothing without the variable). It reports
 // false when the window could not be painted yet (a pending resize):
 // try again in a later frame.
 func popSave(t *testing.T, win *gtk.Window, p *gtk.Popover, name string) bool {

@@ -17,7 +17,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 // The interactive states of the app's controls, checked on what they
@@ -25,9 +25,9 @@ import (
 // pressed, with the keyboard focus and disabled, in the real UI, in the
 // dark and the light theme.
 //
-//	W4L_STATE_SHEETS=dir  also writes every render to dir (one PNG per
+//	WHATS4_STATE_SHEETS=dir  also writes every render to dir (one PNG per
 //	                      control and state) for a contact sheet
-//	W4L_CSS_DEV=dir       runs against the CSS files in dir instead of
+//	WHATS4_CSS_DEV=dir       runs against the CSS files in dir instead of
 //	                      the embedded stylesheet (no rebuild per edit)
 
 // States in render order.
@@ -249,7 +249,7 @@ func (tg stateTarget) wanted(st int) bool {
 // not on screen fails the test.
 func stepsStateShots(t *testing.T, label string, targets []stateTarget, shots map[string]*stateShot) []uiStep {
 	dir := t.TempDir()
-	sheets := os.Getenv("W4L_STATE_SHEETS")
+	sheets := os.Getenv("WHATS4_STATE_SHEETS")
 	flags := func(state int) gtk.StateFlags {
 		switch state {
 		case stHover:
@@ -632,7 +632,7 @@ func runStateCases(t *testing.T, scenario, theme string, cases []stateCase) {
 			return bad
 		})
 	}
-	opts := Options{Theme: theme, CSSDevDir: os.Getenv("W4L_CSS_DEV")}
+	opts := Options{Theme: theme, CSSDevDir: os.Getenv("WHATS4_CSS_DEV")}
 	if scenario == "m5" {
 		opts.Width, opts.Height = 1100, 1024 // Keep the Block row in the contact panel's viewport.
 	}

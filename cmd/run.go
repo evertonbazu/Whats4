@@ -9,8 +9,8 @@ import (
 
 	"github.com/urfave/cli"
 
-	"github.com/lugvitc/whats4linux/internal/logredact"
-	"github.com/lugvitc/whats4linux/internal/settings"
+	"github.com/evertonbazu/whats4/internal/logredact"
+	"github.com/evertonbazu/whats4/internal/settings"
 )
 
 // logOutput is where the log goes (a seam for tests).
@@ -37,7 +37,7 @@ func run() cli.ActionFunc {
 			return cli.NewExitError(fmt.Sprintf("%s: %v", APP_NAME, err), exitUsage)
 		}
 		cfg.opts.AutoRenderer = autoRenderer(lookupEnv)
-		stopProfiling := startProfiling(lookupEnv, cli.ErrWriter) // W4L_PPROF
+		stopProfiling := startProfiling(lookupEnv, cli.ErrWriter) // WHATS4_PPROF
 		defer stopProfiling()
 		if cfg.scenario != "" {
 			return exitErr(runFake(cfg))

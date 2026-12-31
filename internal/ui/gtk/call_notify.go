@@ -13,15 +13,15 @@ import (
 	"github.com/diamondburned/gotk4/pkg/glib/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 const (
 	actionCallAnswer = "call-answer" // app.call-answer(s callID)
 	actionCallReject = "call-reject" // app.call-reject(s callID)
 	callNotifyPrefix = "call:"
-	callNotifyCat    = "call.incoming" // freedesktop notification category
+	callNotifyCat    = "call.incoming"
 )
 
 // callNotificationID is the GNotification ID of call id's notification.
@@ -46,7 +46,7 @@ func (n callNotice) answer() string {
 // Seams: tests record notifications instead of talking to D-Bus.
 var (
 	callSendNotification = func(app *gtk.Application, n callNotice) {
-		title, body := notifyPrefText(n.Title, n.Body, notifyPrefMarkup()) // the caller's name is theirs
+		title, body := notifyPrefText(n.Title, n.Body, false) // the caller's name is theirs
 		gn := gio.NewNotification(title)
 		gn.SetBody(body)
 		if !n.Quiet {

@@ -1,6 +1,6 @@
 // GTK display tests of the app's scroll bar: a thin round thumb in the
 // palette's secondary colour, no trough, the same in every list (see
-// sidebar_gtk_test.go for why they skip -race). With W4L_SHOTS_DIR set, a
+// sidebar_gtk_test.go for why they skip -race). With WHATS4_SHOTS_DIR set, a
 // picture of every state is written there.
 
 //go:build !race
@@ -207,7 +207,7 @@ func (s *barStage) checkBar(state string, bar *gtk.Scrollbar, across int, alpha 
 			s.t.Errorf("%s: the thumb's corner %v is filled (alpha %d of %d): square ends", state, p, c.A, want.A)
 		}
 	}
-	if dir := os.Getenv("W4L_SHOTS_DIR"); dir != "" {
+	if dir := os.Getenv("WHATS4_SHOTS_DIR"); dir != "" {
 		theme := "light"
 		if s.dark {
 			theme = "dark"
@@ -364,7 +364,7 @@ func TestScrollbarAlwaysShown(t *testing.T) {
 			if other > 0 {
 				t.Errorf("%d px beside the thumbs (%v, %v), within %v, are painted: a trough or a corner box", other, vt, ht, where)
 			}
-			if dir := os.Getenv("W4L_SHOTS_DIR"); dir != "" {
+			if dir := os.Getenv("WHATS4_SHOTS_DIR"); dir != "" {
 				saveWidgetPNG(s.panel, s.panel.Width(), s.panel.Height(), filepath.Join(dir, "scrollbar-"+theme+"-always-shown.png"))
 			}
 		})

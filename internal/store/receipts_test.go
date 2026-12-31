@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Advance-only rules of UpsertReceipts as the M3 tick aggregate relies on

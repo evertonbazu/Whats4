@@ -114,7 +114,7 @@ func TestOpeningPopoverHidesTooltip(t *testing.T) {
 // Before the fix the test process hung here until it was killed.
 func TestRealPointerTooltipThenPopover(t *testing.T) {
 	realInput(t)
-	t.Setenv("W4L_TEST_WINDOW", "1280x800")
+	t.Setenv("WHATS4_TEST_WINDOW", "1280x800")
 	ctx := t.Context()
 	var origin image.Point
 	var menu *gtk.Popover

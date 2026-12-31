@@ -12,7 +12,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 // panelMotionProbe records, frame by frame while the side panel slides,
@@ -76,7 +76,7 @@ func TestSidePanelSlidesOverChat(t *testing.T) {
 	setupChatInfo(t)
 	// A fixed window wide enough for the panel beside the chat (a tiling
 	// WM may otherwise resize it mid-test).
-	t.Setenv("W4L_TEST_WINDOW", "1400x800")
+	t.Setenv("WHATS4_TEST_WINDOW", "1400x800")
 	var pr *panelMotionProbe
 	var full int
 	runUISteps(t, newM5(t), Options{Width: 1300, Height: 750}, steps(
@@ -131,7 +131,7 @@ func TestSidePanelSlidesOverChat(t *testing.T) {
 // back at full width), and a panel opened meanwhile is unaffected.
 func TestSidePanelCloseNowMidSlide(t *testing.T) {
 	setupChatInfo(t)
-	t.Setenv("W4L_TEST_WINDOW", "1400x800")
+	t.Setenv("WHATS4_TEST_WINDOW", "1400x800")
 	closes := map[string]int{}
 	panel := func(id string) SidePanel {
 		return SidePanel{ID: id, Title: id, Body: gtk.NewLabel(id), OnClose: func() { closes[id]++ }}

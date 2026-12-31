@@ -1,8 +1,8 @@
 // Screenshot actions of the chat info gallery. TestGalleryShotActions
 // runs every action on the fake m5 scenario; TestGalleryShots also writes
-// the PNGs (light and dark) into $W4L_SHOTS_DIR:
+// the PNGs (light and dark) into $WHATS4_SHOTS_DIR:
 //
-//	W4L_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestGalleryShots
+//	WHATS4_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestGalleryShots
 
 //go:build !race
 
@@ -19,7 +19,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 var galleryShotNames = []string{"m5-gallery-preview", "m5-gallery-media", "m5-gallery-links", "m5-gallery-docs"}
@@ -105,9 +105,9 @@ func TestGalleryShotErrors(t *testing.T) {
 }
 
 func TestGalleryShots(t *testing.T) {
-	dir := os.Getenv("W4L_SHOTS_DIR")
+	dir := os.Getenv("WHATS4_SHOTS_DIR")
 	if dir == "" {
-		t.Skip("W4L_SHOTS_DIR not set")
+		t.Skip("WHATS4_SHOTS_DIR not set")
 	}
 	testUI(t)
 	setupGallery(t)

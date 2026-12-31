@@ -12,8 +12,8 @@ import (
 	"sync/atomic"
 	"syscall"
 
-	"github.com/lugvitc/whats4linux/internal/fileopen"
-	"github.com/lugvitc/whats4linux/internal/misc"
+	"github.com/evertonbazu/whats4/internal/fileopen"
+	"github.com/evertonbazu/whats4/internal/misc"
 )
 
 // showPreviewsKey is the app_settings.json key of the notification

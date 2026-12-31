@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/backend"
-	"github.com/lugvitc/whats4linux/internal/misc"
-	"github.com/lugvitc/whats4linux/internal/model"
-	gtkui "github.com/lugvitc/whats4linux/internal/ui/gtk"
+	"github.com/evertonbazu/whats4/internal/backend"
+	"github.com/evertonbazu/whats4/internal/misc"
+	"github.com/evertonbazu/whats4/internal/model"
+	gtkui "github.com/evertonbazu/whats4/internal/ui/gtk"
 )
 
 // hintAt writes a renderer hint file holding r and returns its path.
@@ -142,7 +142,7 @@ func TestRunFakeDisablesGLUnderCairo(t *testing.T) {
 	}
 }
 
-// The real run guesses from <cache>/whats4linux/renderer_hint, after the
+// The real run guesses from <cache>/whats4/renderer_hint, after the
 // saved renderer preference.
 func TestStartRealDisablesGL(t *testing.T) {
 	cache := t.TempDir()

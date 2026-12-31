@@ -7,7 +7,7 @@ package gtkui
 // #cgo pkg-config: gtk4
 // #include <gtk/gtk.h>
 //
-// static gpointer w4l_alert_dialog_box(void) {
+// static gpointer whats4_alert_dialog_box(void) {
 // 	return g_object_new(GTK_TYPE_BOX,
 // 		"orientation", GTK_ORIENTATION_VERTICAL,
 // 		"spacing", 12,
@@ -22,7 +22,7 @@ import (
 	coreglib "github.com/diamondburned/gotk4/pkg/core/glib"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/i18n"
 )
 
 // confirmPageID is the full page that hosts the confirmation dialog.
@@ -74,7 +74,7 @@ func showConfirm(h *Host, s confirmSpec, done func(ok, checked bool)) {
 
 // newAlertCard is a vertical box with the alert-dialog accessible role.
 func newAlertCard() *gtk.Box {
-	obj := coreglib.Take(unsafe.Pointer(C.w4l_alert_dialog_box()))
+	obj := coreglib.Take(unsafe.Pointer(C.whats4_alert_dialog_box()))
 	if box, ok := obj.Cast().(*gtk.Box); ok {
 		return box
 	}

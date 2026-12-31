@@ -15,10 +15,10 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/emoji"
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/emoji"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // emojiSuggestComposer is a composer on screen, focused, whose sent texts
@@ -380,11 +380,11 @@ func TestEmojiSuggestRows(t *testing.T) {
 	}
 }
 
-// The whole UI with real key presses (Hyprland send_shortcut, W4L_REAL_KEYS=1,
+// The whole UI with real key presses (Hyprland send_shortcut, WHATS4_REAL_KEYS=1,
 // see TestListBoxRealKeysDoNotSelect).
 func TestEmojiSuggestRealKeys(t *testing.T) {
-	if os.Getenv("W4L_REAL_KEYS") != "1" || os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") == "" {
-		t.Skip("set W4L_REAL_KEYS=1 on Hyprland to send real keys")
+	if os.Getenv("WHATS4_REAL_KEYS") != "1" || os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") == "" {
+		t.Skip("set WHATS4_REAL_KEYS=1 on Hyprland to send real keys")
 	}
 	prev := emojiStatePath
 	emojiStatePath = func(*Host) string { return "" }

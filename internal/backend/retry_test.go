@@ -6,7 +6,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/proto/waE2E"
 	wasocket "go.mau.fi/whatsmeow/socket"

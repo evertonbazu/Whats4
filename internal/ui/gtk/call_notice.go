@@ -4,7 +4,7 @@ package gtkui
 // device, so that it cannot be answered here, or a voice chat that somebody
 // started: a desktop notification, or a toast in a window the user looks at.
 
-import "github.com/lugvitc/whats4linux/internal/model"
+import "github.com/evertonbazu/whats4/internal/model"
 
 // notice shows n, or takes its notification back when that call is over. Main
 // thread.

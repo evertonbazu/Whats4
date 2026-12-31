@@ -1,6 +1,6 @@
 package gtkui
 
-import "github.com/lugvitc/whats4linux/internal/i18n"
+import "github.com/evertonbazu/whats4/internal/i18n"
 
 // jumpOrToast jumps to message id of chatID (Host.JumpToMessage) and
 // toasts "Message not available" when it cannot be found — but not when

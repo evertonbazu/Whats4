@@ -12,7 +12,7 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 // TestModalDialogsFitShortWindows: a dialog taller than the window (the
@@ -24,7 +24,7 @@ func TestModalDialogsFitShortWindows(t *testing.T) {
 	for _, shot := range []string{"poll-dialog", "contact-share"} {
 		for _, size := range []string{settingsLayoutMin, "1280x800"} {
 			t.Run(shot+" in "+size, func(t *testing.T) {
-				t.Setenv("W4L_TEST_WINDOW", size)
+				t.Setenv("WHATS4_TEST_WINDOW", size)
 				fb, err := fake.New(fake.Options{Scenario: "m6", Seed: 1, AvatarDir: t.TempDir(), MediaDir: t.TempDir(), StatusStep: time.Hour})
 				if err != nil {
 					t.Fatal(err)

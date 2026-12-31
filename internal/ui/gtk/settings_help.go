@@ -9,15 +9,15 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/i18n"
 )
 
 // Help links.
 const (
 	settingsHelpURL    = "https://faq.whatsapp.com/"
-	settingsIssuesURL  = "https://github.com/lugvitc/whats4linux/issues"
+	settingsIssuesURL  = "https://github.com/evertonbazu/whats4/issues"
 	settingsPrivacyURL = "https://www.whatsapp.com/legal/privacy-policy"
-	settingsSourceURL  = "https://github.com/lugvitc/whats4linux"
+	settingsSourceURL  = "https://github.com/evertonbazu/whats4"
 )
 
 // settingsBuildInfo is debug.ReadBuildInfo (tests replace it).
@@ -36,7 +36,7 @@ func settingsVersion() string {
 func newSettingsHelp(sc *settingsCtx) gtk.Widgetter {
 	col := newSettingsColumn("settings-help")
 	sc.build(col, settingsHelpRows(sc.Host))
-	v := newSettingsParagraph(i18n.Tf("Whats4Linux %s", settingsVersion()))
+	v := newSettingsParagraph(i18n.Tf("Whats4 %s", settingsVersion()))
 	v.AddCSSClass("settings-version")
 	mouseSelectable(v) // copyable, but no Tab stop (label_select.go)
 	col.Append(v)

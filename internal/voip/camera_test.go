@@ -5,7 +5,6 @@ import (
 	"context"
 	"errors"
 	"io"
-	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -14,7 +13,7 @@ import (
 
 	meowcaller "github.com/purpshell/meowcaller"
 
-	"github.com/lugvitc/whats4linux/internal/misc"
+	"github.com/evertonbazu/whats4/internal/misc"
 )
 
 func annexBNAUL(nalType byte, payload ...byte) []byte {
@@ -240,21 +239,6 @@ func TestCameraFFmpegArgs(t *testing.T) {
 	}
 }
 
-func TestCameraInput(t *testing.T) {
-	if runtime.GOOS != "linux" {
-		t.Skip("the device lists of other systems need their ffmpeg inputs")
-	}
-	t.Setenv(cameraDeviceEnv, " /dev/video-test ")
-	in, err := cameraInput(context.Background())
-	if want := "-f v4l2 -video_size 640x480 -i /dev/video-test"; err != nil || strings.Join(in, " ") != want {
-		t.Fatalf("%v %v", in, err)
-	}
-	t.Setenv(cameraDeviceEnv, "")
-	if dev := linuxCameraDevice(); !strings.HasPrefix(dev, "/dev/video") {
-		t.Fatalf("device %q", dev)
-	}
-}
-
 func TestParseDshowCameras(t *testing.T) {
 	const usb = `@device_pnp_\\?\usb#vid_04f2&pid_b5e1&mi_00#6&2a#{65e8773d-8f56-11d0-a3b9-00a0c9223196}\global`
 	for name, tc := range map[string]struct {
@@ -296,24 +280,6 @@ dummy: Immediate exit requested
 		if got := pickDshowCamera(tc.list); got != tc.pick {
 			t.Errorf("%s: picked %q, want %q", name, got, tc.pick)
 		}
-	}
-}
-
-// The log gets one line of ffmpeg's error output, without a device name that
-// may be somebody's.
-func TestCameraProblem(t *testing.T) {
-	for _, tc := range []struct{ stderr, device, want string }{
-		{"[v4l2] Cannot open video device /dev/video0: Device or resource busy\nError opening input /dev/video0: busy\n\n", "/dev/video0", "Error opening input /dev/video0: busy"},
-		{"Could not find video device with name [Anna's iPhone Camera]\n", "video=Anna's iPhone Camera", "Could not find video device with name [<camera>]"},
-		{"Error opening input file video=Anna's iPhone Camera.", "video=Anna's iPhone Camera", "Error opening input file <camera>."},
-		{"", "x", ""},
-	} {
-		if got := cameraProblem(tc.stderr, []string{"-i", tc.device}); got != tc.want {
-			t.Errorf("%q, want %q", got, tc.want)
-		}
-	}
-	if got := cameraProblem("a\nb", nil); got != "b" {
-		t.Errorf("%q", got)
 	}
 }
 

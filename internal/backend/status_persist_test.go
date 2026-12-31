@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/proto/waCommon"
 	"go.mau.fi/whatsmeow/proto/waHistorySync"
@@ -39,7 +39,7 @@ func openStatusBackend(t *testing.T, dir string) (*Backend, *fakeWA) {
 // answered in the addressing it arrived in.
 func TestStatusViewsPersistAcrossRestart(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	setLocalReadReceipts(t, true)
 	dir := t.TempDir()
 	b, _ := openStatusBackend(t, dir)
@@ -247,7 +247,7 @@ func TestStatusReceiptOfflineError(t *testing.T) {
 // shown — live statuses and history imports prune (throttled per session).
 func TestStatusMetaPrunedWithoutTheTab(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	b, _ := newPairedFake(t)
 	now := t0
 	b.now = func() time.Time { return now }
@@ -292,7 +292,7 @@ func TestStatusMetaPrunedWithoutTheTab(t *testing.T) {
 // a second receipt.
 func TestStatusViewPersistedAfterReceipt(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
+
 	setLocalReadReceipts(t, true)
 	dir := t.TempDir()
 	b, fk := openStatusBackend(t, dir)

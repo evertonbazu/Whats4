@@ -1,8 +1,8 @@
 // Reactions pill and reactor list gallery (M3 Task 9), on the fake "m3"
 // scenario through the registered screenshot actions (see
-// emoji_shots_gtk_test.go). Without $W4L_SHOTS_DIR it skips:
+// emoji_shots_gtk_test.go). Without $WHATS4_SHOTS_DIR it skips:
 //
-//	W4L_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestReactionShots
+//	WHATS4_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestReactionShots
 
 //go:build !race
 
@@ -20,7 +20,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 func detailsPop(h *Host) *gtk.Popover {
@@ -31,9 +31,9 @@ func detailsPop(h *Host) *gtk.Popover {
 }
 
 func TestReactionShots(t *testing.T) {
-	dir := os.Getenv("W4L_SHOTS_DIR")
+	dir := os.Getenv("WHATS4_SHOTS_DIR")
 	if dir == "" {
-		t.Skip("W4L_SHOTS_DIR not set")
+		t.Skip("WHATS4_SHOTS_DIR not set")
 	}
 	testUI(t)
 	prev := emojiStatePath

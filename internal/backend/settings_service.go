@@ -5,15 +5,14 @@ import (
 	"errors"
 	"fmt"
 	"maps"
-	"os"
 	"strings"
 	"sync"
 	"time"
 	"unicode/utf8"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/settings"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/settings"
 	"go.mau.fi/whatsmeow/types"
 )
 
@@ -23,16 +22,11 @@ var _ model.SettingsService = (*Backend)(nil)
 // (process-wide, like the settings package).
 var settingsSvcMu sync.Mutex
 
-// newAutostartFn builds the autostart manager (tests substitute one in a
-// temp home).
-var newAutostartFn = func() autostart { return newAutostart(os.Getenv, os.Executable) }
-
 // localSettings is LoadSettings without network: the stored values, the
-// notification switch and whether our autostart entry exists.
+// notification switch.
 func (b *Backend) localSettings() model.Settings {
 	s := settingsFromMap(settings.Snapshot())
 	s.MessageNotifications = settings.GetNotificationsEnabled()
-	s.StartAtLogin = newAutostartFn().Enabled()
 	return s
 }
 
@@ -43,7 +37,7 @@ func (b *Backend) publishSettings(s model.Settings) {
 }
 
 // LoadSettings returns the saved settings: file values, MessageNotifications
-// from the global switch, StartAtLogin from the autostart entry, and the
+// from the global switch, and the
 // privacy switches from the server when logged in and online. A server
 // value that differs from the stored one is persisted and
 // EventSettingsChanged published; a failed fetch returns the stored values
@@ -104,9 +98,8 @@ func (b *Backend) LoadSettings(ctx context.Context) (model.Settings, error) {
 
 // SaveSettings validates s (model.ErrInvalid), applies what changed and
 // persists it, in this order: privacy on the server (an error there
-// persists nothing), the autostart entry (an error rolls privacy back and
 // persists nothing), then one atomic write of app_settings.json including
-// the notification switch (an error rolls both back). ctx ending before
+// the notification switch. A failed write rolls privacy back. Context cancellation before
 // that write aborts cleanly. EventSettingsChanged follows (and
 // EventNotificationsToggled when the switch changed). Disk and network
 // I/O; never call it on the GTK main thread. Callers that know the
@@ -184,23 +177,9 @@ func (b *Backend) saveSettings(ctx context.Context, base *model.Settings, s mode
 			return model.Settings{}, err
 		}
 	}
-	undo := func(autostartToo bool) {
-		b.privacyUndoKnown(newP, oldP, rrKnown)
-		if autostartToo {
-			if err := newAutostartFn().Set(old.StartAtLogin); err != nil {
-				b.log.Warnf("settings: roll back start at login: %v", err)
-			}
-		}
-	}
-	autoChanged := s.StartAtLogin != old.StartAtLogin
-	if autoChanged {
-		if err := newAutostartFn().Set(s.StartAtLogin); err != nil {
-			undo(false)
-			return model.Settings{}, err
-		}
-	}
+	undo := func() { b.privacyUndoKnown(newP, oldP, rrKnown) }
 	if err := ctx.Err(); err != nil {
-		undo(autoChanged)
+		undo()
 		return model.Settings{}, err
 	}
 	switchChanged := s.MessageNotifications != old.MessageNotifications
@@ -220,7 +199,7 @@ func (b *Backend) saveSettings(ctx context.Context, base *model.Settings, s mode
 		}
 	})
 	if err != nil {
-		undo(autoChanged)
+		undo()
 		return model.Settings{}, fmt.Errorf("backend: save settings: %w", err)
 	}
 	if switchChanged {

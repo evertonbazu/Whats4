@@ -5,14 +5,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io/fs"
 	"log"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
-	"syscall"
 	"testing"
 	"time"
 	"unicode/utf8"
@@ -20,7 +18,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // --- pure helpers ---
@@ -35,10 +33,10 @@ func TestDownloadsDir(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	prevX, prevH := xdgDownloadDir, userHomeDir
-	t.Cleanup(func() { xdgDownloadDir, userHomeDir = prevX, prevH })
+	prevX, prevH := systemDownloadsDir, userHomeDir
+	t.Cleanup(func() { systemDownloadsDir, userHomeDir = prevX, prevH })
 	set := func(x, h string, herr error) {
-		xdgDownloadDir = func() string { return x }
+		systemDownloadsDir = func() string { return x }
 		userHomeDir = func() (string, error) { return h, herr }
 	}
 	cases := []struct {
@@ -63,7 +61,7 @@ func TestDownloadsDir(t *testing.T) {
 		}
 	}
 	// The real getters answer without panicking.
-	xdgDownloadDir, userHomeDir = prevX, prevH
+	systemDownloadsDir, userHomeDir = prevX, prevH
 	_ = downloadsDir()
 }
 
@@ -531,9 +529,9 @@ func TestSaveErrors(t *testing.T) {
 
 	// No Downloads folder at all.
 	mediaSavesFor(e.h).dir = ""
-	prevX, prevH := xdgDownloadDir, userHomeDir
-	t.Cleanup(func() { xdgDownloadDir, userHomeDir = prevX, prevH })
-	xdgDownloadDir = func() string { return "" }
+	prevX, prevH := systemDownloadsDir, userHomeDir
+	t.Cleanup(func() { systemDownloadsDir, userHomeDir = prevX, prevH })
+	systemDownloadsDir = func() string { return "" }
 	userHomeDir = func() (string, error) { return "", errors.New("none") }
 	e.toasts = nil
 	saveToDownloads(e.h, model.Chat{}, m)
@@ -634,9 +632,9 @@ func TestSaveAsFlows(t *testing.T) {
 		t.Fatalf("dialog error toasts %v", e.toasts)
 	}
 	// The Downloads folder from the desktop when no override is set.
-	prevX := xdgDownloadDir
-	t.Cleanup(func() { xdgDownloadDir = prevX })
-	xdgDownloadDir = func() string { return e.dir }
+	prevX := systemDownloadsDir
+	t.Cleanup(func() { systemDownloadsDir = prevX })
+	systemDownloadsDir = func() string { return e.dir }
 	mediaSavesFor(e.h).dir = ""
 	e.dialogErr, e.dialogs = context.Canceled, nil
 	saveAsMedia(e.h, model.Chat{}, m)
@@ -892,28 +890,6 @@ func TestOpenWhenReady(t *testing.T) {
 	e.q.run(t)
 	if len(e.launched) != 2 {
 		t.Fatalf("opened in another chat: %v", e.launched)
-	}
-}
-
-// TestReadHeadFIFO: a FIFO at a cached path is refused at once instead of
-// blocking the launch goroutine until a writer appears.
-func TestReadHeadFIFO(t *testing.T) {
-	p := filepath.Join(t.TempDir(), "pipe.pdf")
-	if err := syscall.Mkfifo(p, 0o600); err != nil {
-		t.Skip("mkfifo:", err)
-	}
-	done := make(chan error, 1)
-	go func() { _, err := readHead(p, 64); done <- err }()
-	select {
-	case err := <-done:
-		if !errors.Is(err, fs.ErrInvalid) {
-			t.Fatalf("fifo: %v", err)
-		}
-	case <-time.After(3 * time.Second):
-		if f, err := os.OpenFile(p, os.O_WRONLY|syscall.O_NONBLOCK, 0); err == nil {
-			f.Close()
-		}
-		t.Fatal("readHead blocked on a FIFO")
 	}
 }
 

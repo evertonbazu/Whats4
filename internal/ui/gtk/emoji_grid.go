@@ -11,8 +11,8 @@ import (
 	"github.com/diamondburned/gotk4/pkg/pango"
 	"github.com/diamondburned/gotk4/pkg/pangocairo"
 
-	"github.com/lugvitc/whats4linux/internal/emoji"
-	"github.com/lugvitc/whats4linux/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/emoji"
+	"github.com/evertonbazu/whats4/internal/i18n"
 )
 
 // The emoji grid: a virtualised gtk.ListView whose items are the rows of

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Scenario "m3" (message features): the default fixtures plus a direct chat

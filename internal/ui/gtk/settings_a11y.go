@@ -11,10 +11,10 @@ package gtkui
 // #include <stdint.h>
 // #include <stdlib.h>
 //
-// static void w4l_a11y_label(uintptr_t w, const char *label) {
+// static void whats4_a11y_label(uintptr_t w, const char *label) {
 // 	gtk_accessible_update_property(GTK_ACCESSIBLE((gpointer)w), GTK_ACCESSIBLE_PROPERTY_LABEL, label, -1);
 // }
-// static void w4l_a11y_labelled_by(uintptr_t w, uintptr_t label) {
+// static void whats4_a11y_labelled_by(uintptr_t w, uintptr_t label) {
 // 	gtk_accessible_update_relation(GTK_ACCESSIBLE((gpointer)w), GTK_ACCESSIBLE_RELATION_LABELLED_BY, (gpointer)label, NULL, -1);
 // }
 import "C"
@@ -38,7 +38,7 @@ func settingsA11yLabelC(w gtk.Widgetter, label string) {
 	obj := coreglib.InternObject(gtk.BaseWidget(w))
 	cs := C.CString(label)
 	defer C.free(unsafe.Pointer(cs))
-	C.w4l_a11y_label(C.uintptr_t(obj.Native()), cs)
+	C.whats4_a11y_label(C.uintptr_t(obj.Native()), cs)
 	runtime.KeepAlive(obj)
 }
 
@@ -47,7 +47,7 @@ func settingsA11yLabelC(w gtk.Widgetter, label string) {
 func settingsA11yLabelledByC(w gtk.Widgetter, label gtk.Widgetter) {
 	obj := coreglib.InternObject(gtk.BaseWidget(w))
 	lab := coreglib.InternObject(gtk.BaseWidget(label))
-	C.w4l_a11y_labelled_by(C.uintptr_t(obj.Native()), C.uintptr_t(lab.Native()))
+	C.whats4_a11y_labelled_by(C.uintptr_t(obj.Native()), C.uintptr_t(lab.Native()))
 	runtime.KeepAlive(obj)
 	runtime.KeepAlive(lab)
 }

@@ -20,7 +20,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/glib/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // extBackend is a small in-test model.Backend for the extension tests
@@ -177,13 +177,13 @@ func runUISteps(t *testing.T, b model.Backend, opts Options, steps ...uiStep) {
 	}
 }
 
-// testWindowSize is W4L_TEST_WINDOW ("975x700"): runUISteps then pins
+// testWindowSize is WHATS4_TEST_WINDOW ("975x700"): runUISteps then pins
 // its windows to that size whatever the compositor would grant (a
 // fixed-size, non-resizable window is floated by tiling WMs, as for
 // screenshots). Display tests must pass at any window size; this runs
 // them at chosen ones.
 func testWindowSize() (w, h int, ok bool) {
-	if _, err := fmt.Sscanf(os.Getenv("W4L_TEST_WINDOW"), "%dx%d", &w, &h); err != nil || w <= 0 || h <= 0 {
+	if _, err := fmt.Sscanf(os.Getenv("WHATS4_TEST_WINDOW"), "%dx%d", &w, &h); err != nil || w <= 0 || h <= 0 {
 		return 0, 0, false
 	}
 	return w, h, true

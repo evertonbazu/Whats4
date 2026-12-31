@@ -2,18 +2,19 @@
 // animated stickers rested (with a GIF on screen), idle CPU with the
 // lightbox open on an image, and the scrolling cost of a generated
 // 300-image variant of the m4 group (RSS against the texture cache caps,
-// frame time against the M2 scroll bench). Skipped unless W4L_M4_BENCH is
+// frame time against the M2 scroll bench). Skipped unless WHATS4_M4_BENCH is
 // set; GSK_RENDERER picks the renderer (cairo when unset, like the scroll
 // bench):
 //
-//	W4L_M4_BENCH=1 go test ./internal/ui/gtk/ -run 'TestM4IdleCPU|TestM4ScrollCost' -v -timeout 30m
+//	WHATS4_M4_BENCH=1 go test ./internal/ui/gtk/ -run 'TestM4IdleCPU|TestM4ScrollCost' -v -timeout 30m
 
 //go:build !race
 
 package gtkui
 
 import (
-	"bufio"
+	"unsafe"
+
 	"context"
 	"fmt"
 	"image"
@@ -25,19 +26,19 @@ import (
 	"runtime/debug"
 	"runtime/pprof"
 	"sort"
-	"strconv"
-	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"golang.org/x/sys/windows"
 
 	coreglib "github.com/diamondburned/gotk4/pkg/core/glib"
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 const (
@@ -50,30 +51,30 @@ const (
 
 func skipUnlessM4Bench(t *testing.T) {
 	t.Helper()
-	if os.Getenv("W4L_M4_BENCH") == "" {
-		t.Skip("W4L_M4_BENCH not set")
+	if os.Getenv("WHATS4_M4_BENCH") == "" {
+		t.Skip("WHATS4_M4_BENCH not set")
 	}
 	if _, ok := os.LookupEnv(benchRendererEnv); !ok {
 		t.Setenv(benchRendererEnv, "cairo") // the app's default at scale 1
 	}
 }
 
-// rssBytes is the process's resident set (VmRSS).
+// rssBytes reads the current Windows process working set.
 func rssBytes() int64 {
-	f, err := os.Open("/proc/self/status")
-	if err != nil {
+	var stats struct {
+		size, faults                                           uint32
+		peakWorkingSet, workingSet, peakPagedPool, pagedPool   uintptr
+		peakNonPagedPool, nonPagedPool, pagefile, peakPagefile uintptr
+	}
+	stats.size = uint32(unsafe.Sizeof(stats))
+	ok, _, _ := processMemoryInfo.Call(uintptr(windows.CurrentProcess()), uintptr(unsafe.Pointer(&stats)), uintptr(stats.size))
+	if ok == 0 {
 		return 0
 	}
-	defer f.Close()
-	sc := bufio.NewScanner(f)
-	for sc.Scan() {
-		if rest, ok := strings.CutPrefix(sc.Text(), "VmRSS:"); ok {
-			kb, _ := strconv.ParseInt(strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(rest), "kB")), 10, 64)
-			return kb << 10
-		}
-	}
-	return 0
+	return int64(stats.workingSet)
 }
+
+var processMemoryInfo = windows.NewLazySystemDLL("psapi.dll").NewProc("GetProcessMemoryInfo")
 
 func mib(n int64) string { return fmt.Sprintf("%.1f MiB", float64(n)/(1<<20)) }
 
@@ -505,7 +506,7 @@ func TestM4ScrollCost(t *testing.T) {
 		rss1GC = rssBytes()
 		rowsTorn = rows.torn(u.chatView)
 		runtime.ReadMemStats(&ms)
-		if p := os.Getenv("W4L_M4_BENCH_HEAP"); p != "" {
+		if p := os.Getenv("WHATS4_M4_BENCH_HEAP"); p != "" {
 			if f, err := os.Create(p); err == nil {
 				pprof.WriteHeapProfile(f)
 				f.Close()

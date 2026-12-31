@@ -1,8 +1,8 @@
 // Screenshot harness for the media bubbles (M4 Task 2). It runs the real
-// UI on the fake "m4" scenario and writes PNGs into $W4L_SHOTS_DIR;
+// UI on the fake "m4" scenario and writes PNGs into $WHATS4_SHOTS_DIR;
 // without it the test skips.
 //
-//	W4L_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestM4MediaShots
+//	WHATS4_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestM4MediaShots
 //
 // m4-chat-media-*: Leo Park's chat scrolled to the pictures (landscape,
 // portrait, tiny image, still and animated stickers) and its bottom (GIF,
@@ -25,7 +25,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 type mediaShot struct {
@@ -35,9 +35,9 @@ type mediaShot struct {
 }
 
 func TestM4MediaShots(t *testing.T) {
-	dir := os.Getenv("W4L_SHOTS_DIR")
+	dir := os.Getenv("WHATS4_SHOTS_DIR")
 	if dir == "" {
-		t.Skip("W4L_SHOTS_DIR not set")
+		t.Skip("WHATS4_SHOTS_DIR not set")
 	}
 	testUI(t)
 	if err := os.MkdirAll(dir, 0o755); err != nil {

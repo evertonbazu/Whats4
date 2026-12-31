@@ -58,8 +58,7 @@ type theme struct {
 	window   classTarget
 	settings *gtk.Settings
 	// fallbackScheme is used when GTK lacks gtk-interface-color-scheme:
-	// the settings portal's color-scheme, or gtk-application-prefer-dark-theme
-	// as read at startup when the portal is unavailable.
+	// gtk-application-prefer-dark-theme as read at startup.
 	fallbackScheme int
 	hasScheme      bool // GTK >= 4.20 exposes gtk-interface-color-scheme
 	// onChange runs after the light/dark state flipped (not on the first
@@ -67,8 +66,6 @@ type theme struct {
 	onChange func()
 	// onToggled runs after Ctrl+Shift+D chose a mode (settings saves it).
 	onToggled func(mode string)
-	// stopPortal ends following the settings portal (GTK < 4.20 only).
-	stopPortal func()
 	// notify follows gtk-interface-color-scheme on the process-wide
 	// GtkSettings (GTK >= 4.20); 0 when not connected.
 	notify glib.SignalHandle
@@ -78,11 +75,8 @@ type theme struct {
 	overridden bool
 }
 
-// newTheme applies mode to window. On GTK < 4.20, which does not follow the
-// desktop's dark-style preference itself, the XDG settings portal is read
-// and followed off the main thread; post must run its callback on the main
-// thread (nil: no portal, as in tests).
-func newTheme(mode string, window classTarget, post func(func())) *theme {
+// newTheme applies the chosen mode and follows the GTK color scheme.
+func newTheme(mode string, window classTarget) *theme {
 	if mode == "" {
 		mode = "system"
 	}
@@ -103,30 +97,11 @@ func newTheme(mode string, window classTarget, post func(func())) *theme {
 		})
 	}
 	t.apply()
-	if t.settings != nil && !t.hasScheme && post != nil {
-		t.stopPortal = followPortal(openColorSchemeSource, post, t.setSystemScheme)
-	}
 	return t
 }
 
-// setSystemScheme records the desktop's scheme from the settings portal
-// (GTK < 4.20) and re-applies when following the system.
-func (t *theme) setSystemScheme(scheme int) {
-	if t.hasScheme || scheme == t.fallbackScheme {
-		return
-	}
-	t.fallbackScheme = scheme
-	if t.mode == "system" {
-		t.apply()
-	}
-}
-
-// stop ends following the settings portal and the GtkSettings scheme.
+// stop disconnects the GtkSettings scheme handler.
 func (t *theme) stop() {
-	if t.stopPortal != nil {
-		t.stopPortal()
-		t.stopPortal = nil
-	}
 	if t.notify != 0 {
 		t.settings.HandlerDisconnect(t.notify)
 		t.notify = 0

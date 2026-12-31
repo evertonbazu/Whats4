@@ -15,8 +15,8 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Timeouts of the settings I/O: a save can change privacy settings on
@@ -32,8 +32,8 @@ const settingsPrefsKey = "m6.settings-prefs"
 // Toasts of the controller.
 const (
 	settingsToastNoService = "Settings can't be saved"
-	settingsToastLanguage  = "Restart Whats4Linux to change the language"
-	settingsToastRenderer  = "Restart Whats4Linux to use the new renderer"
+	settingsToastLanguage  = "Restart Whats4 to change the language"
+	settingsToastRenderer  = "Restart Whats4 to use the new renderer"
 )
 
 // settingsSave is one queued save.
@@ -359,12 +359,11 @@ func settingsUndo(s, base, failed, saved model.Settings) model.Settings {
 
 // Save failure toasts.
 const (
-	settingsErrInvalid          = "That value isn't allowed"
-	settingsErrOffline          = "You're offline — try again when connected"
-	settingsErrUnsupported      = "Not supported on this system"
-	settingsErrGeneric          = "Couldn't save the setting"
-	settingsErrBlockUnknwn      = "Blocking messages from unknown accounts isn't available for this account yet"
-	settingsErrAutostartForeign = "Another program's start-up entry for Whats4Linux is in the way; remove it from your autostart folder first"
+	settingsErrInvalid     = "That value isn't allowed"
+	settingsErrOffline     = "You're offline — try again when connected"
+	settingsErrUnsupported = "Not supported on this system"
+	settingsErrGeneric     = "Couldn't save the setting"
+	settingsErrBlockUnknwn = "Blocking messages from unknown accounts isn't available for this account yet"
 )
 
 // settingsSaveError is the toast for a failed save.
@@ -386,16 +385,6 @@ func settingsSaveError(err error) string {
 // deadline. Errors are never matched by text.
 func isOffline(err error) bool {
 	return errors.Is(err, model.ErrOffline) || errors.Is(err, context.DeadlineExceeded)
-}
-
-// startAtLoginSaveError is settingsSaveError for "Start at login": an
-// autostart entry with our name that we did not write is never replaced
-// or removed (the backend reports model.ErrNotAllowed).
-func startAtLoginSaveError(err error) string {
-	if errors.Is(err, model.ErrNotAllowed) {
-		return i18n.T(settingsErrAutostartForeign)
-	}
-	return settingsSaveError(err)
 }
 
 // blockUnknownSaveError is settingsSaveError for "Block Unknown Account

@@ -10,8 +10,8 @@ import (
 	"log"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // callVoiceChatMax is how long the notification about a voice chat stays:

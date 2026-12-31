@@ -22,7 +22,7 @@ import (
 )
 
 const (
-	releaseStressEnv    = "W4L_RELEASE_STRESS"
+	releaseStressEnv    = "WHATS4_RELEASE_STRESS"
 	releaseStressRounds = 150
 )
 

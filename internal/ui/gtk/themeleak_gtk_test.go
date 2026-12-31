@@ -57,7 +57,7 @@ type painted struct {
 
 // paintedNRGBA is w as it paints now (its own render node: what lies
 // beneath w is not part of it, so a translucent background keeps its
-// alpha). The PNG goes to dir, or to $W4L_PAINT_DIR when that is set.
+// alpha). The PNG goes to dir, or to $WHATS4_PAINT_DIR when that is set.
 func paintedNRGBA(w gtk.Widgetter, dir string) (*painted, error) {
 	bw := gtk.BaseWidget(w)
 	box, ok := bw.ComputeBounds(w)
@@ -65,7 +65,7 @@ func paintedNRGBA(w gtk.Widgetter, dir string) (*painted, error) {
 		return nil, fmt.Errorf("widget has no size")
 	}
 	paintedSeq++
-	if keep := os.Getenv("W4L_PAINT_DIR"); keep != "" {
+	if keep := os.Getenv("WHATS4_PAINT_DIR"); keep != "" {
 		dir = keep // keeps the renders for a look
 	}
 	path := filepath.Join(dir, fmt.Sprintf("painted-%d.png", paintedSeq))

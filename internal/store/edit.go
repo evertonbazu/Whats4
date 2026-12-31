@@ -3,7 +3,7 @@ package store
 import (
 	"database/sql"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // RestoreText puts back a message's text, entities and edited flag (an

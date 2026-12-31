@@ -68,7 +68,7 @@ func TestStatusViewerFitsSmallWindows(t *testing.T) {
 	for _, shot := range []string{"m5-status-text", "m5-status-image"} {
 		for _, size := range []string{settingsLayoutMin, "714x400", "800x600", "1280x800"} {
 			t.Run(shot+" in "+size, func(t *testing.T) {
-				t.Setenv("W4L_TEST_WINDOW", size)
+				t.Setenv("WHATS4_TEST_WINDOW", size)
 				setupStatus(t)
 				var finished bool
 				var shotErr error
@@ -142,7 +142,7 @@ func TestStatusCardKeepsWidthWhileTyping(t *testing.T) {
 	for _, scale := range []int{80, 100, 150} {
 		for _, size := range []string{settingsLayoutMin, "1280x800"} {
 			t.Run(fmt.Sprintf("%d%% in %s", scale, size), func(t *testing.T) {
-				t.Setenv("W4L_TEST_WINDOW", size)
+				t.Setenv("WHATS4_TEST_WINDOW", size)
 				setupStatus(t)
 				var finished bool
 				var shotErr error

@@ -1,6 +1,6 @@
 // Screenshot actions and gallery of the attachment flow (M4 Task 7).
 //
-//	W4L_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestAttachShots
+//	WHATS4_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestAttachShots
 //
 // writes m4-attach-menu-{light,dark}.png, m4-attach-image-{light,dark}.png,
 // m4-attach-document-light.png and m4-attach-drop-dark.png.
@@ -21,8 +21,8 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 func TestAttachShotFixtureIDs(t *testing.T) {
@@ -105,9 +105,9 @@ func TestAttachShotErrors(t *testing.T) {
 }
 
 func TestAttachShots(t *testing.T) {
-	dir := os.Getenv("W4L_SHOTS_DIR")
+	dir := os.Getenv("WHATS4_SHOTS_DIR")
 	if dir == "" {
-		t.Skip("W4L_SHOTS_DIR not set")
+		t.Skip("WHATS4_SHOTS_DIR not set")
 	}
 	testUI(t)
 	withCacheDir(t)

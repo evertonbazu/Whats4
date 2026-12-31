@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // v3Fixture builds a version 3 database at path (v2 fixture plus step 3)

@@ -13,7 +13,7 @@ import (
 // dotenvKeys are the only keys a .env file in the working directory may
 // set: the logging switches. The file is read, never loaded into the
 // process environment, so it cannot redirect anything else (APPDIR, which
-// picks the tray helper binary, XDG paths, GTK or GLib variables).
+// picks GTK runtime paths or GLib variables).
 var dotenvKeys = map[string]bool{"DEBUG": true, "LOG_LEVEL": true}
 
 // readDotenv reads ./.env (tests replace it).

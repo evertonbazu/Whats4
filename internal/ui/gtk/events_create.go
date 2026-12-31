@@ -8,9 +8,9 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/glib/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 var eventPlaceIcon = iconDef{24, "M12 2a8 8 0 0 0-8 8c0 5.8 8 12 8 12s8-6.2 8-12a8 8 0 0 0-8-8Zm0 2a6 6 0 0 1 6 6c0 3.1-3.5 7-6 9.3C9.5 17 6 13.1 6 10a6 6 0 0 1 6-6Zm0 3a3 3 0 1 0 0 6a3 3 0 1 0 0-6Z"}

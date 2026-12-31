@@ -1,6 +1,6 @@
 package gtkui
 
-import "github.com/lugvitc/whats4linux/internal/model"
+import "github.com/evertonbazu/whats4/internal/model"
 
 // unreadMemory remembers, per chat, the unread indicators a list last
 // showed for it, whichever row widget showed them. A list splices its

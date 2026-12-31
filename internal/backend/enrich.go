@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // enricher attaches aux data to freshly read messages of one chat (store

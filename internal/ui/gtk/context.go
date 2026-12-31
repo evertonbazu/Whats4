@@ -12,7 +12,7 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/core/glib"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Context is shared by all UI components.

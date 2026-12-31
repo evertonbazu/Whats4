@@ -4,7 +4,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // RowKind discriminates timeline rows.

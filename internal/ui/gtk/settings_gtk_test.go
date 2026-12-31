@@ -17,9 +17,9 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // setTestBackend records SaveSettings calls (and emits
@@ -293,7 +293,6 @@ func TestSettingsPageNav(t *testing.T) {
 // setTestScreenToggles lists, per screen, the fields its switches edit.
 var setTestScreenToggles = map[string][]func(model.Settings) bool{
 	"general": {
-		func(s model.Settings) bool { return s.StartAtLogin },
 		func(s model.Settings) bool { return s.MinimizeToTray },
 	},
 	"chats": {

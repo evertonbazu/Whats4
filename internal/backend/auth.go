@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/types"
 )
@@ -277,7 +277,7 @@ func (b *Backend) resetSession() error {
 
 // errRestartNeeded is the LoginError text when Logout could not reopen a
 // session.
-const errRestartNeeded = "Logging out could not finish. Restart Whats4Linux to log in again."
+const errRestartNeeded = "Logging out could not finish. Restart Whats4 to log in again."
 
 // errOpsStuck is why a Logout did not open the next session: operations
 // of the old one were still running after drainGiveUpAfter.

@@ -10,7 +10,7 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 func TestSettingsProfileFromRail(t *testing.T) {
@@ -18,7 +18,7 @@ func TestSettingsProfileFromRail(t *testing.T) {
 		t.Run(theme, func(t *testing.T) {
 			setTestIsolate(t)
 			b := m4Fake(t, 20*time.Millisecond)
-			dir := os.Getenv("W4L_SETTINGS_SHOTS")
+			dir := os.Getenv("WHATS4_SETTINGS_SHOTS")
 			width := 1800
 			if theme == "light" {
 				width = 1050

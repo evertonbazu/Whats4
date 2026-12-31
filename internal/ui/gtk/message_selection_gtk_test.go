@@ -7,8 +7,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 func TestMessageSelectionForward(t *testing.T) {
@@ -16,7 +16,7 @@ func TestMessageSelectionForward(t *testing.T) {
 	registerStatus()
 	registerChatInfo()
 	fb := newM3(t)
-	dir := os.Getenv("W4L_FORWARD_SHOTS")
+	dir := os.Getenv("WHATS4_FORWARD_SHOTS")
 	var d *forwardDialog
 	var want []model.Message
 	var targets []string

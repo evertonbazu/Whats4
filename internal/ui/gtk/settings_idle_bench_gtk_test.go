@@ -3,18 +3,16 @@
 // with the poll group open, the settings page, an active call), lets it
 // settle for 11 s (past the caret blink timeout) and then measures the process CPU time over 5 s of
 // idling, without any timer of its own running meanwhile, plus the
-// resident memory. Skipped unless W4L_IDLE_BENCH is set:
+// resident memory. Skipped unless WHATS4_IDLE_BENCH is set:
 //
-//	W4L_IDLE_BENCH=1 GSK_RENDERER=cairo go test ./internal/ui/gtk/ -run TestSettingsIdleBench -v
+//	WHATS4_IDLE_BENCH=1 GSK_RENDERER=cairo go test ./internal/ui/gtk/ -run TestSettingsIdleBench -v
 
 //go:build !race
 
 package gtkui
 
 import (
-	"bufio"
 	"os"
-	"strings"
 	"testing"
 	"time"
 
@@ -23,7 +21,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 // setIdleSettle is how long a state settles before the measurement:
@@ -31,25 +29,11 @@ import (
 // stopped blinking as it does when the user walks away.
 const setIdleSettle = 11
 
-// setIdleRSS is the process's resident memory ("VmRSS" in /proc).
-func setIdleRSS() string {
-	f, err := os.Open("/proc/self/status")
-	if err != nil {
-		return "?"
-	}
-	defer f.Close()
-	s := bufio.NewScanner(f)
-	for s.Scan() {
-		if v, ok := strings.CutPrefix(s.Text(), "VmRSS:"); ok {
-			return strings.TrimSpace(v)
-		}
-	}
-	return "?"
-}
+func setIdleRSS() string { return mib(rssBytes()) }
 
 func TestSettingsIdleBench(t *testing.T) {
-	if os.Getenv("W4L_IDLE_BENCH") == "" {
-		t.Skip("W4L_IDLE_BENCH not set")
+	if os.Getenv("WHATS4_IDLE_BENCH") == "" {
+		t.Skip("WHATS4_IDLE_BENCH not set")
 	}
 	if _, ok := os.LookupEnv(benchRendererEnv); !ok {
 		t.Setenv(benchRendererEnv, "cairo")

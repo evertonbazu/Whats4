@@ -5,8 +5,8 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 	"github.com/diamondburned/gotk4/pkg/pango"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // The business card bubble part (plan task 7): the footer and actions of a
@@ -237,7 +237,7 @@ func (p *businessCardPart) activate(r *businessCardRow) {
 			businessCardOpen(u)
 		}
 	case model.ActionCall:
-		// Linux desktops rarely handle tel: (user decision): copy instead.
+		// Copy the number so choosing it does not open another program.
 		if model.CardPhone(a.Value) {
 			businessCardClipboard(gtk.BaseWidget(r.btn), a.Value)
 			p.h.Toast(i18n.T("Number copied"))

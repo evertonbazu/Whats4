@@ -13,17 +13,17 @@ package gtkui
 // #include <stdint.h>
 // #include <gtk/gtk.h>
 //
-// #define W4L_STRIP_GAP_KEY "w4l-strip-gap"
-// #define W4L_STRIP_MIN_KEY "w4l-strip-min"
-// #define W4L_STRIP_MAX_KEY "w4l-strip-max"
+// #define WHATS4_STRIP_GAP_KEY "whats4-strip-gap"
+// #define WHATS4_STRIP_MIN_KEY "whats4-strip-min"
+// #define WHATS4_STRIP_MAX_KEY "whats4-strip-max"
 //
-// static GtkSizeRequestMode w4l_strip_mode(GtkWidget *w) {
+// static GtkSizeRequestMode whats4_strip_mode(GtkWidget *w) {
 // 	return GTK_SIZE_REQUEST_HEIGHT_FOR_WIDTH;
 // }
 //
 // /* The side of each of n square tiles sharing width px with gap px
 //  * between two: an equal share, at least min and at most max. */
-// static int w4l_strip_side(int width, int n, int gap, int min, int max) {
+// static int whats4_strip_side(int width, int n, int gap, int min, int max) {
 // 	if (n <= 0) return 0;
 // 	if (gap < 0) gap = 0;
 // 	if (min < 0) min = 0;
@@ -35,7 +35,7 @@ package gtkui
 // }
 //
 // /* The width n tiles of that side take. */
-// static int w4l_strip_width(int n, int gap, int side) {
+// static int whats4_strip_width(int n, int gap, int side) {
 // 	if (n <= 0) return 0;
 // 	if (gap < 0) gap = 0;
 // 	if (side < 0) side = 0;
@@ -45,7 +45,7 @@ package gtkui
 //
 // /* The strip's places: one per child, shown or not (a chat with one
 //  * media keeps a tile of the usual size), and whether any child shows. */
-// static int w4l_strip_slots(GtkWidget *w, gboolean *any) {
+// static int whats4_strip_slots(GtkWidget *w, gboolean *any) {
 // 	int n = 0;
 // 	*any = FALSE;
 // 	for (GtkWidget *c = gtk_widget_get_first_child(w); c; c = gtk_widget_get_next_sibling(c)) {
@@ -55,19 +55,19 @@ package gtkui
 // 	return n;
 // }
 //
-// static void w4l_strip_measure(GtkWidget *w, GtkOrientation o, int for_size,
+// static void whats4_strip_measure(GtkWidget *w, GtkOrientation o, int for_size,
 // 		int *min, int *nat, int *min_base, int *nat_base) {
 // 	GObject *obj = G_OBJECT(w);
-// 	int gap = GPOINTER_TO_INT(g_object_get_data(obj, W4L_STRIP_GAP_KEY));
-// 	int smin = GPOINTER_TO_INT(g_object_get_data(obj, W4L_STRIP_MIN_KEY));
-// 	int smax = GPOINTER_TO_INT(g_object_get_data(obj, W4L_STRIP_MAX_KEY));
+// 	int gap = GPOINTER_TO_INT(g_object_get_data(obj, WHATS4_STRIP_GAP_KEY));
+// 	int smin = GPOINTER_TO_INT(g_object_get_data(obj, WHATS4_STRIP_MIN_KEY));
+// 	int smax = GPOINTER_TO_INT(g_object_get_data(obj, WHATS4_STRIP_MAX_KEY));
 // 	gboolean any;
-// 	int n = w4l_strip_slots(w, &any);
+// 	int n = whats4_strip_slots(w, &any);
 // 	*min = *nat = 0;
 // 	if (!any) return;
 // 	if (o == GTK_ORIENTATION_HORIZONTAL) {
-// 		*min = w4l_strip_width(n, gap, smin);
-// 		*nat = w4l_strip_width(n, gap, smax);
+// 		*min = whats4_strip_width(n, gap, smin);
+// 		*nat = whats4_strip_width(n, gap, smax);
 // 		if (*nat < *min) *nat = *min;
 // 		return;
 // 	}
@@ -77,19 +77,19 @@ package gtkui
 // 		*nat = smax > smin ? smax : smin;
 // 		return;
 // 	}
-// 	*min = *nat = w4l_strip_side(for_size, n, gap, smin, smax);
+// 	*min = *nat = whats4_strip_side(for_size, n, gap, smin, smax);
 // }
 //
-// static void w4l_strip_allocate(GtkWidget *w, int width, int height, int baseline) {
+// static void whats4_strip_allocate(GtkWidget *w, int width, int height, int baseline) {
 // 	GObject *obj = G_OBJECT(w);
-// 	int gap = GPOINTER_TO_INT(g_object_get_data(obj, W4L_STRIP_GAP_KEY));
-// 	int smin = GPOINTER_TO_INT(g_object_get_data(obj, W4L_STRIP_MIN_KEY));
-// 	int smax = GPOINTER_TO_INT(g_object_get_data(obj, W4L_STRIP_MAX_KEY));
+// 	int gap = GPOINTER_TO_INT(g_object_get_data(obj, WHATS4_STRIP_GAP_KEY));
+// 	int smin = GPOINTER_TO_INT(g_object_get_data(obj, WHATS4_STRIP_MIN_KEY));
+// 	int smax = GPOINTER_TO_INT(g_object_get_data(obj, WHATS4_STRIP_MAX_KEY));
 // 	gboolean any;
-// 	int n = w4l_strip_slots(w, &any);
+// 	int n = whats4_strip_slots(w, &any);
 // 	if (!any) return;
 // 	if (gap < 0) gap = 0;
-// 	int side = w4l_strip_side(width, n, gap, smin, smax);
+// 	int side = whats4_strip_side(width, n, gap, smin, smax);
 // 	gboolean rtl = gtk_widget_get_direction(w) == GTK_TEXT_DIR_RTL;
 // 	int x = 0;
 // 	for (GtkWidget *c = gtk_widget_get_first_child(w); c; c = gtk_widget_get_next_sibling(c)) {
@@ -101,13 +101,13 @@ package gtkui
 // 	}
 // }
 //
-// static void w4l_set_strip_layout(uintptr_t p, int gap, int min, int max) {
+// static void whats4_set_strip_layout(uintptr_t p, int gap, int min, int max) {
 // 	GtkWidget *w = GTK_WIDGET((gpointer)p);
 // 	GObject *obj = G_OBJECT(w);
-// 	g_object_set_data(obj, W4L_STRIP_GAP_KEY, GINT_TO_POINTER(gap));
-// 	g_object_set_data(obj, W4L_STRIP_MIN_KEY, GINT_TO_POINTER(min));
-// 	g_object_set_data(obj, W4L_STRIP_MAX_KEY, GINT_TO_POINTER(max));
-// 	gtk_widget_set_layout_manager(w, gtk_custom_layout_new(w4l_strip_mode, w4l_strip_measure, w4l_strip_allocate));
+// 	g_object_set_data(obj, WHATS4_STRIP_GAP_KEY, GINT_TO_POINTER(gap));
+// 	g_object_set_data(obj, WHATS4_STRIP_MIN_KEY, GINT_TO_POINTER(min));
+// 	g_object_set_data(obj, WHATS4_STRIP_MAX_KEY, GINT_TO_POINTER(max));
+// 	gtk_widget_set_layout_manager(w, gtk_custom_layout_new(whats4_strip_mode, whats4_strip_measure, whats4_strip_allocate));
 // }
 import "C"
 
@@ -121,17 +121,17 @@ import (
 // strip: small enough that the strip never decides the panel's width.
 const galleryStripTileMin = 48
 
-// galleryStripSide is w4l_strip_side: the side of each of n square tiles
+// galleryStripSide is whats4_strip_side: the side of each of n square tiles
 // sharing width px with gap px between two, at least minSide and at most
 // maxSide.
 func galleryStripSide(width, n, gap, minSide, maxSide int) int {
-	return int(C.w4l_strip_side(C.int(width), C.int(n), C.int(gap), C.int(minSide), C.int(maxSide)))
+	return int(C.whats4_strip_side(C.int(width), C.int(n), C.int(gap), C.int(minSide), C.int(maxSide)))
 }
 
-// galleryStripWidth is w4l_strip_width: the width n tiles of that side
+// galleryStripWidth is whats4_strip_width: the width n tiles of that side
 // take with gap px between two.
 func galleryStripWidth(n, gap, side int) int {
-	return int(C.w4l_strip_width(C.int(n), C.int(gap), C.int(side)))
+	return int(C.whats4_strip_width(C.int(n), C.int(gap), C.int(side)))
 }
 
 // newGalleryStrip is the box of the info page's media previews: every
@@ -141,7 +141,7 @@ func galleryStripWidth(n, gap, side int) int {
 // size of at most galleryStripTileMin.
 func newGalleryStrip() *gtk.Box {
 	b := gtk.NewBox(gtk.OrientationHorizontal, 0)
-	C.w4l_set_strip_layout(chatWidgetPtr(b), C.int(galleryTileGap), C.int(galleryStripTileMin), C.int(galleryTileSide))
+	C.whats4_set_strip_layout(chatWidgetPtr(b), C.int(galleryTileGap), C.int(galleryStripTileMin), C.int(galleryTileSide))
 	runtime.KeepAlive(b)
 	return b
 }

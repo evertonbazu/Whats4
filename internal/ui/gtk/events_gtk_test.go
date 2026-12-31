@@ -9,8 +9,8 @@ import (
 	"time"
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 type calendarFake struct {
@@ -55,7 +55,7 @@ func TestEventUI(t *testing.T) {
 			isolateExtensions(t)
 			registerEvents()
 			b := &calendarFake{Backend: newM5(t), event: model.CalendarEvent{ID: "event1", ChatID: fake.M5GroupID, ChatName: "Design team", HostJID: "100@s.whatsapp.net", Title: "Design review", StartAt: defaultEventStart(time.Now()), CreatedAt: time.Now(), FromMe: true, Going: 1, SelfRSVP: model.EventRSVPGoing}, changes: make(chan model.NewEvent, 3)}
-			dir := os.Getenv("W4L_EVENT_SHOTS")
+			dir := os.Getenv("WHATS4_EVENT_SHOTS")
 			button := func(u *ui, class string) *gtk.Button {
 				for _, w := range setTestFind(u.surface, class) {
 					if w.Mapped() {
@@ -183,7 +183,7 @@ func TestEventIncoming(t *testing.T) {
 	isolateExtensions(t)
 	registerEvents()
 	b := &calendarFake{Backend: newM5(t), event: model.CalendarEvent{ID: "incoming", ChatID: fake.M5GroupID, HostJID: "456@s.whatsapp.net", Title: "Team lunch", CoverPath: testPNG(), StartAt: defaultEventStart(time.Now()), CreatedAt: time.Now(), Going: 1}, responses: make(chan model.EventRSVP, 2)}
-	dir := os.Getenv("W4L_EVENT_SHOTS")
+	dir := os.Getenv("WHATS4_EVENT_SHOTS")
 	runUISteps(t, b, Options{Theme: "dark", Width: 1200, Height: 800}, steps(stepLoaded, stepOpen(fake.M5GroupID), sbStepPainted(10),
 		uiStep{"cover", func(u *ui) bool {
 			pics := setTestFind(u.surface, "event-cover")
@@ -242,7 +242,7 @@ func TestEventInvite(t *testing.T) {
 				when += " - tomorrow, 12:00 AM"
 			}
 			b := &calendarFake{Backend: newM5(t), event: ev, responses: make(chan model.EventRSVP, 2)}
-			dir := os.Getenv("W4L_EVENT_SHOTS")
+			dir := os.Getenv("WHATS4_EVENT_SHOTS")
 			click := func(class string) uiStep {
 				return uiStep{class, func(u *ui) bool {
 					for _, w := range setTestFind(u.surface, class) {

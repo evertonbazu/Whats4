@@ -11,7 +11,7 @@ package gtkui
 //    nor is anything in avoid. The walk ends at a list or a scrolled area:
 //    those take the focus themselves and show nothing for it, and what is
 //    above them is no nearer to where the user was than anything else. */
-// static gboolean w4l_weak_focus_near(GWeakRef *r, uintptr_t stop, uintptr_t avoid) {
+// static gboolean whats4_weak_focus_near(GWeakRef *r, uintptr_t stop, uintptr_t avoid) {
 // 	GtkWidget *w = g_weak_ref_get(r);
 // 	GtkWidget *end = GTK_WIDGET((gpointer)stop), *skip = GTK_WIDGET((gpointer)avoid);
 // 	gboolean ok = FALSE;
@@ -101,7 +101,7 @@ func (h *pageHost) returnFocus(body gtk.Widgetter, prev *lastFocus) {
 		return
 	}
 	if stop := h.layer.Parent(); stop != nil && prev != nil {
-		ok := C.w4l_weak_focus_near(prev.ref, C.uintptr_t(nativeOf(stop)), C.uintptr_t(nativeOf(body))) != 0
+		ok := C.whats4_weak_focus_near(prev.ref, C.uintptr_t(nativeOf(stop)), C.uintptr_t(nativeOf(body))) != 0
 		runtime.KeepAlive(prev) // its cleanup frees the reference
 		if ok {
 			return

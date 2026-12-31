@@ -1,8 +1,8 @@
 // Screenshot harness of the lightbox (M4 Task 6). TestLightboxShotActions
 // runs every action on the fake m4 scenario; TestLightboxShots also
-// writes the PNGs into $W4L_SHOTS_DIR (without it the test skips):
+// writes the PNGs into $WHATS4_SHOTS_DIR (without it the test skips):
 //
-//	W4L_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestLightboxShots
+//	WHATS4_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestLightboxShots
 //
 // m4-lightbox-{light,dark} (M4MsgImage), m4-lightbox-zoom-light (2×),
 // m4-lightbox-portrait-light, m4-lightbox-video-dark (the poster).
@@ -70,9 +70,9 @@ func TestLightboxShotActions(t *testing.T) {
 }
 
 func TestLightboxShots(t *testing.T) {
-	dir := os.Getenv("W4L_SHOTS_DIR")
+	dir := os.Getenv("WHATS4_SHOTS_DIR")
 	if dir == "" {
-		t.Skip("W4L_SHOTS_DIR not set")
+		t.Skip("WHATS4_SHOTS_DIR not set")
 	}
 	testUI(t)
 	registerLightboxForTest(t)

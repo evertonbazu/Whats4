@@ -12,7 +12,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 // onScreenRow is a row of the open chat whose bubble is fully visible
@@ -33,7 +33,7 @@ func onScreenRow(u *ui, fromMe bool) *timelineRow {
 func TestMessageMenuPlacement(t *testing.T) {
 	for _, size := range popWindowSizes {
 		t.Run(size, func(t *testing.T) {
-			t.Setenv("W4L_TEST_WINDOW", size)
+			t.Setenv("WHATS4_TEST_WINDOW", size)
 			bad := &popProblems{}
 			defer bad.report(t)
 			var row *timelineRow

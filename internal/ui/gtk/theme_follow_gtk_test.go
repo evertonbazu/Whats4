@@ -29,13 +29,29 @@ func schemeSettings(t *testing.T) *gtk.Settings {
 
 // Choosing Light/Dark writes an application-level value; System must hand
 // the property back to the session (ResetProperty), not re-pin it.
+
+// classRecorder records the dark class like the window would carry it.
+type classRecorder struct{ dark bool }
+
+func (c *classRecorder) AddCSSClass(name string) {
+	if name == darkClass {
+		c.dark = true
+	}
+}
+
+func (c *classRecorder) RemoveCSSClass(name string) {
+	if name == darkClass {
+		c.dark = false
+	}
+}
+
 func TestThemeSystemResumesAfterOverride(t *testing.T) {
 	st := schemeSettings(t)
 	th0 := &theme{settings: st, hasScheme: true}
 	original := th0.readScheme()
 
 	win := &classRecorder{}
-	th := newTheme("system", win, nil)
+	th := newTheme("system", win)
 	defer th.stop()
 	if th.readScheme() != original || th.overridden {
 		t.Fatal("system mode touched the property")
@@ -65,7 +81,7 @@ func TestThemeStartupDarkThenSystem(t *testing.T) {
 	original := th0.readScheme()
 
 	win := &classRecorder{}
-	th := newTheme("dark", win, nil)
+	th := newTheme("dark", win)
 	defer th.stop()
 	if !th.isDark() || !win.dark || th.readScheme() != schemeDark {
 		t.Fatalf("startup dark: dark=%v scheme=%d", th.isDark(), th.readScheme())

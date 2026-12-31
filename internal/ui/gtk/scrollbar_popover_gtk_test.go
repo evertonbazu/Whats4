@@ -23,7 +23,7 @@ const thumbShortest = 10
 // The contact list of the New chat drawer has the scroll bar of every
 // other list (its thumb was 0 px wide: invisible).
 func TestPopoverListScrollbar(t *testing.T) {
-	t.Setenv("W4L_TEST_WINDOW", "1000x640")
+	t.Setenv("WHATS4_TEST_WINDOW", "1000x640")
 	testUI(t)
 	useScrollProbe(t)
 	tmp := t.TempDir()
@@ -104,7 +104,7 @@ func TestPopoverListScrollbar(t *testing.T) {
 // their content. Its thumb still has a least length, so a very long list
 // (1,200 rows) keeps a thumb to see and grab. At 80%, 100% and 150%.
 func TestPopoverThumbShortest(t *testing.T) {
-	t.Setenv("W4L_TEST_WINDOW", "1000x640")
+	t.Setenv("WHATS4_TEST_WINDOW", "1000x640")
 	testUI(t)
 	var all []uiStep
 	all = append(all, stepLoaded)

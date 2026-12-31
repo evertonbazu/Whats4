@@ -5,7 +5,7 @@ package gtkui
 import (
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 func TestSwipeReplyBar(t *testing.T) {

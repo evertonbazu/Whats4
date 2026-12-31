@@ -5,8 +5,8 @@ import (
 	"log"
 	"sync/atomic"
 
-	"github.com/lugvitc/whats4linux/internal/misc"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/misc"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // describe notes what it looks like as a message. Off the main thread.

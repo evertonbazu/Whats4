@@ -14,8 +14,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/textfmt"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/textfmt"
 )
 
 var fixedNow = time.Date(2026, 12, 11, 15, 30, 0, 0, time.UTC)
@@ -733,14 +733,14 @@ func TestAvatarDirErrors(t *testing.T) {
 	ctx := context.Background()
 	p, err := b.AvatarPath(ctx, AliceChatID)
 	b.Close()
-	want := filepath.Join(cache, "whats4linux", "fake", "default", "avatars")
+	want := filepath.Join(cache, "whats4", "fake", "default", "avatars")
 	if err != nil || filepath.Dir(p) != want {
 		t.Fatalf("default avatar %q %v, want under %s", p, err, want)
 	}
 	if fi, err := os.Stat(want); err != nil || fi.Mode().Perm() != 0o700 {
 		t.Fatalf("avatar dir %v %v", fi, err)
 	}
-	if d, _ := defaultAvatarDir("huge", userCacheDir); d != filepath.Join(cache, "whats4linux", "fake", "huge", "avatars") {
+	if d, _ := defaultAvatarDir("huge", userCacheDir); d != filepath.Join(cache, "whats4", "fake", "huge", "avatars") {
 		t.Fatalf("huge avatar dir %q", d)
 	}
 	userCacheDir = func() (string, error) { return "", errors.New("no home") }

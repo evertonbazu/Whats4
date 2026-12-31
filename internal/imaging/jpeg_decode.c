@@ -15,18 +15,18 @@
 
 #include "jpeg_decode.h"
 
-struct w4l_jpeg_err {
+struct whats4_jpeg_err {
 	struct jpeg_error_mgr pub;
 	jmp_buf jump;
 	char *msg;
 	volatile int limit; /* the error is a limit (memory, scans); volatile: read after longjmp */
 };
 
-static void w4l_error_exit(j_common_ptr cinfo) {
-	struct w4l_jpeg_err *e = (struct w4l_jpeg_err *)cinfo->err;
+static void whats4_error_exit(j_common_ptr cinfo) {
+	struct whats4_jpeg_err *e = (struct whats4_jpeg_err *)cinfo->err;
 	char buf[JMSG_LENGTH_MAX];
 	(*cinfo->err->format_message)(cinfo, buf);
-	snprintf(e->msg, W4L_JPEG_ERRLEN, "%s", buf);
+	snprintf(e->msg, WHATS4_JPEG_ERRLEN, "%s", buf);
 	if (cinfo->err->msg_code == JERR_OUT_OF_MEMORY || cinfo->err->msg_code == JERR_NO_BACKING_STORE) {
 		e->limit = 1; /* over max_memory_to_use */
 	}
@@ -36,53 +36,53 @@ static void w4l_error_exit(j_common_ptr cinfo) {
 /* A progress monitor that stops a file with more than max_scans scans
  * (each scan of a progressive file is another pass over the
  * coefficients). */
-struct w4l_progress {
+struct whats4_progress {
 	struct jpeg_progress_mgr pub;
 	int max_scans;
 };
 
-static void w4l_progress_monitor(j_common_ptr cinfo) {
-	struct w4l_progress *p = (struct w4l_progress *)cinfo->progress;
+static void whats4_progress_monitor(j_common_ptr cinfo) {
+	struct whats4_progress *p = (struct whats4_progress *)cinfo->progress;
 	j_decompress_ptr d = (j_decompress_ptr)cinfo;
 	if (d->input_scan_number > p->max_scans) {
-		struct w4l_jpeg_err *e = (struct w4l_jpeg_err *)cinfo->err;
-		snprintf(e->msg, W4L_JPEG_ERRLEN, "more than %d scans", p->max_scans);
+		struct whats4_jpeg_err *e = (struct whats4_jpeg_err *)cinfo->err;
+		snprintf(e->msg, WHATS4_JPEG_ERRLEN, "more than %d scans", p->max_scans);
 		e->limit = 1;
 		longjmp(e->jump, 1);
 	}
 }
 
-static void w4l_emit_message(j_common_ptr cinfo, int level) {
+static void whats4_emit_message(j_common_ptr cinfo, int level) {
 	(void)cinfo;
 	(void)level;
 }
 
-static void w4l_output_message(j_common_ptr cinfo) { (void)cinfo; }
+static void whats4_output_message(j_common_ptr cinfo) { (void)cinfo; }
 
 /* Positional reads keep the caller's file offset intact. Windows uses
  * os.File.ReadAt via a runtime/cgo handle, not a C runtime descriptor. */
 #ifdef _WIN32
-extern int w4l_jpeg_read_at(intptr_t handle, void *dst, int length, int64_t offset);
+extern int whats4_jpeg_read_at(intptr_t handle, void *dst, int length, int64_t offset);
 #endif
-#define W4L_FD_BUF 65536
+#define WHATS4_FD_BUF 65536
 
-struct w4l_fd_src {
+struct whats4_fd_src {
 	struct jpeg_source_mgr pub;
 	intptr_t fd;
 	int64_t off;
-	JOCTET buf[W4L_FD_BUF];
+	JOCTET buf[WHATS4_FD_BUF];
 };
 
-static void w4l_fd_init(j_decompress_ptr cinfo) { (void)cinfo; }
+static void whats4_fd_init(j_decompress_ptr cinfo) { (void)cinfo; }
 
-static boolean w4l_fd_fill(j_decompress_ptr cinfo) {
-	struct w4l_fd_src *src = (struct w4l_fd_src *)cinfo->src;
+static boolean whats4_fd_fill(j_decompress_ptr cinfo) {
+	struct whats4_fd_src *src = (struct whats4_fd_src *)cinfo->src;
 #ifdef _WIN32
-	int n = w4l_jpeg_read_at(src->fd, src->buf, W4L_FD_BUF, src->off);
+	int n = whats4_jpeg_read_at(src->fd, src->buf, WHATS4_FD_BUF, src->off);
 #else
 	ssize_t n;
 	do {
-		n = pread(src->fd, src->buf, W4L_FD_BUF, src->off);
+		n = pread(src->fd, src->buf, WHATS4_FD_BUF, src->off);
 	} while (n < 0 && errno == EINTR);
 #endif
 	if (n < 0) {
@@ -101,8 +101,8 @@ static boolean w4l_fd_fill(j_decompress_ptr cinfo) {
 	return TRUE;
 }
 
-static void w4l_fd_skip(j_decompress_ptr cinfo, long num_bytes) {
-	struct w4l_fd_src *src = (struct w4l_fd_src *)cinfo->src;
+static void whats4_fd_skip(j_decompress_ptr cinfo, long num_bytes) {
+	struct whats4_fd_src *src = (struct whats4_fd_src *)cinfo->src;
 	if (num_bytes <= 0) {
 		return;
 	}
@@ -115,26 +115,26 @@ static void w4l_fd_skip(j_decompress_ptr cinfo, long num_bytes) {
 	src->pub.bytes_in_buffer = 0;
 }
 
-static void w4l_fd_term(j_decompress_ptr cinfo) { (void)cinfo; }
+static void whats4_fd_term(j_decompress_ptr cinfo) { (void)cinfo; }
 
-static void w4l_fd_src(j_decompress_ptr cinfo, intptr_t fd) {
-	struct w4l_fd_src *src = (struct w4l_fd_src *)(*cinfo->mem->alloc_small)(
-	    (j_common_ptr)cinfo, JPOOL_PERMANENT, sizeof(struct w4l_fd_src));
+static void whats4_fd_src(j_decompress_ptr cinfo, intptr_t fd) {
+	struct whats4_fd_src *src = (struct whats4_fd_src *)(*cinfo->mem->alloc_small)(
+	    (j_common_ptr)cinfo, JPOOL_PERMANENT, sizeof(struct whats4_fd_src));
 	src->fd = fd;
 	src->off = 0;
-	src->pub.init_source = w4l_fd_init;
-	src->pub.fill_input_buffer = w4l_fd_fill;
-	src->pub.skip_input_data = w4l_fd_skip;
+	src->pub.init_source = whats4_fd_init;
+	src->pub.fill_input_buffer = whats4_fd_fill;
+	src->pub.skip_input_data = whats4_fd_skip;
 	src->pub.resync_to_restart = jpeg_resync_to_restart;
-	src->pub.term_source = w4l_fd_term;
+	src->pub.term_source = whats4_fd_term;
 	src->pub.bytes_in_buffer = 0;
 	src->pub.next_input_byte = NULL;
 	cinfo->src = &src->pub;
 }
 
-/* w4l_open sets up cinfo on data (or fd) and reads the header. Must be
+/* whats4_open sets up cinfo on data (or fd) and reads the header. Must be
  * called right after setjmp(err.jump). */
-static void w4l_open(struct jpeg_decompress_struct *cinfo, struct w4l_jpeg_err *err,
+static void whats4_open(struct jpeg_decompress_struct *cinfo, struct whats4_jpeg_err *err,
                      const unsigned char *data, size_t len, intptr_t fd, long max_memory) {
 	(void)err;
 	jpeg_create_decompress(cinfo);
@@ -142,37 +142,37 @@ static void w4l_open(struct jpeg_decompress_struct *cinfo, struct w4l_jpeg_err *
 		cinfo->mem->max_memory_to_use = max_memory;
 	}
 	if (fd >= 0) {
-		w4l_fd_src(cinfo, fd);
+		whats4_fd_src(cinfo, fd);
 	} else {
 		jpeg_mem_src(cinfo, (unsigned char *)data, (unsigned long)len);
 	}
 	jpeg_read_header(cinfo, TRUE);
 }
 
-static void w4l_init_err(struct jpeg_decompress_struct *cinfo, struct w4l_jpeg_err *err, char *errbuf) {
+static void whats4_init_err(struct jpeg_decompress_struct *cinfo, struct whats4_jpeg_err *err, char *errbuf) {
 	memset(cinfo, 0, sizeof(*cinfo));
 	cinfo->err = jpeg_std_error(&err->pub);
-	err->pub.error_exit = w4l_error_exit;
-	err->pub.emit_message = w4l_emit_message;
-	err->pub.output_message = w4l_output_message;
+	err->pub.error_exit = whats4_error_exit;
+	err->pub.emit_message = whats4_emit_message;
+	err->pub.output_message = whats4_output_message;
 	err->msg = errbuf;
 	err->limit = 0;
 	errbuf[0] = 0;
 }
 
-int w4l_jpeg_info(const unsigned char *data, size_t len, intptr_t fd, struct w4l_jpeg_info *info, char *errbuf) {
+int whats4_jpeg_info(const unsigned char *data, size_t len, intptr_t fd, struct whats4_jpeg_info *info, char *errbuf) {
 	struct jpeg_decompress_struct cinfo;
-	struct w4l_jpeg_err err;
+	struct whats4_jpeg_err err;
 	if (fd < 0 && len == 0) {
-		snprintf(errbuf, W4L_JPEG_ERRLEN, "empty input");
-		return W4L_JPEG_ERROR;
+		snprintf(errbuf, WHATS4_JPEG_ERRLEN, "empty input");
+		return WHATS4_JPEG_ERROR;
 	}
-	w4l_init_err(&cinfo, &err, errbuf);
+	whats4_init_err(&cinfo, &err, errbuf);
 	if (setjmp(err.jump)) {
 		jpeg_destroy_decompress(&cinfo);
-		return W4L_JPEG_ERROR;
+		return WHATS4_JPEG_ERROR;
 	}
-	w4l_open(&cinfo, &err, data, len, fd, 0);
+	whats4_open(&cinfo, &err, data, len, fd, 0);
 	info->w = (int)cinfo.image_width;
 	info->h = (int)cinfo.image_height;
 	/* A multi-scan file (progressive, or sequential non-interleaved) keeps
@@ -191,36 +191,36 @@ int w4l_jpeg_info(const unsigned char *data, size_t len, intptr_t fd, struct w4l
 	jpeg_calc_output_dimensions(&cinfo);
 	info->full_only = cinfo.output_width != (cinfo.image_width + 7) / 8 ||
 	                  cinfo.output_height != (cinfo.image_height + 7) / 8;
-	int rc = W4L_JPEG_OK;
+	int rc = WHATS4_JPEG_OK;
 	if (cinfo.jpeg_color_space == JCS_CMYK || cinfo.jpeg_color_space == JCS_YCCK) {
-		rc = W4L_JPEG_UNSUPPORTED;
+		rc = WHATS4_JPEG_UNSUPPORTED;
 	}
 	jpeg_destroy_decompress(&cinfo);
 	return rc;
 }
 
-int w4l_jpeg_decode(const unsigned char *data, size_t len, intptr_t fd, int scale_num,
+int whats4_jpeg_decode(const unsigned char *data, size_t len, intptr_t fd, int scale_num,
                     long max_memory, int max_scans,
                     unsigned char *out, int out_w, int out_h, int stride, char *errbuf) {
 	struct jpeg_decompress_struct cinfo;
-	struct w4l_jpeg_err err;
-	struct w4l_progress progress;
+	struct whats4_jpeg_err err;
+	struct whats4_progress progress;
 	if (fd < 0 && len == 0) {
-		snprintf(errbuf, W4L_JPEG_ERRLEN, "empty input");
-		return W4L_JPEG_ERROR;
+		snprintf(errbuf, WHATS4_JPEG_ERRLEN, "empty input");
+		return WHATS4_JPEG_ERROR;
 	}
-	w4l_init_err(&cinfo, &err, errbuf);
+	whats4_init_err(&cinfo, &err, errbuf);
 	if (setjmp(err.jump)) {
 		jpeg_destroy_decompress(&cinfo);
-		return err.limit ? W4L_JPEG_LIMIT : W4L_JPEG_ERROR;
+		return err.limit ? WHATS4_JPEG_LIMIT : WHATS4_JPEG_ERROR;
 	}
-	w4l_open(&cinfo, &err, data, len, fd, max_memory);
-	progress.pub.progress_monitor = w4l_progress_monitor;
+	whats4_open(&cinfo, &err, data, len, fd, max_memory);
+	progress.pub.progress_monitor = whats4_progress_monitor;
 	progress.max_scans = max_scans;
 	cinfo.progress = &progress.pub;
 	if (cinfo.jpeg_color_space == JCS_CMYK || cinfo.jpeg_color_space == JCS_YCCK) {
 		jpeg_destroy_decompress(&cinfo);
-		return W4L_JPEG_UNSUPPORTED;
+		return WHATS4_JPEG_UNSUPPORTED;
 	}
 	cinfo.scale_num = (unsigned int)scale_num;
 	cinfo.scale_denom = 8;
@@ -235,7 +235,7 @@ int w4l_jpeg_decode(const unsigned char *data, size_t len, intptr_t fd, int scal
 	if ((int)cinfo.output_width != out_w || (int)cinfo.output_height != out_h ||
 	    (int)cinfo.output_components != (expand ? 3 : 4)) {
 		jpeg_destroy_decompress(&cinfo);
-		return W4L_JPEG_MISMATCH;
+		return WHATS4_JPEG_MISMATCH;
 	}
 	jpeg_start_decompress(&cinfo);
 	while (cinfo.output_scanline < cinfo.output_height) {
@@ -252,9 +252,9 @@ int w4l_jpeg_decode(const unsigned char *data, size_t len, intptr_t fd, int scal
 			}
 		}
 	}
-	int rc = cinfo.output_scanline == cinfo.output_height ? W4L_JPEG_OK : W4L_JPEG_ERROR;
-	if (rc != W4L_JPEG_OK) {
-		snprintf(errbuf, W4L_JPEG_ERRLEN, "decoder stopped at line %u of %u",
+	int rc = cinfo.output_scanline == cinfo.output_height ? WHATS4_JPEG_OK : WHATS4_JPEG_ERROR;
+	if (rc != WHATS4_JPEG_OK) {
+		snprintf(errbuf, WHATS4_JPEG_ERRLEN, "decoder stopped at line %u of %u",
 		         cinfo.output_scanline, cinfo.output_height);
 	}
 	jpeg_abort_decompress(&cinfo);

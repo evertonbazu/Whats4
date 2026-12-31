@@ -13,7 +13,7 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 // infoPanelChats are the m5 chats whose info panels are compared: one of
@@ -63,7 +63,7 @@ func stepInfoShown(chatID string) []uiStep {
 func TestInfoPanelsShareOneWidth(t *testing.T) {
 	for _, scale := range []int{80, 100, 150} {
 		t.Run(fmt.Sprintf("%d%%", scale), func(t *testing.T) {
-			t.Setenv("W4L_TEST_WINDOW", "1920x1080") // room for the panel beside the chat at 150 %
+			t.Setenv("WHATS4_TEST_WINDOW", "1920x1080") // room for the panel beside the chat at 150 %
 			const want = sidePanelWidth
 			var problems []string
 			all := steps(patient(stepLoaded, 3),

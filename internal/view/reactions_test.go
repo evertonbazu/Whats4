@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 func set(items ...model.Reaction) *model.ReactionSet { return &model.ReactionSet{Items: items} }

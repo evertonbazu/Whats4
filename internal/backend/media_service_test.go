@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/store"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/store"
 )
 
 func TestSaveMediaAs(t *testing.T) {
@@ -84,7 +84,7 @@ func TestSaveMediaAs(t *testing.T) {
 	// No temp files left in the destination directory.
 	entries, _ := os.ReadDir(dir)
 	for _, e := range entries {
-		if strings.HasPrefix(e.Name(), ".w4l-save-") {
+		if strings.HasPrefix(e.Name(), ".whats4-save-") {
 			t.Fatalf("temp left: %s", e.Name())
 		}
 	}
@@ -121,7 +121,7 @@ func TestCopyFileAtomicErrors(t *testing.T) {
 	}
 	entries, _ := os.ReadDir(dir)
 	for _, e := range entries {
-		if strings.HasPrefix(e.Name(), ".w4l-save-") {
+		if strings.HasPrefix(e.Name(), ".whats4-save-") {
 			t.Fatalf("temp left: %s", e.Name())
 		}
 	}

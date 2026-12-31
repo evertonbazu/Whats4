@@ -7,10 +7,9 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
-	"syscall"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/misc"
+	"github.com/evertonbazu/whats4/internal/misc"
 )
 
 // withLoaded is withConfigDir plus LoadSettings, resetting the preview
@@ -202,28 +201,6 @@ func TestCustomCSSSymlinkRefused(t *testing.T) {
 	}
 	if err := WriteCustomCSS("x"); !errors.Is(err, ErrSymlink) {
 		t.Fatalf("dangling write: %v", err)
-	}
-}
-
-func TestCustomCSSNotRegular(t *testing.T) {
-	dir := withLoaded(t)
-	path := filepath.Join(dir, customCSSFile)
-	if err := os.Mkdir(path, 0o700); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := ReadCustomCSS(); err == nil {
-		t.Fatal("read a directory")
-	}
-	if err := WriteCustomCSS("x"); err == nil {
-		t.Fatal("wrote over a directory")
-	}
-	_ = os.Remove(path)
-	// A FIFO neither blocks nor reads.
-	if err := syscall.Mkfifo(path, 0o600); err != nil {
-		t.Skipf("mkfifo: %v", err)
-	}
-	if _, err := ReadCustomCSS(); err == nil || errors.Is(err, ErrSymlink) {
-		t.Fatalf("fifo: %v", err)
 	}
 }
 

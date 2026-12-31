@@ -15,13 +15,13 @@ import (
 var assetFS embed.FS
 
 // assetsDir is where embedded images are extracted so CSS can reference them
-// by path: $XDG_CACHE_HOME/whats4linux/assets.
+// by path: %LOCALAPPDATA%\whats4/assets.
 func assetsDir() (string, error) {
 	cache, err := os.UserCacheDir()
 	if err != nil {
 		return "", fmt.Errorf("locate cache dir: %w", err)
 	}
-	return filepath.Join(cache, "whats4linux", "assets"), nil
+	return filepath.Join(cache, "whats4", "assets"), nil
 }
 
 // writeAssets extracts the embedded images into dir (created 0700). Files that

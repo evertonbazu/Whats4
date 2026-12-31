@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 type accountProbe struct {
@@ -56,7 +56,7 @@ func TestSettingsProfileAndPrivacy(t *testing.T) {
 func testProfileAndPrivacy(t *testing.T, theme string) {
 	setTestIsolate(t)
 	b := &accountProbe{newSetTestBackend(), make(chan string, 8)}
-	dir := os.Getenv("W4L_SETTINGS_SHOTS")
+	dir := os.Getenv("WHATS4_SETTINGS_SHOTS")
 	var p *settingsPage
 	var entry *gtk.Entry
 	runUISteps(t, b, Options{Theme: theme, Width: 1100, Height: 840}, steps(stepLoaded, uiStep{"open", stepOpenSettings},

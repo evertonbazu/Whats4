@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/misc"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/settings"
+	"github.com/evertonbazu/whats4/internal/misc"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/settings"
 	"go.mau.fi/whatsmeow/types"
 )
 
@@ -57,7 +57,6 @@ func m6sTestSettingsEvents(b *Backend) []model.Settings {
 
 func TestLoadSettingsOfflineUsesFile(t *testing.T) {
 	m6sTestSettings(t)
-	a := m6sTestAutostart(t)
 	want := m6sTestCustom()
 	if err := settings.SaveSettings(settingsToMap(nil, want)); err != nil {
 		t.Fatal(err)
@@ -72,18 +71,11 @@ func TestLoadSettingsOfflineUsesFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	want.MessageNotifications = false
-	want.StartAtLogin = false // the entry does not exist, whatever the file says
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("\n got %+v\nwant %+v", got, want)
 	}
 	if len(pw.fetches) != 0 {
 		t.Fatal("fetched while offline")
-	}
-	if err := a.Set(true); err != nil {
-		t.Fatal(err)
-	}
-	if got, _ := b.LoadSettings(context.Background()); !got.StartAtLogin {
-		t.Fatal("autostart entry not reflected")
 	}
 	if len(m6sTestSettingsEvents(b)) != 0 {
 		t.Fatal("offline load published")
@@ -92,7 +84,6 @@ func TestLoadSettingsOfflineUsesFile(t *testing.T) {
 
 func TestLoadSettingsSyncsServer(t *testing.T) {
 	file := m6sTestSettings(t)
-	m6sTestAutostart(t)
 	b, pw := m6sTestPrivacy(t)
 	ctx := context.Background()
 	// Server agrees with the defaults: the read-receipt value is stored
@@ -152,7 +143,6 @@ func TestLoadSettingsSyncsServer(t *testing.T) {
 
 func TestLoadSettingsBeforeLogin(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
 	b, _ := newFakeBackend(t, newFakeWA())
 	got, err := b.LoadSettings(context.Background())
 	if err != nil || !reflect.DeepEqual(got, model.DefaultSettings()) {
@@ -176,7 +166,6 @@ func TestLoadSettingsBeforeLogin(t *testing.T) {
 
 func TestSaveSettingsValidates(t *testing.T) {
 	file := m6sTestSettings(t)
-	m6sTestAutostart(t)
 	b, _ := newPairedFake(t)
 	for _, mut := range []func(*model.Settings){
 		func(s *model.Settings) { s.Theme = "blue" },
@@ -207,7 +196,6 @@ func TestSaveSettingsValidates(t *testing.T) {
 
 func TestSaveSettingsPersists(t *testing.T) {
 	file := m6sTestSettings(t)
-	a := m6sTestAutostart(t)
 	b, pw := m6sTestPrivacy(t)
 	ctx := context.Background()
 	if err := settings.Update(func(m map[string]any) { m["future"] = "kept" }); err != nil {
@@ -221,8 +209,8 @@ func TestSaveSettingsPersists(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(got, s) {
 		t.Fatalf("\n got %+v\nwant %+v (%v)", got, s, err)
 	}
-	if !a.Enabled() || !slices.Equal(pw.setLog(), []string{"readreceipts=none", "messages=contacts"}) {
-		t.Fatalf("effects: autostart %v sets %v", a.Enabled(), pw.setLog())
+	if !slices.Equal(pw.setLog(), []string{"readreceipts=none", "messages=contacts"}) {
+		t.Fatalf("effects: sets %v", pw.setLog())
 	}
 	if settings.Snapshot()["future"] != "kept" || !bytes.Contains(m6sTestFile(t, file), []byte(`"future":"kept"`)) {
 		t.Fatal("unknown key lost")
@@ -237,11 +225,6 @@ func TestSaveSettingsPersists(t *testing.T) {
 	}
 	if _, ok := settings.Snapshot()[keyThemeColors]; ok || len(pw.setLog()) != 2 {
 		t.Fatalf("palette kept or privacy resent: %v", pw.setLog())
-	}
-	// Turning autostart off removes the entry.
-	s.StartAtLogin = false
-	if err := b.SaveSettings(ctx, s); err != nil || a.Enabled() {
-		t.Fatalf("autostart off: %v", err)
 	}
 	// Non-privacy changes work offline and on an ended session.
 	pw.fakeWA.setConnected(false)
@@ -262,7 +245,6 @@ func TestSaveSettingsPersists(t *testing.T) {
 
 func TestSaveSettingsPrivacyOfflineKeepsFile(t *testing.T) {
 	file := m6sTestSettings(t)
-	a := m6sTestAutostart(t)
 	b, pw := m6sTestPrivacy(t)
 	ctx := context.Background()
 	if err := b.SaveSettings(ctx, model.DefaultSettings()); err != nil {
@@ -272,14 +254,14 @@ func TestSaveSettingsPrivacyOfflineKeepsFile(t *testing.T) {
 	drain(b)
 	pw.fakeWA.setConnected(false)
 	s := model.DefaultSettings()
-	s.ReadReceipts, s.Theme, s.StartAtLogin = false, "dark", true
+	s.ReadReceipts, s.Theme = false, "dark"
 	if err := b.SaveSettings(ctx, s); !errors.Is(err, ErrNotReady) {
 		t.Fatalf("offline privacy change: %v", err)
 	}
 	if after := m6sTestFile(t, file); !bytes.Equal(before, after) {
 		t.Fatalf("file changed:\n%s\n%s", before, after)
 	}
-	if a.Enabled() || len(m6sTestSettingsEvents(b)) != 0 || len(pw.setLog()) != 0 {
+	if len(m6sTestSettingsEvents(b)) != 0 || len(pw.setLog()) != 0 {
 		t.Fatal("side effects after a refused save")
 	}
 	// The server refusing is the same.
@@ -288,80 +270,30 @@ func TestSaveSettingsPrivacyOfflineKeepsFile(t *testing.T) {
 	if err := b.SaveSettings(ctx, s); err == nil {
 		t.Fatal("server error ignored")
 	}
-	if after := m6sTestFile(t, file); !bytes.Equal(before, after) || a.Enabled() {
-		t.Fatal("file or autostart changed after a server error")
-	}
-}
-
-func TestSaveSettingsAutostartFailureRollsBackPrivacy(t *testing.T) {
-	file := m6sTestSettings(t)
-	a := m6sTestAutostart(t)
-	b, pw := m6sTestPrivacy(t)
-	ctx := context.Background()
-	setLocalReadReceipts(t, true) // known: rolled back to on (unknown: privacy_cas_test.go)
-	before := m6sTestFile(t, file)
-	// A symlink where the entry goes makes autostart fail.
-	if err := os.MkdirAll(a.dir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Symlink(filepath.Join(t.TempDir(), "x"), a.Path()); err != nil {
-		t.Fatal(err)
-	}
-	s := model.DefaultSettings()
-	s.ReadReceipts, s.BlockUnknown, s.StartAtLogin, s.Theme = false, true, true, "dark"
-	if err := b.SaveSettings(ctx, s); !errors.Is(err, settings.ErrSymlink) {
-		t.Fatalf("err %v", err)
-	}
-	if pw.p.ReadReceipts != types.PrivacySettingAll || pw.p.Messages != types.PrivacySettingAll {
-		t.Fatalf("privacy not rolled back: %+v %v", pw.p, pw.setLog())
-	}
-	if !bytes.Equal(m6sTestFile(t, file), before) || len(m6sTestSettingsEvents(b)) != 0 {
-		t.Fatal("persisted or published after the failure")
+	if after := m6sTestFile(t, file); !bytes.Equal(before, after) {
+		t.Fatal("file changed after a server error")
 	}
 }
 
 func TestSaveSettingsWriteFailureRollsBack(t *testing.T) {
 	m6sTestSettings(t)
-	a := m6sTestAutostart(t)
 	b, pw := m6sTestPrivacy(t)
 	setLocalReadReceipts(t, true) // known: rolled back to on
 	_ = settings.CloseSettings()  // every write now fails
 	s := model.DefaultSettings()
-	s.ReadReceipts, s.StartAtLogin = false, true
+	s.ReadReceipts = false
 	if err := b.SaveSettings(context.Background(), s); err == nil {
 		t.Fatal("write failure ignored")
 	}
-	if a.Enabled() || pw.p.ReadReceipts != types.PrivacySettingAll {
-		t.Fatalf("not rolled back: autostart %v privacy %+v", a.Enabled(), pw.p)
+	if pw.p.ReadReceipts != types.PrivacySettingAll {
+		t.Fatalf("not rolled back: privacy %+v", pw.p)
 	}
-	// The autostart rollback itself failing is only logged.
-	a2 := m6sTestAutostart(t)
-	if err := a2.Set(true); err != nil {
-		t.Fatal(err)
-	}
-	s.ReadReceipts, s.StartAtLogin = true, false
-	if err := os.Chmod(a2.dir, 0o555); err != nil {
-		t.Fatal(err)
-	}
-	defer os.Chmod(a2.dir, 0o755)
-	if os.Getuid() != 0 {
-		if err := b.SaveSettings(context.Background(), s); err == nil {
-			t.Fatal("autostart removal in a read-only dir succeeded")
-		}
-	}
-	_ = os.Chmod(a2.dir, 0o755)
-	_ = os.Remove(a2.Path())
-	if err := b.SaveSettings(context.Background(), s); err == nil {
-		t.Fatal("write failure ignored")
-	}
+
 }
 
 func TestSaveSettingsNotificationSwitch(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
 	b, _ := newPairedFake(t)
-	tray := &fakeTray{}
-	b.tray = tray
 	s := model.DefaultSettings()
 	s.MessageNotifications = false
 	if err := b.SaveSettings(context.Background(), s); err != nil {
@@ -375,12 +307,6 @@ func TestSaveSettingsNotificationSwitch(t *testing.T) {
 	set := ofType(evs, model.EventSettingsChanged)
 	if len(tog) != 1 || tog[0].Enabled || len(set) != 1 || set[0].Settings.MessageNotifications {
 		t.Fatalf("events %+v", evs)
-	}
-	tray.mu.Lock()
-	sent := slices.Clone(tray.sent)
-	tray.mu.Unlock()
-	if !slices.Equal(sent, []string{trayNotifStateOff}) {
-		t.Fatalf("tray %v", sent)
 	}
 	// Saving again without a change does not toggle.
 	if err := b.SaveSettings(context.Background(), s); err != nil {
@@ -401,7 +327,6 @@ func TestSaveSettingsNotificationSwitch(t *testing.T) {
 
 func TestSaveSettingsEventCopy(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
 	b, _ := newPairedFake(t)
 	s := model.DefaultSettings()
 	s.ThemeColors = model.ThemeColors{"Chat Bubble": {"sent": "#ffd6a5"}}
@@ -429,7 +354,6 @@ func TestSaveSettingsEventCopy(t *testing.T) {
 
 func TestSaveSettingsCancelled(t *testing.T) {
 	file := m6sTestSettings(t)
-	a := m6sTestAutostart(t)
 	b, pw := m6sTestPrivacy(t)
 	setLocalReadReceipts(t, true) // known: rolled back to on
 	before := m6sTestFile(t, file)
@@ -443,12 +367,12 @@ func TestSaveSettingsCancelled(t *testing.T) {
 		return nil
 	}
 	s := model.DefaultSettings()
-	s.ReadReceipts, s.StartAtLogin = false, true
+	s.ReadReceipts = false
 	if err := b.SaveSettings(ctx, s); !errors.Is(err, context.Canceled) {
 		t.Fatalf("err %v", err)
 	}
-	if pw.p.ReadReceipts != types.PrivacySettingAll || a.Enabled() {
-		t.Fatalf("not undone: %+v autostart %v", pw.p, a.Enabled())
+	if pw.p.ReadReceipts != types.PrivacySettingAll {
+		t.Fatalf("not undone: %+v", pw.p)
 	}
 	if !bytes.Equal(m6sTestFile(t, file), before) || len(m6sTestSettingsEvents(b)) != 0 {
 		t.Fatal("persisted after cancel")
@@ -538,12 +462,11 @@ func TestNotificationPreviewPrivacy(t *testing.T) {
 	}
 }
 
-func TestTrayTogglePublishesSettings(t *testing.T) {
+func TestNotificationTogglePublishesSettings(t *testing.T) {
 	m6sTestSettings(t)
-	m6sTestAutostart(t)
 	b, _ := newPairedFake(t)
-	if _, ok := b.trayCommandHandler(trayCmdToggleNotifications); !ok {
-		t.Fatal("toggle not handled")
+	if err := b.SetNotificationsEnabled(false); err != nil {
+		t.Fatal(err)
 	}
 	evs := drain(b)
 	tog := ofType(evs, model.EventNotificationsToggled)
@@ -566,7 +489,6 @@ func TestTrayTogglePublishesSettings(t *testing.T) {
 // stores the code too.
 func TestSettingsLanguageMigrates(t *testing.T) {
 	file := m6sTestSettings(t)
-	m6sTestAutostart(t)
 	b, _ := newPairedFake(t)
 	ctx := context.Background()
 	if err := settings.Update(func(m map[string]any) { m[keyLanguage] = "English" }); err != nil {

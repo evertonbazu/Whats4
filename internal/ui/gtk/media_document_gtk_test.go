@@ -18,8 +18,8 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // docEnv is a display-test Host over a saveSvc; posts run on the GTK
@@ -340,7 +340,7 @@ func TestDownloadToastShot(t *testing.T) {
 		t.Fatal("override kept")
 	}
 	saved := e.svc.savedTo()
-	if len(saved) != 1 || !strings.Contains(saved[0], "w4l-download-toast-") {
+	if len(saved) != 1 || !strings.Contains(saved[0], "whats4-download-toast-") {
 		t.Fatalf("saved to %v", saved)
 	}
 	pumpUntil(t, "temp folder removed", func() bool {
@@ -359,9 +359,9 @@ func TestDownloadToastShot(t *testing.T) {
 }
 
 // TestM4DocumentShots writes the document screenshots (M4 Task 5) into
-// $W4L_SHOTS_DIR (skipped without it):
+// $WHATS4_SHOTS_DIR (skipped without it):
 //
-//	W4L_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestM4DocumentShots
+//	WHATS4_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestM4DocumentShots
 //
 // m4-documents-*: Leo Park's chat at the bottom (the ready report and the
 // remote document with a 120-character name); m4-documents-downloading-*:
@@ -369,9 +369,9 @@ func TestDownloadToastShot(t *testing.T) {
 // m4-download-toast-light: after the "download-toast" action saved the
 // report into a temporary folder.
 func TestM4DocumentShots(t *testing.T) {
-	dir := os.Getenv("W4L_SHOTS_DIR")
+	dir := os.Getenv("WHATS4_SHOTS_DIR")
 	if dir == "" {
-		t.Skip("W4L_SHOTS_DIR not set")
+		t.Skip("WHATS4_SHOTS_DIR not set")
 	}
 	testUI(t)
 	if err := os.MkdirAll(dir, 0o755); err != nil {

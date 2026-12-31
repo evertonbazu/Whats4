@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/store"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/store"
 	"go.mau.fi/whatsmeow/proto/waCommon"
 	"go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"
@@ -224,9 +224,6 @@ func TestCloseIsIdempotentAndClosesEvents(t *testing.T) {
 	if b.startBackground(func() {}) {
 		t.Fatal("background task started after Close")
 	}
-	if err := b.StartTray(nil); !errors.Is(err, ErrClosed) {
-		t.Fatalf("StartTray after Close: %v", err)
-	}
 }
 
 func TestNotLoggedInErrors(t *testing.T) {
@@ -358,4 +355,9 @@ func TestStoreErrNotFoundIsSkipped(t *testing.T) {
 	if !errors.Is(store.ErrMessageNotFound, store.ErrNotFound) {
 		t.Fatal("ErrMessageNotFound must wrap ErrNotFound")
 	}
+}
+
+func exists(path string) bool {
+	_, err := os.Lstat(path)
+	return err == nil
 }

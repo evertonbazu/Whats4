@@ -23,7 +23,7 @@ import (
 const advDiffPNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
 
 // advDiffMarker is the rule of the imported sheet.
-const advDiffMarker = "w4ldiffmarker"
+const advDiffMarker = "whats4diffmarker"
 
 // advDiffGTK loads css into a fresh provider and reports whether GTK
 // imported the marker sheet, loaded an image, or kept a file url() for
@@ -185,11 +185,11 @@ func TestCustomCSSCheckMatchesGTK(t *testing.T) {
 		case 3:
 			fn = "cross-fade(50% " + fn + ", " + fn + ")"
 		case 4:
-			return ":root { --w4l: " + fn + "; } label { background-image: var(--w4l); }"
+			return ":root { --whats4: " + fn + "; } label { background-image: var(--whats4); }"
 		case 5:
-			return "label { --w4l: " + fn + "; background-image: var(--w4l); }"
+			return "label { --whats4: " + fn + "; background-image: var(--whats4); }"
 		case 6:
-			return "label { background-image: var(--w4l-none, " + fn + "); }"
+			return "label { background-image: var(--whats4-none, " + fn + "); }"
 		}
 		return "label { background-image: " + fn + "; }"
 	}
@@ -214,7 +214,7 @@ func TestCustomCSSCheckMatchesGTK(t *testing.T) {
 			case 0: // the url( of the target mutated too
 				body = advDiffMutate(r, "@import") + " " + advDiffMutate(r, "url(") + sheetURL + ");"
 			case 1: // a var() target (GTK cannot resolve it while parsing)
-				body = ":root { --w4l: url(" + sheetURL + "); }\n" + advDiffMutate(r, "@import") + " var(--w4l, url(" + sheetURL + "));"
+				body = ":root { --whats4: url(" + sheetURL + "); }\n" + advDiffMutate(r, "@import") + " var(--whats4, url(" + sheetURL + "));"
 			}
 		case 1:
 			arg := []string{imageURL, "'" + imageURL + "'", "\"" + imageURL + "\"", " " + imageURL + " "}[r.IntN(4)]

@@ -9,7 +9,7 @@ package gtkui
 //     a network mount — and an @import pulls in unreviewed sheets);
 //   - a sheet with GTK parse errors is refused and the previous layer
 //     kept; the editor shows the first error with its line and column;
-//   - WHATS4LINUX_SAFE_CSS=1 starts without it, so a sheet that hides the
+//   - WHATS4_SAFE_CSS=1 starts without it, so a sheet that hides the
 //     window can always be removed (Settings → Advanced, or the file).
 // The editor previews 300 ms after the last keystroke; Save persists off
 // the main thread; Revert and leaving without saving put back the sheet
@@ -28,15 +28,15 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/core/glib"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // customCSSLayer is the SetCSSLayer name of the user's stylesheet.
 const customCSSLayer = "custom"
 
 // envSafeCSS set to "1" (or true/yes/on) skips the custom CSS at startup.
-const envSafeCSS = "WHATS4LINUX_SAFE_CSS"
+const envSafeCSS = "WHATS4_SAFE_CSS"
 
 // Layer names of the theme colours (theme_selector.go).
 const (

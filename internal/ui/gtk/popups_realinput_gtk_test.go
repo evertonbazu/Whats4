@@ -16,7 +16,7 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 // Menus driven with real pointer and key events through Hyprland
@@ -25,14 +25,14 @@ import (
 //
 // The events move the compositor's pointer and keyboard focus, so the
 // tests run only when asked for, and only in a nested, hidden compositor:
-// W4L_REAL_KEYS=1 W4L_REAL_POINTER=1 with HYPRLAND_INSTANCE_SIGNATURE of
+// WHATS4_REAL_KEYS=1 WHATS4_REAL_POINTER=1 with HYPRLAND_INSTANCE_SIGNATURE of
 // that compositor.
 
 // realInput skips t unless it may send real pointer and key events.
 func realInput(t *testing.T) {
 	t.Helper()
-	if os.Getenv("W4L_REAL_KEYS") != "1" || os.Getenv("W4L_REAL_POINTER") != "1" {
-		t.Skip("set W4L_REAL_KEYS=1 and W4L_REAL_POINTER=1 (in a nested compositor) to send real keys and move the pointer through Hyprland")
+	if os.Getenv("WHATS4_REAL_KEYS") != "1" || os.Getenv("WHATS4_REAL_POINTER") != "1" {
+		t.Skip("set WHATS4_REAL_KEYS=1 and WHATS4_REAL_POINTER=1 (in a nested compositor) to send real keys and move the pointer through Hyprland")
 	}
 	if os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") == "" {
 		t.Skip("not on Hyprland")
@@ -87,7 +87,7 @@ func hyprClick(ctx context.Context, class string, p image.Point, button int) {
 // opened from the keyboard show the highlight.
 func TestRealInputMenuHighlight(t *testing.T) {
 	realInput(t)
-	t.Setenv("W4L_TEST_WINDOW", "1280x800")
+	t.Setenv("WHATS4_TEST_WINDOW", "1280x800")
 	t.Cleanup(func() { pointerInput = false })
 	ctx := t.Context()
 	bad := &popProblems{}
@@ -229,7 +229,7 @@ func TestRealInputMenuHighlight(t *testing.T) {
 // one spot, and the search goes through them last to first.
 func TestRealPointerButtonMenusOpenWithoutHover(t *testing.T) {
 	realInput(t)
-	t.Setenv("W4L_TEST_WINDOW", "1280x800")
+	t.Setenv("WHATS4_TEST_WINDOW", "1280x800")
 	ctx := t.Context()
 	bad := &popProblems{}
 	defer bad.report(t)

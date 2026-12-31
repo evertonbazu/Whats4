@@ -9,8 +9,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // runAction activates registered action id for loaded message msgID.

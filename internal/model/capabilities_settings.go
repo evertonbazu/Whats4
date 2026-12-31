@@ -23,9 +23,9 @@ type Settings struct {
 	MessageNotifications, ShowPreviews, ShowReactionNotifications, StatusReactions bool
 	CallNotifications, IncomingCallSounds, IncomingSounds, OutgoingSounds          bool
 	// General
-	StartAtLogin, MinimizeToTray bool
-	Language                     string // BCP 47 tag, "en" default
-	FontScale                    int    // percent: one of FontScales (80 … 150)
+	MinimizeToTray bool
+	Language       string // BCP 47 tag, "en" default
+	FontScale      int    // percent: one of FontScales (80 … 150)
 	// Chats
 	SpellCheck, ReplaceTextWithEmojis, EnterIsSend bool
 	ReplyToSelection                               bool // Experimental: offer partial quotes for selected text and captions.

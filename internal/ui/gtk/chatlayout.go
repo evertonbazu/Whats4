@@ -27,25 +27,25 @@ package gtkui
 // #include <stdint.h>
 // #include <gtk/gtk.h>
 //
-// #define W4L_BUBBLE_FRACTION_WIDE 0.65
-// #define W4L_BUBBLE_FRACTION_NARROW 0.85
-// #define W4L_LG_BREAKPOINT 1024
-// #define W4L_FOOTER_GAP 8
-// #define W4L_FOOTER_DROP 0
-// #define W4L_POLL_WIDTH 336
-// #define W4L_EXTRA_KEY "w4l-row-extra"
-// #define W4L_SWIPE_KEY "w4l-row-swipe"
-// #define W4L_SCALE_KEY "w4l-row-scale"
-// #define W4L_SIDE_KEY "w4l-row-side"
-// #define W4L_SIDE_CLASS "bubble-slot-side"
-// #define W4L_SLOT_KEY "w4l-row-slot"
-// #define W4L_BUBBLE_KEY "w4l-row-bubble"
-// #define W4L_DESIGN_KEY "w4l-design-width"
-// #define W4L_BOX_W_KEY "w4l-box-width"
-// #define W4L_BOX_H_KEY "w4l-box-height"
-// #define W4L_BOX_MIN_KEY "w4l-box-min"
+// #define WHATS4_BUBBLE_FRACTION_WIDE 0.65
+// #define WHATS4_BUBBLE_FRACTION_NARROW 0.85
+// #define WHATS4_LG_BREAKPOINT 1024
+// #define WHATS4_FOOTER_GAP 8
+// #define WHATS4_FOOTER_DROP 0
+// #define WHATS4_POLL_WIDTH 336
+// #define WHATS4_EXTRA_KEY "whats4-row-extra"
+// #define WHATS4_SWIPE_KEY "whats4-row-swipe"
+// #define WHATS4_SCALE_KEY "whats4-row-scale"
+// #define WHATS4_SIDE_KEY "whats4-row-side"
+// #define WHATS4_SIDE_CLASS "bubble-slot-side"
+// #define WHATS4_SLOT_KEY "whats4-row-slot"
+// #define WHATS4_BUBBLE_KEY "whats4-row-bubble"
+// #define WHATS4_DESIGN_KEY "whats4-design-width"
+// #define WHATS4_BOX_W_KEY "whats4-box-width"
+// #define WHATS4_BOX_H_KEY "whats4-box-height"
+// #define WHATS4_BOX_MIN_KEY "whats4-box-min"
 //
-// static GtkSizeRequestMode w4l_hfw_mode(GtkWidget *w) {
+// static GtkSizeRequestMode whats4_hfw_mode(GtkWidget *w) {
 // 	return GTK_SIZE_REQUEST_HEIGHT_FOR_WIDTH;
 // }
 //
@@ -53,22 +53,22 @@ package gtkui
 //  * a UI scale of percent (<= 0: 100). The breakpoint is in px of the
 //  * unscaled UI: at 150% a window shows what one two thirds as wide shows
 //  * at 100%, so it is narrow up to 1536 px. */
-// static double w4l_bubble_fraction(int window_width, int percent) {
+// static double whats4_bubble_fraction(int window_width, int percent) {
 // 	if (percent <= 0) percent = 100;
-// 	if (window_width > 0 && (gint64)window_width * 100 < (gint64)W4L_LG_BREAKPOINT * percent)
-// 		return W4L_BUBBLE_FRACTION_NARROW;
-// 	return W4L_BUBBLE_FRACTION_WIDE;
+// 	if (window_width > 0 && (gint64)window_width * 100 < (gint64)WHATS4_LG_BREAKPOINT * percent)
+// 		return WHATS4_BUBBLE_FRACTION_NARROW;
+// 	return WHATS4_BUBBLE_FRACTION_WIDE;
 // }
 //
-// /* The UI scale of row in percent (w4l_set_row_scale; 100 when unset). */
-// static int w4l_row_scale(GtkWidget *row) {
-// 	int percent = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(row), W4L_SCALE_KEY));
+// /* The UI scale of row in percent (whats4_set_row_scale; 100 when unset). */
+// static int whats4_row_scale(GtkWidget *row) {
+// 	int percent = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(row), WHATS4_SCALE_KEY));
 // 	return percent > 0 ? percent : 100;
 // }
 //
 // /* Width the hover side slot of row takes beside the bubble (0: none). */
-// static int w4l_row_side_width(GtkWidget *row) {
-// 	GtkWidget *side = g_object_get_data(G_OBJECT(row), W4L_SIDE_KEY);
+// static int whats4_row_side_width(GtkWidget *row) {
+// 	GtkWidget *side = g_object_get_data(G_OBJECT(row), WHATS4_SIDE_KEY);
 // 	int min = 0;
 // 	if (side && gtk_widget_get_visible(side))
 // 		gtk_widget_measure(side, GTK_ORIENTATION_HORIZONTAL, -1, &min, NULL, NULL, NULL);
@@ -77,7 +77,7 @@ package gtkui
 //
 // /* Width of the window holding w; before the first allocation its default
 //  * width; 0 when unknown. */
-// static int w4l_window_width(GtkWidget *w) {
+// static int whats4_window_width(GtkWidget *w) {
 // 	GtkRoot *root = gtk_widget_get_root(w);
 // 	if (root == NULL || !GTK_IS_WINDOW(root)) return 0;
 // 	int width = gtk_widget_get_width(GTK_WIDGET(root));
@@ -87,19 +87,19 @@ package gtkui
 //
 // /* How much wider than its minimum the content of holder (a row or its
 //  * bubble side box) is at its design width. The parts in the bubble's
-//  * content slot that are made for a width declare it (W4L_DESIGN_KEY) and
+//  * content slot that are made for a width declare it (WHATS4_DESIGN_KEY) and
 //  * may get narrower; the others are as wide as their minimum. 0 when no
 //  * part has room to give, or another child of the bubble is wider anyway. */
-// static int w4l_design_delta(GtkWidget *holder) {
-// 	GtkWidget *slot = g_object_get_data(G_OBJECT(holder), W4L_SLOT_KEY);
-// 	GtkWidget *bubble = g_object_get_data(G_OBJECT(holder), W4L_BUBBLE_KEY);
+// static int whats4_design_delta(GtkWidget *holder) {
+// 	GtkWidget *slot = g_object_get_data(G_OBJECT(holder), WHATS4_SLOT_KEY);
+// 	GtkWidget *bubble = g_object_get_data(G_OBJECT(holder), WHATS4_BUBBLE_KEY);
 // 	if (slot == NULL || bubble == NULL || !gtk_widget_should_layout(slot)) return 0;
 // 	int part_min = 0, part_design = 0;
 // 	for (GtkWidget *c = gtk_widget_get_first_child(slot); c; c = gtk_widget_get_next_sibling(c)) {
 // 		if (!gtk_widget_should_layout(c)) continue;
 // 		int m = 0;
 // 		gtk_widget_measure(c, GTK_ORIENTATION_HORIZONTAL, -1, &m, NULL, NULL, NULL);
-// 		int d = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(c), W4L_DESIGN_KEY));
+// 		int d = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(c), WHATS4_DESIGN_KEY));
 // 		if (d < m) d = m;
 // 		if (m > part_min) part_min = m;
 // 		if (d > part_design) part_design = d;
@@ -118,26 +118,26 @@ package gtkui
 // }
 //
 // /* Width of the content of row in a row width px wide. Down to its design
-//  * width (its minimum plus w4l_design_delta) the content is laid out as
+//  * width (its minimum plus whats4_design_delta) the content is laid out as
 //  * made; in a narrower row the parts that can get narrower do, down to
 //  * the content's minimum. A result above width is that minimum: it does
-//  * not fit and is scaled down (w4l_row_fit). */
-// static int w4l_row_child_width(GtkWidget *row, GtkWidget *child, int width) {
+//  * not fit and is scaled down (whats4_row_fit). */
+// static int whats4_row_child_width(GtkWidget *row, GtkWidget *child, int width) {
 // 	int cmin = 0, cnat = 0, cw;
 // 	gtk_widget_measure(child, GTK_ORIENTATION_HORIZONTAL, -1, &cmin, &cnat, NULL, NULL);
-// 	int design = cmin + w4l_design_delta(row);
+// 	int design = cmin + whats4_design_delta(row);
 // 	if (cnat < design) cnat = design; /* a card with little in it is still as wide as it is made */
 // 	if (gtk_widget_has_css_class(row, "photo-row")) {
 // 		/* Keep captions and quoted text within the reserved photo width.
 // 		 * The side slot comes on top of it while both fit. */
-// 		cw = design + w4l_row_side_width(row);
+// 		cw = design + whats4_row_side_width(row);
 // 		if (cw > width) cw = design;
 // 	} else {
-// 		int extra = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(row), W4L_EXTRA_KEY));
-// 		int percent = w4l_row_scale(row);
+// 		int extra = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(row), WHATS4_EXTRA_KEY));
+// 		int percent = whats4_row_scale(row);
 // 		/* Polls prefer a consistent card width, subject to the normal row cap. */
-// 		if (gtk_widget_has_css_class(row, "poll-row")) cnat = (W4L_POLL_WIDTH * percent + 50) / 100 + extra;
-// 		int cap = (int)(width * w4l_bubble_fraction(w4l_window_width(row), percent)) + extra;
+// 		if (gtk_widget_has_css_class(row, "poll-row")) cnat = (WHATS4_POLL_WIDTH * percent + 50) / 100 + extra;
+// 		int cap = (int)(width * whats4_bubble_fraction(whats4_window_width(row), percent)) + extra;
 // 		cw = cnat < cap ? cnat : cap;
 // 		if (cw < design) cw = design;
 // 	}
@@ -148,20 +148,20 @@ package gtkui
 //
 // /* Factor that fits content cw px wide into a row width px wide (1: it
 //  * fits as it is). */
-// static double w4l_row_fit(int cw, int width) {
+// static double whats4_row_fit(int cw, int width) {
 // 	if (cw <= width || cw <= 0) return 1;
 // 	return (double)(width > 1 ? width : 1) / cw;
 // }
 //
 // /* Height (rounded up) of content h px high once it is drawn at
-//  * w4l_row_fit(cw, width). */
-// static int w4l_row_fit_height(int h, int cw, int width) {
+//  * whats4_row_fit(cw, width). */
+// static int whats4_row_fit_height(int h, int cw, int width) {
 // 	if (cw <= width || cw <= 0) return h;
 // 	if (width < 1) width = 1;
 // 	return (int)(((gint64)h * width + cw - 1) / cw);
 // }
 //
-// static void w4l_row_measure(GtkWidget *w, GtkOrientation o, int for_size,
+// static void whats4_row_measure(GtkWidget *w, GtkOrientation o, int for_size,
 // 		int *min, int *nat, int *min_base, int *nat_base) {
 // 	GtkWidget *child = gtk_widget_get_first_child(w);
 // 	*min = *nat = 0;
@@ -173,19 +173,19 @@ package gtkui
 // 		*min = 0;
 // 		return;
 // 	}
-// 	int cw = for_size < 0 ? -1 : w4l_row_child_width(w, child, for_size);
+// 	int cw = for_size < 0 ? -1 : whats4_row_child_width(w, child, for_size);
 // 	gtk_widget_measure(child, o, cw, min, nat, NULL, NULL);
 // 	if (for_size >= 0 && cw > for_size) {
-// 		*min = w4l_row_fit_height(*min, cw, for_size);
-// 		*nat = w4l_row_fit_height(*nat, cw, for_size);
+// 		*min = whats4_row_fit_height(*min, cw, for_size);
+// 		*nat = whats4_row_fit_height(*nat, cw, for_size);
 // 	}
 // }
 //
-// static void w4l_row_allocate(GtkWidget *w, int width, int height, int baseline) {
+// static void whats4_row_allocate(GtkWidget *w, int width, int height, int baseline) {
 // 	GtkWidget *child = gtk_widget_get_first_child(w);
 // 	if (child == NULL || !gtk_widget_should_layout(child)) return;
-// 	int cw = w4l_row_child_width(w, child, width);
-// 	double s = w4l_row_fit(cw, width);
+// 	int cw = whats4_row_child_width(w, child, width);
+// 	double s = whats4_row_fit(cw, width);
 // 	int shown = cw > width ? width : cw; /* width the content covers */
 // 	int x = 0;
 // 	GtkAlign align = gtk_widget_get_halign(child);
@@ -199,7 +199,7 @@ package gtkui
 // 	default: break;
 // 	}
 // 	// Swiping moves the content without changing the row's measurements.
-// 	int dx = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), W4L_SWIPE_KEY));
+// 	int dx = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), WHATS4_SWIPE_KEY));
 // 	if (s < 1) {
 // 		/* Too wide for the row: laid out at its minimum width and drawn
 // 		 * scaled down to the row's. */
@@ -225,11 +225,11 @@ package gtkui
 //
 // /* The bubble column and the visible side slot of a bubble side box (either
 //  * may be NULL), and whether the slot comes first. */
-// static void w4l_bside_children(GtkWidget *w, GtkWidget **col, GtkWidget **side, gboolean *side_first) {
+// static void whats4_bside_children(GtkWidget *w, GtkWidget **col, GtkWidget **side, gboolean *side_first) {
 // 	*col = *side = NULL;
 // 	*side_first = FALSE;
 // 	for (GtkWidget *c = gtk_widget_get_first_child(w); c; c = gtk_widget_get_next_sibling(c)) {
-// 		if (gtk_widget_has_css_class(c, W4L_SIDE_CLASS)) {
+// 		if (gtk_widget_has_css_class(c, WHATS4_SIDE_CLASS)) {
 // 			/* get_visible, not should_layout: a slot left out below is
 // 			 * child-hidden and must come back with the room. */
 // 			if (gtk_widget_get_visible(c)) {
@@ -246,7 +246,7 @@ package gtkui
 //  * when it is left out because the column needs the room at its design
 //  * width: the slot gives way before a part gets narrower) and the
 //  * column's. width < 0: unconstrained. */
-// static void w4l_bside_split(GtkWidget *box, GtkWidget *col, GtkWidget *side, int width, int *cw, int *sw) {
+// static void whats4_bside_split(GtkWidget *box, GtkWidget *col, GtkWidget *side, int width, int *cw, int *sw) {
 // 	int cmin = 0, cnat = 0;
 // 	*sw = 0;
 // 	gtk_widget_measure(col, GTK_ORIENTATION_HORIZONTAL, -1, &cmin, &cnat, NULL, NULL);
@@ -257,7 +257,7 @@ package gtkui
 // 	}
 // 	/* The column asks for its design width at least: a card whose text is
 // 	 * short is still as wide as it is made. */
-// 	int design = cmin + w4l_design_delta(box);
+// 	int design = cmin + whats4_design_delta(box);
 // 	if (cnat < design) cnat = design;
 // 	if (width - *sw < design) *sw = 0;
 // 	*cw = width - *sw;
@@ -266,12 +266,12 @@ package gtkui
 // 	if (*cw < cmin) *cw = cmin;
 // }
 //
-// static void w4l_bside_measure(GtkWidget *w, GtkOrientation o, int for_size,
+// static void whats4_bside_measure(GtkWidget *w, GtkOrientation o, int for_size,
 // 		int *min, int *nat, int *min_base, int *nat_base) {
 // 	GtkWidget *col, *side;
 // 	gboolean side_first;
 // 	*min = *nat = 0;
-// 	w4l_bside_children(w, &col, &side, &side_first);
+// 	whats4_bside_children(w, &col, &side, &side_first);
 // 	if (col == NULL) return;
 // 	if (o == GTK_ORIENTATION_HORIZONTAL) {
 // 		/* The slot adds to the natural width only: the minimum is the
@@ -279,13 +279,13 @@ package gtkui
 // 		int sw = 0;
 // 		gtk_widget_measure(col, o, -1, min, nat, NULL, NULL);
 // 		if (side) gtk_widget_measure(side, o, -1, &sw, NULL, NULL, NULL);
-// 		int design = *min + w4l_design_delta(w);
+// 		int design = *min + whats4_design_delta(w);
 // 		if (*nat < design) *nat = design;
 // 		*nat += sw;
 // 		return;
 // 	}
 // 	int cw, sw;
-// 	w4l_bside_split(w, col, side, for_size, &cw, &sw);
+// 	whats4_bside_split(w, col, side, for_size, &cw, &sw);
 // 	gtk_widget_measure(col, o, cw, min, nat, NULL, NULL);
 // 	if (side && (sw > 0 || for_size < 0)) {
 // 		int smin = 0, snat = 0;
@@ -297,13 +297,13 @@ package gtkui
 // 	}
 // }
 //
-// static void w4l_bside_allocate(GtkWidget *w, int width, int height, int baseline) {
+// static void whats4_bside_allocate(GtkWidget *w, int width, int height, int baseline) {
 // 	GtkWidget *col, *side;
 // 	gboolean side_first;
-// 	w4l_bside_children(w, &col, &side, &side_first);
+// 	whats4_bside_children(w, &col, &side, &side_first);
 // 	if (col == NULL) return;
 // 	int cw, sw;
-// 	w4l_bside_split(w, col, side, width, &cw, &sw);
+// 	whats4_bside_split(w, col, side, width, &cw, &sw);
 // 	if (side) gtk_widget_set_child_visible(side, sw > 0);
 // 	/* The column stays at the slot's side of the box (the row places the
 // 	 * box at the chat's edge on the other side). */
@@ -317,11 +317,11 @@ package gtkui
 //
 // /* A design box: a childless box made w px wide and h px high. It can get
 //  * as narrow as min px and keeps its aspect ratio then. */
-// static void w4l_box_measure(GtkWidget *w, GtkOrientation o, int for_size,
+// static void whats4_box_measure(GtkWidget *w, GtkOrientation o, int for_size,
 // 		int *min, int *nat, int *min_base, int *nat_base) {
-// 	int bw = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), W4L_BOX_W_KEY));
-// 	int bh = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), W4L_BOX_H_KEY));
-// 	int floor = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), W4L_BOX_MIN_KEY));
+// 	int bw = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), WHATS4_BOX_W_KEY));
+// 	int bh = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), WHATS4_BOX_H_KEY));
+// 	int floor = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), WHATS4_BOX_MIN_KEY));
 // 	if (o == GTK_ORIENTATION_HORIZONTAL) {
 // 		*nat = bw;
 // 		*min = bw < floor ? bw : floor;
@@ -340,60 +340,60 @@ package gtkui
 // 	*nat = for_size < 0 ? bh : h;
 // }
 //
-// static void w4l_box_allocate(GtkWidget *w, int width, int height, int baseline) {
+// static void whats4_box_allocate(GtkWidget *w, int width, int height, int baseline) {
 // }
 //
-// static void w4l_set_box_layout(uintptr_t widget_ptr) {
+// static void whats4_set_box_layout(uintptr_t widget_ptr) {
 // 	GtkWidget *w = GTK_WIDGET((gpointer)widget_ptr);
-// 	gtk_widget_set_layout_manager(w, gtk_custom_layout_new(w4l_hfw_mode, w4l_box_measure, w4l_box_allocate));
+// 	gtk_widget_set_layout_manager(w, gtk_custom_layout_new(whats4_hfw_mode, whats4_box_measure, whats4_box_allocate));
 // }
 //
-// static void w4l_set_box_size(uintptr_t widget_ptr, int width, int height, int min) {
+// static void whats4_set_box_size(uintptr_t widget_ptr, int width, int height, int min) {
 // 	GObject *o = G_OBJECT((gpointer)widget_ptr);
-// 	if (GPOINTER_TO_INT(g_object_get_data(o, W4L_BOX_W_KEY)) == width &&
-// 			GPOINTER_TO_INT(g_object_get_data(o, W4L_BOX_H_KEY)) == height &&
-// 			GPOINTER_TO_INT(g_object_get_data(o, W4L_BOX_MIN_KEY)) == min) return;
-// 	g_object_set_data(o, W4L_BOX_W_KEY, GINT_TO_POINTER(width));
-// 	g_object_set_data(o, W4L_BOX_H_KEY, GINT_TO_POINTER(height));
-// 	g_object_set_data(o, W4L_BOX_MIN_KEY, GINT_TO_POINTER(min));
+// 	if (GPOINTER_TO_INT(g_object_get_data(o, WHATS4_BOX_W_KEY)) == width &&
+// 			GPOINTER_TO_INT(g_object_get_data(o, WHATS4_BOX_H_KEY)) == height &&
+// 			GPOINTER_TO_INT(g_object_get_data(o, WHATS4_BOX_MIN_KEY)) == min) return;
+// 	g_object_set_data(o, WHATS4_BOX_W_KEY, GINT_TO_POINTER(width));
+// 	g_object_set_data(o, WHATS4_BOX_H_KEY, GINT_TO_POINTER(height));
+// 	g_object_set_data(o, WHATS4_BOX_MIN_KEY, GINT_TO_POINTER(min));
 // 	gtk_widget_queue_resize(GTK_WIDGET(o));
 // }
 //
-// static int w4l_box_width(uintptr_t widget_ptr) {
-// 	return GPOINTER_TO_INT(g_object_get_data(G_OBJECT((gpointer)widget_ptr), W4L_BOX_W_KEY));
+// static int whats4_box_width(uintptr_t widget_ptr) {
+// 	return GPOINTER_TO_INT(g_object_get_data(G_OBJECT((gpointer)widget_ptr), WHATS4_BOX_W_KEY));
 // }
 //
-// static int w4l_box_height(uintptr_t widget_ptr) {
-// 	return GPOINTER_TO_INT(g_object_get_data(G_OBJECT((gpointer)widget_ptr), W4L_BOX_H_KEY));
+// static int whats4_box_height(uintptr_t widget_ptr) {
+// 	return GPOINTER_TO_INT(g_object_get_data(G_OBJECT((gpointer)widget_ptr), WHATS4_BOX_H_KEY));
 // }
 //
-// static void w4l_set_design_width(uintptr_t widget_ptr, int width) {
+// static void whats4_set_design_width(uintptr_t widget_ptr, int width) {
 // 	GObject *o = G_OBJECT((gpointer)widget_ptr);
-// 	if (GPOINTER_TO_INT(g_object_get_data(o, W4L_DESIGN_KEY)) == width) return;
-// 	g_object_set_data(o, W4L_DESIGN_KEY, GINT_TO_POINTER(width));
+// 	if (GPOINTER_TO_INT(g_object_get_data(o, WHATS4_DESIGN_KEY)) == width) return;
+// 	g_object_set_data(o, WHATS4_DESIGN_KEY, GINT_TO_POINTER(width));
 // 	gtk_widget_queue_resize(GTK_WIDGET(o));
 // }
 //
-// static int w4l_design_width(uintptr_t widget_ptr) {
-// 	return GPOINTER_TO_INT(g_object_get_data(G_OBJECT((gpointer)widget_ptr), W4L_DESIGN_KEY));
+// static int whats4_design_width(uintptr_t widget_ptr) {
+// 	return GPOINTER_TO_INT(g_object_get_data(G_OBJECT((gpointer)widget_ptr), WHATS4_DESIGN_KEY));
 // }
 //
 // /* slot and bubble are descendants of the holder: it outlives them. */
-// static void w4l_set_design_parts(uintptr_t holder_ptr, uintptr_t slot_ptr, uintptr_t bubble_ptr) {
+// static void whats4_set_design_parts(uintptr_t holder_ptr, uintptr_t slot_ptr, uintptr_t bubble_ptr) {
 // 	GObject *o = G_OBJECT((gpointer)holder_ptr);
-// 	g_object_set_data(o, W4L_SLOT_KEY, (gpointer)slot_ptr);
-// 	g_object_set_data(o, W4L_BUBBLE_KEY, (gpointer)bubble_ptr);
+// 	g_object_set_data(o, WHATS4_SLOT_KEY, (gpointer)slot_ptr);
+// 	g_object_set_data(o, WHATS4_BUBBLE_KEY, (gpointer)bubble_ptr);
 // }
 //
-// static void w4l_set_row_swipe(uintptr_t widget_ptr, int dx) {
+// static void whats4_set_row_swipe(uintptr_t widget_ptr, int dx) {
 // 	GtkWidget *w = GTK_WIDGET((gpointer)widget_ptr);
-// 	g_object_set_data(G_OBJECT(w), W4L_SWIPE_KEY, GINT_TO_POINTER(dx));
+// 	g_object_set_data(G_OBJECT(w), WHATS4_SWIPE_KEY, GINT_TO_POINTER(dx));
 // 	gtk_widget_queue_allocate(w);
 // }
 //
 // /* Width in px of the last line of label's text laid out at width px
 //  * (-1 = unwrapped). */
-// static int w4l_last_line_width(GtkWidget *label, int width) {
+// static int whats4_last_line_width(GtkWidget *label, int width) {
 // 	PangoLayout *l = pango_layout_copy(gtk_label_get_layout(GTK_LABEL(label)));
 // 	pango_layout_set_width(l, width < 0 ? -1 : width * PANGO_SCALE);
 // 	int n = pango_layout_get_line_count(l);
@@ -407,7 +407,7 @@ package gtkui
 // 	return w;
 // }
 //
-// static gboolean w4l_body_children(GtkWidget *w, GtkWidget **label, GtkWidget **footer) {
+// static gboolean whats4_body_children(GtkWidget *w, GtkWidget **label, GtkWidget **footer) {
 // 	*label = gtk_widget_get_first_child(w);
 // 	*footer = *label ? gtk_widget_get_next_sibling(*label) : NULL;
 // 	return *label != NULL && *footer != NULL && GTK_IS_LABEL(*label);
@@ -415,7 +415,7 @@ package gtkui
 //
 // /* Height of the body at width and whether the footer floats on the last
 //  * text line. */
-// static int w4l_body_height(GtkWidget *label, GtkWidget *footer, int width,
+// static int whats4_body_height(GtkWidget *label, GtkWidget *footer, int width,
 // 		int *label_h, int *footer_w, int *footer_h, gboolean *floats) {
 // 	int fmin, fnat, fhmin, fhnat, lmin, lnat;
 // 	gtk_widget_measure(footer, GTK_ORIENTATION_HORIZONTAL, -1, &fmin, &fnat, NULL, NULL);
@@ -424,25 +424,25 @@ package gtkui
 // 	*label_h = lnat;
 // 	*footer_w = fnat;
 // 	*footer_h = fhnat;
-// 	*floats = width < 0 || w4l_last_line_width(label, width) + W4L_FOOTER_GAP + fnat <= width;
+// 	*floats = width < 0 || whats4_last_line_width(label, width) + WHATS4_FOOTER_GAP + fnat <= width;
 // 	if (*floats) {
-// 		int h = lnat + W4L_FOOTER_DROP;
+// 		int h = lnat + WHATS4_FOOTER_DROP;
 // 		return h > fhnat ? h : fhnat;
 // 	}
 // 	return lnat + fhnat;
 // }
 //
-// static void w4l_body_measure(GtkWidget *w, GtkOrientation o, int for_size,
+// static void whats4_body_measure(GtkWidget *w, GtkOrientation o, int for_size,
 // 		int *min, int *nat, int *min_base, int *nat_base) {
 // 	GtkWidget *label, *footer;
 // 	*min = *nat = 0;
-// 	if (!w4l_body_children(w, &label, &footer)) return;
+// 	if (!whats4_body_children(w, &label, &footer)) return;
 // 	if (o == GTK_ORIENTATION_HORIZONTAL) {
 // 		int lmin, lnat, fmin, fnat;
 // 		gtk_widget_measure(label, o, -1, &lmin, &lnat, NULL, NULL);
 // 		gtk_widget_measure(footer, o, -1, &fmin, &fnat, NULL, NULL);
 // 		*min = lmin > fnat ? lmin : fnat;
-// 		int last = w4l_last_line_width(label, -1) + W4L_FOOTER_GAP + fnat;
+// 		int last = whats4_last_line_width(label, -1) + WHATS4_FOOTER_GAP + fnat;
 // 		*nat = lnat > last ? lnat : last;
 // 		if (*nat < *min) *nat = *min;
 // 		return;
@@ -450,20 +450,20 @@ package gtkui
 // 	int width = for_size;
 // 	if (width < 0) {
 // 		int m, n;
-// 		w4l_body_measure(w, GTK_ORIENTATION_HORIZONTAL, -1, &m, &n, NULL, NULL);
+// 		whats4_body_measure(w, GTK_ORIENTATION_HORIZONTAL, -1, &m, &n, NULL, NULL);
 // 		width = n;
 // 	}
 // 	int lh, fw, fh;
 // 	gboolean floats;
-// 	*min = *nat = w4l_body_height(label, footer, width, &lh, &fw, &fh, &floats);
+// 	*min = *nat = whats4_body_height(label, footer, width, &lh, &fw, &fh, &floats);
 // }
 //
-// static void w4l_body_allocate(GtkWidget *w, int width, int height, int baseline) {
+// static void whats4_body_allocate(GtkWidget *w, int width, int height, int baseline) {
 // 	GtkWidget *label, *footer;
-// 	if (!w4l_body_children(w, &label, &footer)) return;
+// 	if (!whats4_body_children(w, &label, &footer)) return;
 // 	int lh, fw, fh;
 // 	gboolean floats;
-// 	w4l_body_height(label, footer, width, &lh, &fw, &fh, &floats);
+// 	whats4_body_height(label, footer, width, &lh, &fw, &fh, &floats);
 // 	if (fw > width) fw = width;
 // 	GtkAllocation la = { 0, 0, width, lh };
 // 	GtkAllocation fa = { width - fw, height - fh, fw, fh };
@@ -471,39 +471,39 @@ package gtkui
 // 	gtk_widget_size_allocate(footer, &fa, -1);
 // }
 //
-// static void w4l_set_row_layout(uintptr_t widget_ptr, int extra) {
+// static void whats4_set_row_layout(uintptr_t widget_ptr, int extra) {
 // 	GtkWidget *w = GTK_WIDGET((gpointer)widget_ptr);
-// 	g_object_set_data(G_OBJECT(w), W4L_EXTRA_KEY, GINT_TO_POINTER(extra));
-// 	gtk_widget_set_layout_manager(w, gtk_custom_layout_new(w4l_hfw_mode, w4l_row_measure, w4l_row_allocate));
+// 	g_object_set_data(G_OBJECT(w), WHATS4_EXTRA_KEY, GINT_TO_POINTER(extra));
+// 	gtk_widget_set_layout_manager(w, gtk_custom_layout_new(whats4_hfw_mode, whats4_row_measure, whats4_row_allocate));
 // }
 //
-// static void w4l_set_row_extra(uintptr_t widget_ptr, int extra) {
+// static void whats4_set_row_extra(uintptr_t widget_ptr, int extra) {
 // 	GtkWidget *w = GTK_WIDGET((gpointer)widget_ptr);
-// 	if (GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), W4L_EXTRA_KEY)) == extra) return;
-// 	g_object_set_data(G_OBJECT(w), W4L_EXTRA_KEY, GINT_TO_POINTER(extra));
+// 	if (GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), WHATS4_EXTRA_KEY)) == extra) return;
+// 	g_object_set_data(G_OBJECT(w), WHATS4_EXTRA_KEY, GINT_TO_POINTER(extra));
 // 	gtk_widget_queue_resize(w);
 // }
 //
-// static void w4l_set_row_scale(uintptr_t widget_ptr, int percent) {
+// static void whats4_set_row_scale(uintptr_t widget_ptr, int percent) {
 // 	GtkWidget *w = GTK_WIDGET((gpointer)widget_ptr);
-// 	if (GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), W4L_SCALE_KEY)) == percent) return;
-// 	g_object_set_data(G_OBJECT(w), W4L_SCALE_KEY, GINT_TO_POINTER(percent));
+// 	if (GPOINTER_TO_INT(g_object_get_data(G_OBJECT(w), WHATS4_SCALE_KEY)) == percent) return;
+// 	g_object_set_data(G_OBJECT(w), WHATS4_SCALE_KEY, GINT_TO_POINTER(percent));
 // 	gtk_widget_queue_resize(w);
 // }
 //
 // /* side is a descendant of the row: the row outlives it. */
-// static void w4l_set_row_side(uintptr_t widget_ptr, uintptr_t side_ptr) {
-// 	g_object_set_data(G_OBJECT((gpointer)widget_ptr), W4L_SIDE_KEY, (gpointer)side_ptr);
+// static void whats4_set_row_side(uintptr_t widget_ptr, uintptr_t side_ptr) {
+// 	g_object_set_data(G_OBJECT((gpointer)widget_ptr), WHATS4_SIDE_KEY, (gpointer)side_ptr);
 // }
 //
-// static void w4l_set_bside_layout(uintptr_t widget_ptr) {
+// static void whats4_set_bside_layout(uintptr_t widget_ptr) {
 // 	GtkWidget *w = GTK_WIDGET((gpointer)widget_ptr);
-// 	gtk_widget_set_layout_manager(w, gtk_custom_layout_new(w4l_hfw_mode, w4l_bside_measure, w4l_bside_allocate));
+// 	gtk_widget_set_layout_manager(w, gtk_custom_layout_new(whats4_hfw_mode, whats4_bside_measure, whats4_bside_allocate));
 // }
 //
-// static void w4l_set_body_layout(uintptr_t widget_ptr) {
+// static void whats4_set_body_layout(uintptr_t widget_ptr) {
 // 	GtkWidget *w = GTK_WIDGET((gpointer)widget_ptr);
-// 	gtk_widget_set_layout_manager(w, gtk_custom_layout_new(w4l_hfw_mode, w4l_body_measure, w4l_body_allocate));
+// 	gtk_widget_set_layout_manager(w, gtk_custom_layout_new(whats4_hfw_mode, whats4_body_measure, whats4_body_allocate));
 // }
 import "C"
 
@@ -524,10 +524,10 @@ func chatWidgetPtr(w gtk.Widgetter) C.uintptr_t {
 // follows the UI scale (the cap's breakpoint and the poll card width).
 func newRowContainer(extra int) *gtk.Box {
 	b := gtk.NewBox(gtk.OrientationHorizontal, 0)
-	C.w4l_set_row_layout(chatWidgetPtr(b), C.int(extra))
+	C.whats4_set_row_layout(chatWidgetPtr(b), C.int(extra))
 	runtime.KeepAlive(b)
 	followUIScale(b, func(percent int) {
-		C.w4l_set_row_scale(chatWidgetPtr(b), C.int(percent))
+		C.whats4_set_row_scale(chatWidgetPtr(b), C.int(percent))
 		runtime.KeepAlive(b)
 	})
 	return b
@@ -537,7 +537,7 @@ func newRowContainer(extra int) *gtk.Box {
 // side slot: a photo row reserves the slot's width beside the photo while
 // both fit.
 func setRowSide(row *gtk.Box, side gtk.Widgetter) {
-	C.w4l_set_row_side(chatWidgetPtr(row), chatWidgetPtr(side))
+	C.whats4_set_row_side(chatWidgetPtr(row), chatWidgetPtr(side))
 	runtime.KeepAlive(row)
 	runtime.KeepAlive(side)
 }
@@ -549,7 +549,7 @@ func setRowSide(row *gtk.Box, side gtk.Widgetter) {
 func setDesignParts(row, side *gtk.Box, slot, bubble gtk.Widgetter) {
 	for _, holder := range []*gtk.Box{row, side} {
 		if holder != nil {
-			C.w4l_set_design_parts(chatWidgetPtr(holder), chatWidgetPtr(slot), chatWidgetPtr(bubble))
+			C.whats4_set_design_parts(chatWidgetPtr(holder), chatWidgetPtr(slot), chatWidgetPtr(bubble))
 		}
 	}
 	runtime.KeepAlive(row)
@@ -564,14 +564,14 @@ func setDesignParts(row, side *gtk.Box, slot, bubble gtk.Widgetter) {
 // narrower than width (its minimum is what it really needs). 0 withdraws
 // the declaration.
 func setDesignWidth(root gtk.Widgetter, width int) {
-	C.w4l_set_design_width(chatWidgetPtr(root), C.int(width))
+	C.whats4_set_design_width(chatWidgetPtr(root), C.int(width))
 	runtime.KeepAlive(root)
 }
 
 // designWidth is the width declared with setDesignWidth (0: none).
 func designWidth(root gtk.Widgetter) int {
 	defer runtime.KeepAlive(root)
-	return int(C.w4l_design_width(chatWidgetPtr(root)))
+	return int(C.whats4_design_width(chatWidgetPtr(root)))
 }
 
 // newDesignBox returns a childless box for the frame of a picture: it is
@@ -579,7 +579,7 @@ func designWidth(root gtk.Widgetter) int {
 // aspect ratio when it gets less width.
 func newDesignBox() *gtk.Box {
 	b := gtk.NewBox(gtk.OrientationVertical, 0)
-	C.w4l_set_box_layout(chatWidgetPtr(b))
+	C.whats4_set_box_layout(chatWidgetPtr(b))
 	runtime.KeepAlive(b)
 	return b
 }
@@ -590,14 +590,14 @@ const designBoxMinWidth = 96
 // setDesignBox sets the size a design box is made for; it can get as
 // narrow as minWidth (or width, if that is less).
 func setDesignBox(b *gtk.Box, width, height, minWidth int) {
-	C.w4l_set_box_size(chatWidgetPtr(b), C.int(width), C.int(height), C.int(minWidth))
+	C.whats4_set_box_size(chatWidgetPtr(b), C.int(width), C.int(height), C.int(minWidth))
 	runtime.KeepAlive(b)
 }
 
 // designBoxSize is the size set with setDesignBox.
 func designBoxSize(b *gtk.Box) (width, height int) {
 	defer runtime.KeepAlive(b)
-	return int(C.w4l_box_width(chatWidgetPtr(b))), int(C.w4l_box_height(chatWidgetPtr(b)))
+	return int(C.whats4_box_width(chatWidgetPtr(b))), int(C.whats4_box_height(chatWidgetPtr(b)))
 }
 
 // newBubbleSideBox returns a container for a bubble column and its hover
@@ -606,19 +606,19 @@ func designBoxSize(b *gtk.Box) (width, height int) {
 // out (not shown) while the column needs the whole width.
 func newBubbleSideBox() *gtk.Box {
 	b := gtk.NewBox(gtk.OrientationHorizontal, 0)
-	C.w4l_set_bside_layout(chatWidgetPtr(b))
+	C.whats4_set_bside_layout(chatWidgetPtr(b))
 	runtime.KeepAlive(b)
 	return b
 }
 
 // setRowExtra changes a row container's fixed extra width.
 func setRowExtra(row *gtk.Box, extra int) {
-	C.w4l_set_row_extra(chatWidgetPtr(row), C.int(extra))
+	C.whats4_set_row_extra(chatWidgetPtr(row), C.int(extra))
 	runtime.KeepAlive(row)
 }
 
 func setRowSwipe(row *gtk.Box, dx int) {
-	C.w4l_set_row_swipe(chatWidgetPtr(row), C.int(dx))
+	C.whats4_set_row_swipe(chatWidgetPtr(row), C.int(dx))
 	runtime.KeepAlive(row)
 }
 
@@ -629,19 +629,19 @@ func bubbleFraction(windowWidth int) float64 { return bubbleFractionAt(windowWid
 
 // bubbleFractionAt is bubbleFraction at a UI scale of percent.
 func bubbleFractionAt(windowWidth, percent int) float64 {
-	return float64(C.w4l_bubble_fraction(C.int(windowWidth), C.int(percent)))
+	return float64(C.whats4_bubble_fraction(C.int(windowWidth), C.int(percent)))
 }
 
 // rowFit is the factor a row width px wide draws content cw px wide at (1
 // when it fits; exposed for tests).
-func rowFit(cw, width int) float64 { return float64(C.w4l_row_fit(C.int(cw), C.int(width))) }
+func rowFit(cw, width int) float64 { return float64(C.whats4_row_fit(C.int(cw), C.int(width))) }
 
 // newBubbleBody returns a container for exactly two children appended in
 // order: the text *gtk.Label, then the footer. The footer floats into the
 // label's last line when there is room.
 func newBubbleBody() *gtk.Box {
 	b := gtk.NewBox(gtk.OrientationHorizontal, 0)
-	C.w4l_set_body_layout(chatWidgetPtr(b))
+	C.whats4_set_body_layout(chatWidgetPtr(b))
 	runtime.KeepAlive(b)
 	return b
 }

@@ -7,8 +7,6 @@ import (
 	"log"
 	"math"
 	"os"
-	"runtime"
-	"slices"
 	"strings"
 	"time"
 
@@ -19,25 +17,21 @@ import (
 	"github.com/diamondburned/gotk4/pkg/glib/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/desktop"
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/notify"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/misc"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/notify"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
-// The separate AppIndicator process and XDG login entry are Linux integrations.
-const linuxDesktop = runtime.GOOS == "linux"
-
 // Windows registers its native desktop integrations at startup.
-var startNativeTray func(*ui) func()
 var setNativeTitleBarTheme func(*gtk.ApplicationWindow, bool)
 
 // AppID is the GApplication identifier (single instance per session).
-const AppID = desktop.AppID
+const AppID = misc.APP_ID
 
 // appName is the product name used by the window, sidebar and notifications.
-const appName = "Whats4Linux"
+const appName = "Whats4"
 
 // Page names of the top-level stack and the content stack.
 const (
@@ -227,9 +221,7 @@ func RunOpen(open func() (model.Backend, error), opts Options) int {
 		return 2
 	}
 
-	if setupNotificationBackend() {
-		opts.TransientEnv = append(opts.TransientEnv, envNotifyBackend)
-	}
+	appNameOnce.Do(func() { glib.SetApplicationName(appName) })
 	app := gtk.NewApplication(AppID, appFlags(opts))
 	scrubInitEnvOnStartup(app, opts.InitEnv) // before Register, which starts it up
 	args := []string{os.Args[0]}
@@ -335,7 +327,6 @@ type ui struct {
 	toastRise  func() // replays the toast's rise (css/base.css)
 	toastTimer coreglib.SourceHandle
 	focus      latest            // SetWindowFocused calls
-	visible    latest            // SetWindowVisible calls
 	notified   map[string]string // chat ID -> message ID of the notification shown
 	logouts    int               // EventLoggedOut count: notifications prepared before one are dropped
 
@@ -351,7 +342,6 @@ type ui struct {
 func newUI(app *gtk.Application, b model.Backend, opts Options, exit *int) (*ui, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	freezeExtensions() // registrations must come from init() or before Run
-	tuneHeap()
 	u := &ui{app: app, b: b, opts: opts, exit: exit, ctx: ctx, cancel: cancel, poster: newMainLoopPoster(), toasts: newToaster()}
 	u.c = &Context{
 		Ctx:     ctx,
@@ -376,32 +366,24 @@ func newUI(app *gtk.Application, b model.Backend, opts Options, exit *int) (*ui,
 	}
 
 	u.opts.applyAutoRenderer(displayMonitors, os.Setenv) // before the first window is realized
-	if display := gdk.DisplayGetDefault(); display != nil {
-		u.opts.configureRedraw(display.Type().Name(), os.LookupEnv, os.Setenv)
-	}
-	installPointerCursors() // hand cursor on clickable widgets (cursor.go)
+	installPointerCursors()                              // hand cursor on clickable widgets (cursor.go)
 	u.window = gtk.NewApplicationWindow(app)
 	noTooltipUnderOpeningPopovers() // popover_tooltip.go
 	u.window.SetTitle(appName)
-	if linuxDesktop {
-		u.window.SetIconName(AppID)
-	}
 	u.window.AddCSSClass("main-window")
 	if opts.Screenshot == "" { // screenshots are exactly Width×Height
 		u.window.SetDefaultSize(fitToMonitors(opts.Width, opts.Height, displayMonitors()))
 	} else {
 		u.window.SetDefaultSize(opts.Width, opts.Height)
 	}
-	if runtime.GOOS == "windows" {
-		keepMaximizedSize(&u.window.Window)
-	}
+	keepMaximizedSize(&u.window.Window)
 
 	u.css = newCSSManager(gdk.DisplayGetDefault(), assets, opts.CSSDevDir)
 	if err := u.css.start(); err != nil {
 		cancel()
 		return nil, fmt.Errorf("css: %w", err)
 	}
-	u.theme = newTheme(effectiveTheme(opts.Theme, prefs.Theme), u.window, u.poster.post)
+	u.theme = newTheme(effectiveTheme(opts.Theme, prefs.Theme), u.window)
 	syncTitleBar := func() {
 		if setNativeTitleBarTheme != nil && u.window.Realized() && u.window.Decorated() {
 			setNativeTitleBarTheme(u.window, u.theme.isDark())
@@ -421,11 +403,10 @@ func newUI(app *gtk.Application, b model.Backend, opts Options, exit *int) (*ui,
 	u.installActions(app)
 	u.installNotificationActions(app)
 	u.trackFocus()
-	u.trackVisible()
 	u.window.ConnectCloseRequest(u.closeRequested)
 
 	if opts.Screenshot != "" {
-		// A fixed-size, undecorated window: tiling compositors float it and
+		// A fixed-size, undecorated window:
 		// the capture is exactly Width×Height.
 		u.window.SetDecorated(false)
 		u.window.SetResizable(false)
@@ -435,11 +416,7 @@ func newUI(app *gtk.Application, b model.Backend, opts Options, exit *int) (*ui,
 
 	u.startEvents()
 	if opts.Screenshot == "" {
-		if linuxDesktop {
-			u.startTray()
-		} else if startNativeTray != nil {
-			u.stopNativeTray = startNativeTray(u)
-		}
+		u.stopNativeTray = windowsTray(u)
 	}
 	runStartup(extensions, u.c.host())
 	u.window.Present()
@@ -469,64 +446,12 @@ func (u *ui) applyPrefs(s model.Settings) {
 	}
 }
 
-// windowHost is the optional backend side of the system tray
-// (*backend.Backend implements it).
-type windowHost interface {
-	SetWindowHandler(func(model.WindowCommand))
-	StartTray(env []string) error // env: the helper's environment (nil = ours)
-	SetWindowVisible(visible bool)
-}
-
-// startTray routes the tray's show/hide/quit to the window and starts the
-// tray helper off the main thread. The helper gets an explicit environment
-// without the variables set only for this process's GTK (TransientEnv,
-// InitEnv): it would otherwise inherit them whenever it starts before
-// scrubEnv/scrubInitEnv unset them.
-func (u *ui) startTray() {
-	h, ok := u.b.(windowHost)
-	if !ok {
-		return
-	}
-	h.SetWindowHandler(func(cmd model.WindowCommand) {
-		u.poster.post(func() { u.windowCommand(cmd) })
-	})
-	env := helperEnv(os.Environ(), append(slices.Clone(u.opts.TransientEnv), u.opts.InitEnv...))
-	env = append(env, i18n.TrayLanguageEnv+"="+i18n.Current())
-	go func() {
-		err := h.StartTray(env)
-		if err != nil {
-			if u.ctx.Err() == nil {
-				log.Printf("tray: %v", err)
-			}
-			return
-		}
-		// Close-to-tray only hides the window once a tray can bring it back.
-		u.poster.post(func() { u.trayRunning = true })
-	}()
-}
-
-// helperEnv is env without the variables named in keys (a new, non-nil
-// slice; env is not modified).
-func helperEnv(env, keys []string) []string {
-	out := make([]string, 0, len(env))
-	for _, kv := range env {
-		k, _, _ := strings.Cut(kv, "=")
-		if k != "" && slices.Contains(keys, k) {
-			continue
-		}
-		out = append(out, kv)
-	}
-	return out
-}
-
 // windowCommand applies a tray command. Main thread.
 func (u *ui) windowCommand(cmd model.WindowCommand) {
 	switch cmd {
 	case model.WindowShow:
 		u.window.SetVisible(true)
-		if runtime.GOOS == "windows" {
-			u.window.Unminimize()
-		}
+		u.window.Unminimize()
 		u.window.Present()
 	case model.WindowHide:
 		// The hidden window stays registered, so the application keeps
@@ -551,19 +476,6 @@ func (u *ui) trackFocus() {
 		active := u.window.IsActive()
 		u.focus.run(func() { f.SetWindowFocused(active) })
 		u.focusChanged(active)
-	})
-}
-
-// trackVisible reports to the tray whether the window is shown, off the main
-// thread (newest wins): its menu offers Open or Hide.
-func (u *ui) trackVisible() {
-	h, ok := u.b.(windowHost)
-	if !ok {
-		return
-	}
-	u.window.NotifyProperty("visible", func() {
-		visible := u.window.Visible()
-		u.visible.run(func() { h.SetWindowVisible(visible) })
 	})
 }
 
@@ -1125,9 +1037,6 @@ func (u *ui) shutdown() {
 		u.stopNativeTray()
 		u.stopNativeTray = nil
 		u.trayRunning = false
-	}
-	if h, ok := u.b.(windowHost); ok {
-		h.SetWindowHandler(nil)
 	}
 	if u.toastTimer != 0 {
 		coreglib.SourceRemove(u.toastTimer)

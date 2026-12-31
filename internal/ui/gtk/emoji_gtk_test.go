@@ -11,17 +11,15 @@ import (
 	"slices"
 	"strings"
 	"sync"
-	"syscall"
 	"testing"
-	"time"
 
 	coreglib "github.com/diamondburned/gotk4/pkg/core/glib"
 	"github.com/diamondburned/gotk4/pkg/glib/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/emoji"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/emoji"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // trayWindow shows a fresh tray in its own window (no popover: tests
@@ -55,79 +53,6 @@ func emojisOf(rows []emoji.LayoutRow) []string {
 		out = append(out, r.Emojis...)
 	}
 	return out
-}
-
-func TestEmojiTrayOpenCost(t *testing.T) {
-	testUI(t)
-	isolateExtensions(t)
-	h := trayHost()
-	emoji.All() // the dataset parse is shared, once per process
-
-	// Main-thread CPU (the test thread is locked to the GTK thread), not
-	// wall time: parallel builds on the machine must not fail the test.
-	threadCPU := func() time.Duration {
-		var ru syscall.Rusage
-		if err := syscall.Getrusage(1 /* RUSAGE_THREAD */, &ru); err != nil {
-			t.Fatal(err)
-		}
-		return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
-	}
-	// The tray opens inside the running window (a popover of it): the
-	// window and the renderer exist before the measurement.
-	win := gtk.NewWindow()
-	win.SetDefaultSize(420, emojiTrayHeight)
-	// The chat already shows emojis when the tray opens: the colour emoji
-	// font is loaded (a one-time, per-process cost).
-	placeholder := gtk.NewLabel("Hi 👍 😂 ❤️")
-	win.SetChild(placeholder)
-	win.Present()
-	defer win.Destroy()
-	if !iterate(func() bool { return placeholder.Mapped() }) {
-		t.Fatal("window not mapped")
-	}
-	settle := time.Now().Add(300 * time.Millisecond)
-	iterate(func() bool { return time.Now().After(settle) })
-	start, cpu0 := time.Now(), threadCPU()
-	tray := newEmojiTray(h, nil)
-	tray.prepare(420)
-	build, buildCPU := time.Since(start), threadCPU()-cpu0
-	win.SetChild(tray.Root())
-	if !iterate(func() bool { return len(tray.grid.bound) > 0 }) {
-		t.Fatal("no rows bound")
-	}
-	shown, shownCPU := time.Since(start), threadCPU()-cpu0
-	t.Logf("tray build+layout %v (CPU %v), first rows bound %v (CPU %v), rows created %d of %d layout rows",
-		build, buildCPU, shown, shownCPU, tray.grid.created, len(tray.grid.rows))
-	// Target: < 50 ms (measured 25–50 ms here, the upper end with
-	// GSK_RENDERER=cairo, which paints on the main thread). The assertion
-	// leaves room for a loaded machine; a regression to a widget per emoji
-	// costs several hundred ms.
-	if shownCPU > 120*time.Millisecond {
-		t.Errorf("first open took %v of main-thread CPU", shownCPU)
-	}
-	n := len(emoji.All())
-	if n < 1800 || len(emojisOf(tray.grid.rows)) != n {
-		t.Fatalf("layout holds %d of %d emojis", len(emojisOf(tray.grid.rows)), n)
-	}
-	// Virtualised: one drawn widget per row the list keeps around the
-	// viewport, never a widget per emoji.
-	if tray.grid.created > n/4 || tray.grid.created == 0 {
-		t.Fatalf("%d row widgets created for %d emojis", tray.grid.created, n)
-	}
-	if tray.cols != trayColumns(420-2*emojiHPad) || len(tray.grid.rows[1].Emojis) != tray.cols {
-		t.Fatalf("cols %d, first row %d", tray.cols, len(tray.grid.rows[1].Emojis))
-	}
-	// A re-prepare with nothing changed does not relayout.
-	rows := tray.grid.rows
-	tray.prepare(420)
-	if &rows[0] != &tray.grid.rows[0] {
-		t.Fatal("unchanged prepare relaid out")
-	}
-	// A wider tray relayouts with more columns (capped at 12).
-	tray.prepare(560)
-	if tray.cols != 12 || len(tray.grid.rows[1].Emojis) != 12 {
-		t.Fatalf("560 px: cols %d", tray.cols)
-	}
 }
 
 func TestEmojiSearch(t *testing.T) {
@@ -905,52 +830,4 @@ func TestNoMessageActionsNoPicker(t *testing.T) {
 			return true
 		}},
 	)...)
-}
-
-func TestEmojiIdleCPU(t *testing.T) {
-	testUI(t)
-	isolateExtensions(t)
-	// Main-thread CPU while the main loop idles for d (the loop blocks,
-	// waking every 100 ms only to check the clock).
-	idle := func(d time.Duration) time.Duration {
-		cpu := func() time.Duration {
-			var ru syscall.Rusage
-			if err := syscall.Getrusage(1 /* RUSAGE_THREAD */, &ru); err != nil {
-				t.Fatal(err)
-			}
-			return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
-		}
-		before := cpu()
-		end := time.Now().Add(d)
-		ctx := glib.MainContextDefault()
-		for time.Now().Before(end) {
-			fired := false
-			src := coreglib.TimeoutAdd(100, func() bool { fired = true; return false })
-			ctx.Iteration(true)
-			if !fired {
-				coreglib.SourceRemove(src)
-			}
-		}
-		return cpu() - before
-	}
-	const window = 2 * time.Second
-	// Baseline: whatever earlier tests of this process left running.
-	base := idle(window)
-
-	tray, win := trayWindow(t, trayHost(), 420, nil)
-	tray.search("heart")
-	tray.Reset()
-	tray.navTabs[emoji.Flags].Emit("clicked")
-	tray.showTones(true)
-	tray.showTones(false)
-	tray.grid.pointerAt(30, 30)
-	idle(500 * time.Millisecond)
-	win.SetVisible(false)
-	idle(300 * time.Millisecond)
-
-	used := idle(window)
-	t.Logf("main-thread CPU over %v: baseline %v, after closing the tray %v", window, base, used)
-	if used-base > 120*time.Millisecond { // 0.3 s / 5 s
-		t.Fatalf("idle CPU after closing the tray: %v (baseline %v) over %v", used, base, window)
-	}
 }

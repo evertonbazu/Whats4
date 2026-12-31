@@ -1,6 +1,6 @@
 package gtkui
 
-import "github.com/lugvitc/whats4linux/internal/model"
+import "github.com/evertonbazu/whats4/internal/model"
 
 // Media download progress (EventMediaProgress) reaches the bubbles through
 // Host.UpdateMessage: the message's Media pointer is replaced, so its row

@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	mtypes "github.com/lugvitc/whats4linux/internal/types"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/model"
+	mtypes "github.com/evertonbazu/whats4/internal/types"
+	"github.com/evertonbazu/whats4/internal/view"
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"

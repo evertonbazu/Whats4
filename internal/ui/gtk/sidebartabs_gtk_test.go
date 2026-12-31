@@ -10,7 +10,7 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // probeTab is a SidebarTab recording its calls.
@@ -30,7 +30,7 @@ func TestSidebarTabsStrip(t *testing.T) {
 	isolateExtensions(t)
 	// One tab (the built-in chats): no strip, the M2 tree.
 	s, _ := newTestSidebar(t, newSidebarBackend())
-	if got := s.title.Text(); got != "Whats4Linux" {
+	if got := s.title.Text(); got != "Whats4" {
 		t.Fatalf("initial chat list title = %q", got)
 	}
 	if s.tabStrip != nil || s.TabStripVisible() || s.tabStack != nil {
@@ -101,7 +101,7 @@ func TestSidebarTabsStrip(t *testing.T) {
 	}
 	// Back to chats: the list follows the current search text.
 	s.ShowTab(tabChats)
-	if got := s.title.Text(); got != "Whats4Linux" {
+	if got := s.title.Text(); got != "Whats4" {
 		t.Fatalf("chat list title after switching tabs = %q", got)
 	}
 	if s.search.PlaceholderText() != searchPlaceholder || !s.searchBar.Visible() || s.list.query != "fam" {

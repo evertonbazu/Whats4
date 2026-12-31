@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/imaging"
-	"github.com/lugvitc/whats4linux/internal/misc"
+	"github.com/evertonbazu/whats4/internal/imaging"
+	"github.com/evertonbazu/whats4/internal/misc"
 )
 
 type cancelReader struct {

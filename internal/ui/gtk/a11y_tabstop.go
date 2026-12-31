@@ -6,29 +6,29 @@ package gtkui
 //
 // /* A weak reference to the row a tab stop returns to: cleared when the
 //    row is finalized, so a later row at the same address never matches. */
-// static GWeakRef *w4l_weak_new(uintptr_t obj) {
+// static GWeakRef *whats4_weak_new(uintptr_t obj) {
 // 	GWeakRef *r = g_new0(GWeakRef, 1);
 // 	g_weak_ref_init(r, (gpointer)obj);
 // 	return r;
 // }
-// static void w4l_weak_free(GWeakRef *r) {
+// static void whats4_weak_free(GWeakRef *r) {
 // 	g_weak_ref_clear(r);
 // 	g_free(r);
 // }
 // /* Whether r still points at obj (a live object). */
-// static gboolean w4l_weak_is(GWeakRef *r, uintptr_t obj) {
+// static gboolean whats4_weak_is(GWeakRef *r, uintptr_t obj) {
 // 	GObject *o = g_weak_ref_get(r);
 // 	gboolean same = o != NULL && (uintptr_t)o == obj;
 // 	if (o) g_object_unref(o);
 // 	return same;
 // }
-// static gboolean w4l_weak_alive(GWeakRef *r) {
+// static gboolean whats4_weak_alive(GWeakRef *r) {
 // 	GObject *o = g_weak_ref_get(r);
 // 	if (o) g_object_unref(o);
 // 	return o != NULL;
 // }
 // /* Focuses r's widget when it is alive, shown and still in container. */
-// static gboolean w4l_weak_focus(GWeakRef *r, uintptr_t container) {
+// static gboolean whats4_weak_focus(GWeakRef *r, uintptr_t container) {
 // 	GtkWidget *w = g_weak_ref_get(r);
 // 	gboolean ok = FALSE;
 // 	if (w == NULL) return FALSE;
@@ -84,22 +84,22 @@ type tabStop struct {
 type lastFocus struct{ ref *C.GWeakRef }
 
 func newLastFocus(w gtk.Widgetter) *lastFocus {
-	l := &lastFocus{ref: C.w4l_weak_new(C.uintptr_t(nativeOf(w)))}
-	runtime.AddCleanup(l, func(r *C.GWeakRef) { C.w4l_weak_free(r) }, l.ref)
+	l := &lastFocus{ref: C.whats4_weak_new(C.uintptr_t(nativeOf(w)))}
+	runtime.AddCleanup(l, func(r *C.GWeakRef) { C.whats4_weak_free(r) }, l.ref)
 	return l
 }
 
 // is reports whether l refers to w (alive).
 func (l *lastFocus) is(w gtk.Widgetter) bool {
-	return l != nil && C.w4l_weak_is(l.ref, C.uintptr_t(nativeOf(w))) != 0
+	return l != nil && C.whats4_weak_is(l.ref, C.uintptr_t(nativeOf(w))) != 0
 }
 
 // alive reports whether l's widget still exists.
-func (l *lastFocus) alive() bool { return l != nil && C.w4l_weak_alive(l.ref) != 0 }
+func (l *lastFocus) alive() bool { return l != nil && C.whats4_weak_alive(l.ref) != 0 }
 
 // focusIn focuses l's widget if it is alive, shown and in container.
 func (l *lastFocus) focusIn(container gtk.Widgetter) bool {
-	return l != nil && C.w4l_weak_focus(l.ref, C.uintptr_t(nativeOf(container))) != 0
+	return l != nil && C.whats4_weak_focus(l.ref, C.uintptr_t(nativeOf(container))) != 0
 }
 
 // remember makes f the widget s returns to.

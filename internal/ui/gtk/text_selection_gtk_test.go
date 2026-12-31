@@ -15,7 +15,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 // stepFramesThen runs the actions in order, each once the two frames after
@@ -151,7 +151,7 @@ func runSelectionCases(t *testing.T, scenario, theme string, cases []selCase) {
 	testUI(t)
 	noAnimations(t)
 	dir := t.TempDir()
-	sheets := os.Getenv("W4L_STATE_SHEETS")
+	sheets := os.Getenv("WHATS4_STATE_SHEETS")
 	var bad []string
 	parts := []any{patient(stepLoaded, 3)}
 	for _, c := range cases {
@@ -243,7 +243,7 @@ func runSelectionCases(t *testing.T, scenario, theme string, cases []selCase) {
 		}
 		parts = append(parts, stepClosePages)
 	}
-	runUISteps(t, newFakeScenario(t, scenario), Options{Theme: theme, CSSDevDir: os.Getenv("W4L_CSS_DEV")}, steps(parts...)...)
+	runUISteps(t, newFakeScenario(t, scenario), Options{Theme: theme, CSSDevDir: os.Getenv("WHATS4_CSS_DEV")}, steps(parts...)...)
 	if len(bad) > 0 {
 		t.Errorf("%d problems:\n  %s", len(bad), strings.Join(bad, "\n  "))
 	}

@@ -3,8 +3,8 @@ package gtkui
 import (
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/emoji"
-	"github.com/lugvitc/whats4linux/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/emoji"
+	"github.com/evertonbazu/whats4/internal/i18n"
 )
 
 // The emoji tray (React EmojiPickerLazy.tsx FullPicker with the

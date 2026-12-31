@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 func TestFakeCommunityUnjoined(t *testing.T) {

@@ -1,18 +1,16 @@
-name: Release
-run-name: Release ${{ inputs.tag || 'nightly' }}${{ inputs.dry_run && ' (dry run)' || '' }}
+name: Release Windows
+run-name: Whats4 ${{ inputs.tag }}
 
 on:
-  schedule:
-    - cron: '0 2 * * *'
   workflow_dispatch:
     inputs:
       tag:
-        description: 'nightly, v1.2.3 or v1.2.3-rc.1'
+        description: Version tag (for example v0.0.1)
         type: string
         required: true
-        default: nightly
+        default: v0.0.1
       dry_run:
-        description: Dry run (verify all files without publishing)
+        description: Validate packages without publishing
         type: boolean
         default: false
 
@@ -20,93 +18,72 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-${{ inputs.dry_run && github.run_id || inputs.tag || 'nightly' }}
+  group: release-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
   prepare:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     outputs:
-      tag: ${{ steps.version.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
-      variant: ${{ steps.version.outputs.variant }}
     steps:
-      - name: Validate release version
+      - uses: actions/checkout@v6
+      - name: Resolve package version
         id: version
+        shell: pwsh
         env:
-          TAG: ${{ inputs.tag || 'nightly' }}
-          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
         run: |
-          set -euo pipefail
-          if [[ "$TAG" == nightly ]]; then
-            version=$(date -u +%Y.%m.%d)
-            variant=nightly
-          elif [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]; then
-            version=${TAG#v}
-            variant=release
-            refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq '.[].ref')
-            if grep -Fxq "refs/tags/$TAG" <<<"$refs"; then
-              echo "::error::Tag $TAG already exists. Choose a new version."
-              exit 1
-            fi
-          else
-            echo "::error::Use nightly or a version such as v1.2.3 or v1.2.3-rc.1"
-            exit 1
-          fi
-          printf 'tag=%s\nversion=%s\nvariant=%s\n' "$TAG" "$version" "$variant" >> "$GITHUB_OUTPUT"
+          $version = (Get-Content VERSION -Raw).Trim()
+          if ($env:RELEASE_TAG -cne "v$version") {
+            throw "Use the tag v$version, as defined in VERSION."
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
 
   packages:
     needs: prepare
     uses: ./.github/workflows/build.yaml
     with:
       version: ${{ needs.prepare.outputs.version }}
-      variant: ${{ needs.prepare.outputs.variant }}
+      variant: release
 
   verify:
-    needs: [prepare, packages]
-    runs-on: ubuntu-latest
-    outputs:
-      srpm_sha256: ${{ steps.verify.outputs.srpm_sha256 }}
+    needs: packages
+    runs-on: windows-latest
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: Whats4Linux-*
+          pattern: Whats4-*
           path: dist
           merge-multiple: true
           skip-decompress: true
       - name: Validate packages and generate SHA-256 checksums
-        id: verify
         working-directory: dist
-        env:
-          TAG: ${{ needs.prepare.outputs.tag }}
+        shell: pwsh
         run: |
-          set -euo pipefail
-          linux=Whats4Linux-Linux-x86_64.AppImage
-          debian=Whats4Linux-Debian-amd64.deb
-          fedora=Whats4Linux-Fedora-x86_64.rpm
-          arch=Whats4Linux-Arch-x86_64.pkg.tar.zst
-          windows=Whats4Linux-Windows-x64.zip
-          installer=Whats4Linux-Setup-x64.exe
-          test "$(od -An -tx1 -j8 -N3 "$linux" | tr -d ' ')" = 414902
-          test "$(dpkg-deb --field "$debian" Architecture)" = amd64
-          test "$(od -An -tx1 -N4 "$fedora" | tr -d ' ')" = edabeedb
-          tar --zstd -tf "$arch" > arch-files
-          grep -Fx '.PKGINFO' arch-files
-          grep -Fx 'usr/bin/whats4linux' arch-files
-          grep -Fx 'usr/bin/whats4linux_tray' arch-files
-          unzip -tq "$windows"
-          unzip -Z1 "$windows" | grep -Fx 'bin/Whats4Linux.exe'
-          # NSIS installers are PE files ("MZ" magic) and must not be empty.
-          test "$(head -c 2 "$installer")" = MZ
-          files=("$linux" "$debian" "$fedora" "$arch" "$windows" "$installer")
-          if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            srpm=Whats4Linux-Fedora.src.rpm
-            test "$(od -An -tx1 -N4 "$srpm" | tr -d ' ')" = edabeedb
-            files+=("$srpm")
-            echo "srpm_sha256=$(sha256sum "$srpm" | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
-          fi
-          sha256sum "${files[@]}" | tee SHA256SUMS
-          cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+          7z t Whats4-Windows-x64.zip
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid portable ZIP.' }
+          $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path Whats4-Windows-x64.zip))
+          try {
+            if (-not $zip.GetEntry('bin/Whats4.exe')) { throw 'Missing portable executable.' }
+          } finally {
+            $zip.Dispose()
+          }
+          $file = [IO.File]::OpenRead((Resolve-Path Whats4-Setup-x64.exe))
+          try {
+            if ($file.ReadByte() -ne 0x4d -or $file.ReadByte() -ne 0x5a) {
+              throw 'Invalid Windows installer.'
+            }
+          } finally {
+            $file.Dispose()
+          }
+          $files = 'Whats4-Windows-x64.zip', 'Whats4-Setup-x64.exe'
+          $sums = foreach ($name in $files) {
+            $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $name).Hash.ToLowerInvariant()
+            "$hash  $name"
+          }
+          $sums | Set-Content -Encoding ascii SHA256SUMS
+          $sums | Add-Content $env:GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v7
         with:
           path: dist/SHA256SUMS
@@ -114,9 +91,9 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [prepare, verify]
+    needs: verify
     if: ${{ !inputs.dry_run }}
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     permissions:
       contents: write
     steps:
@@ -125,60 +102,21 @@ jobs:
           path: dist
           merge-multiple: true
           skip-decompress: true
-      - name: Publish all packages
+      - name: Publish Windows packages
         working-directory: dist
+        shell: pwsh
         env:
-          TAG: ${{ needs.prepare.outputs.tag }}
+          RELEASE_TAG: ${{ inputs.tag }}
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          sha256sum --check SHA256SUMS
-          mapfile -t files < <(cut -d " " -f3- SHA256SUMS)
-          files+=(SHA256SUMS)
-          platforms='Available for Linux and Windows. **macOS is coming soon.**'
-          if [[ "$TAG" != nightly ]]; then
-            flags=()
-            if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "Whats4Linux $TAG" \
-              --notes "$platforms" --generate-notes "${flags[@]}" "${files[@]}"
-            exit 0
-          fi
-
-          notes=$(printf '%s\n\nAutomated nightly build of %s. See the README for installation instructions.' "$platforms" "$GITHUB_SHA")
-          if gh release view nightly --json assets --jq '.assets[].name' > old-assets; then
-            gh release upload nightly --clobber "${files[@]}"
-            gh api --method PATCH "repos/$GH_REPO/git/refs/tags/nightly" \
-              -f sha="$GITHUB_SHA" -F force=true --silent
-            gh release edit nightly --prerelease --title "Nightly Build" --notes "$notes"
-            # Retire old downloads only after the new packages are live.
-            for old in Whats4Linux-macOS-arm64.zip whats4linux-darwin.zip whats4linux-windows.exe; do
-              if grep -Fxq "$old" old-assets; then
-                gh release delete-asset nightly "$old" --yes
-              fi
-            done
-          else
-            gh release create nightly --target "$GITHUB_SHA" --prerelease \
-              --title "Nightly Build" --notes "$notes" "${files[@]}"
-          fi
-
-  copr:
-    name: Request Fedora COPR build
-    needs: [prepare, verify, publish]
-    if: >-
-      github.repository == 'lugvitc/whats4linux' && !inputs.dry_run &&
-      needs.publish.result == 'success' && needs.verify.outputs.srpm_sha256 != ''
-    runs-on: ubuntu-latest
-    permissions: {}
-    steps:
-      - name: Submit the published source RPM
-        env:
-          TAG: ${{ needs.prepare.outputs.tag }}
-          SHA256: ${{ needs.verify.outputs.srpm_sha256 }}
-          COPR_RELEASE_WEBHOOK: ${{ secrets.COPR_RELEASE_WEBHOOK }}
-        run: |
-          set -euo pipefail
-          : "${COPR_RELEASE_WEBHOOK:?Configure the Whats4Linux COPR custom webhook}"
-          curl --fail --silent --show-error --max-time 60 --output /dev/null \
-            --header 'Content-Type: text/plain' --data-binary "$TAG $SHA256" "$COPR_RELEASE_WEBHOOK"
-          echo '[Follow the Fedora build on COPR](https://copr.fedorainfracloud.org/coprs/celestix/whats4linux/builds/)' >> "$GITHUB_STEP_SUMMARY"
+          $files = 'Whats4-Windows-x64.zip', 'Whats4-Setup-x64.exe'
+          $expected = Get-Content SHA256SUMS
+          foreach ($name in $files) {
+            $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $name).Hash.ToLowerInvariant()
+            if ("$hash  $name" -cnotin $expected) { throw "Checksum mismatch for $name" }
+          }
+          $files += 'SHA256SUMS'
+          $tag = $env:RELEASE_TAG
+          gh release create $tag --verify-tag --title "Whats4 $tag" --notes 'Whats4 para Windows x64. Inclui instalador e pacote portátil.' @files
+          if ($LASTEXITCODE -ne 0) { throw 'Could not publish the versioned release.' }

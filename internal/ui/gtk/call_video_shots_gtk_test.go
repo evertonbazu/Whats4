@@ -1,8 +1,8 @@
 // The call card in every state, for looking at: the real UI on the fake
 // backend, one PNG of the window and one of the card per state, theme,
-// window size and UI scale, written into $W4L_SHOTS_DIR.
+// window size and UI scale, written into $WHATS4_SHOTS_DIR.
 //
-//	W4L_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestCallVideoShots
+//	WHATS4_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestCallVideoShots
 
 //go:build !race
 
@@ -18,8 +18,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // callSheetBackend is the fake backend with a scripted video frame.
@@ -138,16 +138,16 @@ func cropPNG(src, dst string, r image.Rectangle) error {
 }
 
 func TestCallVideoShots(t *testing.T) {
-	dir := os.Getenv("W4L_SHOTS_DIR")
+	dir := os.Getenv("WHATS4_SHOTS_DIR")
 	if dir == "" {
-		t.Skip("W4L_SHOTS_DIR not set")
+		t.Skip("WHATS4_SHOTS_DIR not set")
 	}
 	for _, theme := range []string{"dark", "light"} {
 		for _, sz := range []struct {
 			w, h  int
 			scale []int
 		}{{1280, 800, []int{100}}, {701, 498, []int{100, 80}}, {900, 800, []int{150}}} {
-			t.Setenv("W4L_TEST_WINDOW", fmt.Sprintf("%dx%d", sz.w, sz.h))
+			t.Setenv("WHATS4_TEST_WINDOW", fmt.Sprintf("%dx%d", sz.w, sz.h))
 			b := newCallSheetBackend(t)
 			all := steps(patient(stepLoaded, 3), stepOpenSlow(fake.M6CallPeerID), sbStepNoPointer)
 			for _, pc := range sz.scale {

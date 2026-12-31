@@ -11,7 +11,7 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // queuePoster returns a poster whose scheduler queues work instead of
@@ -211,7 +211,7 @@ func TestAssetsDirUsesXDGCache(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := filepath.Join(tmp, "whats4linux", "assets"); got != want {
+	if want := filepath.Join(tmp, "whats4", "assets"); got != want {
 		t.Fatalf("got %q want %q", got, want)
 	}
 }
@@ -322,8 +322,8 @@ func TestSplitLines(t *testing.T) {
 
 func TestDirURI(t *testing.T) {
 	cases := map[string]string{
-		"/home/u/.cache/whats4linux-native/assets": "file:///home/u/.cache/whats4linux-native/assets",
-		"/tmp/with space/a#b":                      "file:///tmp/with%20space/a%23b",
+		"/home/u/.cache/whats4-native/assets": "file:///home/u/.cache/whats4-native/assets",
+		"/tmp/with space/a#b":                 "file:///tmp/with%20space/a%23b",
 	}
 	for in, want := range cases {
 		if got := dirURI(in); got != want {
@@ -381,7 +381,7 @@ func TestAppFlags(t *testing.T) {
 	if appFlags(Options{Unique: true, Screenshot: "x.png"}) != gio.ApplicationNonUnique {
 		t.Fatal("screenshot runs must never hand over to a running instance")
 	}
-	if AppID != "net.lugvitc.whats4linux" {
+	if AppID != "com.evertonbazu.whats4" {
 		t.Fatalf("AppID = %q", AppID)
 	}
 }

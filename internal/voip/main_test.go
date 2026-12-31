@@ -19,6 +19,6 @@ func TestMain(m *testing.M) {
 	openCameraFn = func(context.Context) (cameraCapture, error) { return nil, errRealDevice }
 	openMicFn = func(string) (meowcaller.AudioSource, error) { return nil, errRealDevice }
 	openSpeakerFn = func(string) (meowcaller.AudioSink, error) { return nil, errRealDevice }
-	_ = os.Setenv("W4L_CAMERA_DEVICE", "/nonexistent")
+	_ = os.Setenv("WHATS4_CAMERA_DEVICE", "/nonexistent")
 	os.Exit(m.Run())
 }

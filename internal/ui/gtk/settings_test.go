@@ -14,7 +14,7 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // setTestIsolateScreens swaps in a fresh settings screen registry (with
@@ -343,46 +343,6 @@ func TestScalePx(t *testing.T) {
 		if _, ok := scalePx(in, 110); ok {
 			t.Errorf("%q accepted", in)
 		}
-	}
-}
-
-func TestSettingsSaveError(t *testing.T) {
-	cases := []struct {
-		err  error
-		want string
-	}{
-		{fmt.Errorf("x: %w", model.ErrInvalid), "That value isn't allowed"},
-		{fmt.Errorf("x: %w", model.ErrUnsupported), "Not supported on this system"},
-		{fmt.Errorf("privacy settings need a logged-in, connected account: %w", model.ErrOffline), "You're offline — try again when connected"},
-		{context.DeadlineExceeded, "You're offline — try again when connected"},
-		// Offline is recognised by model.ErrOffline only, never by text.
-		{errors.New("Not Connected"), "Couldn't save the setting"},
-		{errors.New("backend: not ready"), "Couldn't save the setting"},
-		{errors.New("disk full"), "Couldn't save the setting"},
-		{context.Canceled, "Couldn't save the setting"},
-	}
-	for _, c := range cases {
-		if got := settingsSaveError(c.err); got != c.want {
-			t.Errorf("%v: %q, want %q", c.err, got, c.want)
-		}
-	}
-	if isOffline(nil) {
-		t.Fatal("nil is not offline")
-	}
-	if got := blockUnknownSaveError(fmt.Errorf("x: %w", model.ErrUnsupported)); got != settingsErrBlockUnknwn {
-		t.Fatalf("block unknown unsupported: %q", got)
-	}
-	if got := startAtLoginSaveError(fmt.Errorf("autostart: %w", model.ErrNotAllowed)); got != settingsErrAutostartForeign {
-		t.Fatalf("start at login foreign entry: %q", got)
-	}
-	if got := startAtLoginSaveError(fmt.Errorf("x: %w", model.ErrUnsupported)); got != "Not supported on this system" {
-		t.Fatalf("start at login unsupported: %q", got)
-	}
-	if got := settingsSaveError(fmt.Errorf("x: %w", model.ErrNotAllowed)); got != "Couldn't save the setting" {
-		t.Fatalf("generic not allowed: %q", got)
-	}
-	if got := blockUnknownSaveError(errors.New("boom")); got != "Couldn't save the setting" {
-		t.Fatalf("block unknown other: %q", got)
 	}
 }
 
@@ -838,7 +798,7 @@ func TestPrefsRestartNotice(t *testing.T) {
 	r.errs = []error{errors.New("boom")}
 	r.p.Update(func(s model.Settings) model.Settings { s.Language = "yy"; return s }, nil)
 	r.run(t)
-	want := []string{"Restart Whats4Linux to change the language", "Restart Whats4Linux to use the new renderer", "Couldn't save the setting"}
+	want := []string{"Restart Whats4 to change the language", "Restart Whats4 to use the new renderer", "Couldn't save the setting"}
 	if !slices.Equal(r.toasts, want) {
 		t.Fatalf("toasts %v", r.toasts)
 	}

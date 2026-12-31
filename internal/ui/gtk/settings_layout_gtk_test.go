@@ -14,7 +14,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 )
 
-// settingsLayoutMin is the W4L_TEST_WINDOW value for "as small as the
+// settingsLayoutMin is the WHATS4_TEST_WINDOW value for "as small as the
 // window gets": a fixed-size window is never smaller than its minimum.
 const settingsLayoutMin = "1x1"
 
@@ -52,7 +52,7 @@ func settingsLayoutStates() []settingsLayoutState {
 // settingsLayoutRun opens Settings in a window of size at the UI scale
 // and runs check in every state once it is laid out.
 func settingsLayoutRun(t *testing.T, size string, scale int, check func(u *ui, p *settingsPage, state string)) {
-	t.Setenv("W4L_TEST_WINDOW", size)
+	t.Setenv("WHATS4_TEST_WINDOW", size)
 	advTestIsolate(t, "")
 	b := newAdvTestBackend("")
 	b.cur.FontScale = scale

@@ -1,6 +1,6 @@
 package gtkui
 
-import "github.com/lugvitc/whats4linux/internal/model"
+import "github.com/evertonbazu/whats4/internal/model"
 
 // Hooks that let later media tasks plug into the image and sticker parts
 // without editing them: the lightbox registers the viewer, the save task

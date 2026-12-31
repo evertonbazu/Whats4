@@ -1,9 +1,9 @@
 // Screenshot actions of the message menu, the delete dialog and the
 // message info panel. TestMessageMenuShotActions runs every action on the
 // fake m3 scenario; TestMessageMenuShots also writes the PNGs into
-// $W4L_SHOTS_DIR (the menu popover is composited, see captureWithPopover):
+// $WHATS4_SHOTS_DIR (the menu popover is composited, see captureWithPopover):
 //
-//	W4L_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestMessageMenuShots
+//	WHATS4_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestMessageMenuShots
 
 //go:build !race
 
@@ -21,7 +21,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 func TestMessageMenuShotActions(t *testing.T) {
@@ -100,9 +100,9 @@ func TestMessageMenuShotErrors(t *testing.T) {
 type menuShot struct{ file, action, theme string }
 
 func TestMessageMenuShots(t *testing.T) {
-	dir := os.Getenv("W4L_SHOTS_DIR")
+	dir := os.Getenv("WHATS4_SHOTS_DIR")
 	if dir == "" {
-		t.Skip("W4L_SHOTS_DIR not set")
+		t.Skip("WHATS4_SHOTS_DIR not set")
 	}
 	testUI(t)
 	setupMenu(t)

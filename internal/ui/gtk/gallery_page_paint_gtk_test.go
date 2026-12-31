@@ -6,7 +6,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // TestGalleryPagePaintsPanelToBottom: on "Media, links and docs" the

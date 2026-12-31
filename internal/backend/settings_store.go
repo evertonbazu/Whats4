@@ -6,8 +6,8 @@ import (
 	"math"
 	"slices"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // app_settings.json keys of model.Settings (React's names where React had
@@ -26,7 +26,6 @@ const (
 	keyIncomingCallSounds        = "incomingCallSounds"
 	keyIncomingSounds            = "incomingSounds"
 	keyOutgoingSounds            = "outgoingSounds"
-	keyStartAtLogin              = "startAtLogin"
 	keyMinimizeToTray            = "minimizeToTray"
 	keyLanguage                  = "language"
 	keyFontScale                 = "fontScale"
@@ -51,7 +50,6 @@ func settingsSvcBools(s *model.Settings) map[string]*bool {
 		keyIncomingCallSounds:        &s.IncomingCallSounds,
 		keyIncomingSounds:            &s.IncomingSounds,
 		keyOutgoingSounds:            &s.OutgoingSounds,
-		keyStartAtLogin:              &s.StartAtLogin,
 		keyMinimizeToTray:            &s.MinimizeToTray,
 		keySpellCheck:                &s.SpellCheck,
 		keyReplaceTextWithEmojis:     &s.ReplaceTextWithEmojis,

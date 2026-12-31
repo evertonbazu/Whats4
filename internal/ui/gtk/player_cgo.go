@@ -13,9 +13,9 @@ package gtkui
 // #include <gtk/gtk.h>
 // #include "media_teardown.h"
 //
-// static gpointer w4l_object_ref(uintptr_t p) { return g_object_ref((gpointer)p); }
+// static gpointer whats4_object_ref(uintptr_t p) { return g_object_ref((gpointer)p); }
 //
-// static char *w4l_media_stream_error(uintptr_t stream_ptr) {
+// static char *whats4_media_stream_error(uintptr_t stream_ptr) {
 // 	const GError *err = gtk_media_stream_get_error(GTK_MEDIA_STREAM((gpointer)stream_ptr));
 // 	if (err == NULL) return NULL;
 // 	return g_strdup(err->message ? err->message : "media stream error");
@@ -36,7 +36,7 @@ import (
 // refMediaFile takes a C reference to mf and returns its pointer (for
 // mediaStream: see there).
 func refMediaFile(mf *gtk.MediaFile) unsafe.Pointer {
-	p := C.w4l_object_ref(C.uintptr_t(coreglib.InternObject(mf).Native()))
+	p := C.whats4_object_ref(C.uintptr_t(coreglib.InternObject(mf).Native()))
 	runtime.KeepAlive(mf)
 	return unsafe.Pointer(p)
 }
@@ -54,7 +54,7 @@ func mediaFileFromNative(p unsafe.Pointer) *gtk.MediaFile {
 // mediaStreamError is the stream's error, nil while it is fine.
 func mediaStreamError(mf *gtk.MediaFile) error {
 	ptr := coreglib.InternObject(mf).Native()
-	msg := C.w4l_media_stream_error(C.uintptr_t(ptr))
+	msg := C.whats4_media_stream_error(C.uintptr_t(ptr))
 	runtime.KeepAlive(mf)
 	if msg == nil {
 		return nil
@@ -68,7 +68,7 @@ func mediaStreamError(mf *gtk.MediaFile) error {
 // thread only.
 func clearMediaFile(mf *gtk.MediaFile) (guarded bool) {
 	ptr := coreglib.InternObject(mf).Native()
-	guarded = C.w4l_media_file_clear(C.uintptr_t(ptr)) != 0
+	guarded = C.whats4_media_file_clear(C.uintptr_t(ptr)) != 0
 	runtime.KeepAlive(mf)
 	return guarded
 }
@@ -77,21 +77,21 @@ func clearMediaFile(mf *gtk.MediaFile) (guarded bool) {
 // GstPlay now (an open GtkGstMediaFile and the gst functions found).
 func mediaFileGuardable(mf *gtk.MediaFile) bool {
 	ptr := coreglib.InternObject(mf).Native()
-	ok := C.w4l_media_file_guardable(C.uintptr_t(ptr)) != 0
+	ok := C.whats4_media_file_guardable(C.uintptr_t(ptr)) != 0
 	runtime.KeepAlive(mf)
 	return ok
 }
 
 func mediaFileSetRate(mf *gtk.MediaFile, rate float64) bool {
 	ptr := coreglib.InternObject(mf).Native()
-	ok := C.w4l_media_file_set_rate(C.uintptr_t(ptr), C.double(rate)) != 0
+	ok := C.whats4_media_file_set_rate(C.uintptr_t(ptr), C.double(rate)) != 0
 	runtime.KeepAlive(mf)
 	return ok
 }
 
 func mediaFileRate(mf *gtk.MediaFile) float64 {
 	ptr := coreglib.InternObject(mf).Native()
-	rate := float64(C.w4l_media_file_get_rate(C.uintptr_t(ptr)))
+	rate := float64(C.whats4_media_file_get_rate(C.uintptr_t(ptr)))
 	runtime.KeepAlive(mf)
 	return rate
 }
@@ -101,11 +101,11 @@ func mediaFileRate(mf *gtk.MediaFile) float64 {
 // thread, the crash or deadlock this guards against) and those left alone
 // because their pipeline never stopped (abandoned). Tests.
 func gstPlayDrains() (pending, offThread, abandoned int) {
-	return int(C.w4l_play_drains_pending()), int(C.w4l_play_offthread_disposals()), int(C.w4l_play_abandoned_count())
+	return int(C.whats4_play_drains_pending()), int(C.whats4_play_offthread_disposals()), int(C.whats4_play_abandoned_count())
 }
 
 // gstPlayGuarded is the number of guarded closes so far (tests).
-func gstPlayGuarded() int { return int(C.w4l_play_guarded_count()) }
+func gstPlayGuarded() int { return int(C.whats4_play_guarded_count()) }
 
 // gstPlayDrainStates splits the pending guarded GstPlays: settling (still
 // stopping for less than stuckAfter, or released and being finalized),
@@ -114,7 +114,7 @@ func gstPlayGuarded() int { return int(C.w4l_play_guarded_count()) }
 // the guard). Tests.
 func gstPlayDrainStates(stuckAfter time.Duration) (settling, stuck, quietStuck int) {
 	var se, st, qu C.int
-	C.w4l_play_drain_states(C.guint(stuckAfter/(C.W4L_PLAY_POLL_MS*time.Millisecond)), &se, &st, &qu)
+	C.whats4_play_drain_states(C.guint(stuckAfter/(C.WHATS4_PLAY_POLL_MS*time.Millisecond)), &se, &st, &qu)
 	return int(se), int(st), int(qu)
 }
 
@@ -122,28 +122,28 @@ func gstPlayDrainStates(stuckAfter time.Duration) (settling, stuck, quietStuck i
 type gstLookup int
 
 const (
-	gstUnresolved gstLookup = C.W4L_GST_UNRESOLVED
-	gstGlobal     gstLookup = C.W4L_GST_GLOBAL    // GTK links GStreamer
-	gstLibraries  gstLookup = C.W4L_GST_LIBRARIES // a local GTK media module
+	gstUnresolved gstLookup = C.WHATS4_GST_UNRESOLVED
+	gstGlobal     gstLookup = C.WHATS4_GST_GLOBAL    // GTK links GStreamer
+	gstLibraries  gstLookup = C.WHATS4_GST_LIBRARIES // a local GTK media module
 )
 
 // gstLookupMode restricts the lookup (tests).
 type gstLookupMode int
 
 const (
-	lookupNormal   gstLookupMode = C.W4L_LOOKUP_NORMAL
-	lookupNoGlobal gstLookupMode = C.W4L_LOOKUP_NO_GLOBAL // as with a local module
-	lookupNone     gstLookupMode = C.W4L_LOOKUP_NONE      // GStreamer not found
+	lookupNormal   gstLookupMode = C.WHATS4_LOOKUP_NORMAL
+	lookupNoGlobal gstLookupMode = C.WHATS4_LOOKUP_NO_GLOBAL // as with a local module
+	lookupNone     gstLookupMode = C.WHATS4_LOOKUP_NONE      // GStreamer not found
 )
 
 // resetGstLookup forgets the lookup and the log-once flag; layoutSkew
 // offsets the expected GtkGstMediaFile instance size (tests).
 func resetGstLookup(mode gstLookupMode, layoutSkew int) {
-	C.w4l_gst_lookup_reset(C.int(mode), C.int(layoutSkew))
+	C.whats4_gst_lookup_reset(C.int(mode), C.int(layoutSkew))
 }
 
 // gstLookupState is where the GStreamer functions were found and how many
 // times the unguarded close was logged since the last reset (tests).
 func gstLookupState() (gstLookup, int) {
-	return gstLookup(C.w4l_gst_lookup_path()), int(C.w4l_unguarded_logs())
+	return gstLookup(C.whats4_gst_lookup_path()), int(C.whats4_unguarded_logs())
 }

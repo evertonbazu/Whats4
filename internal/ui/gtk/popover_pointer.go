@@ -7,7 +7,7 @@ package gtkui
 // /* Whether win's focus widget is in a popover (or is one). Asked in C: the
 //    focus is mostly on a list's row, and a Go wrapper of a row delays its
 //    dispose until the Go GC runs (cursor.go, list_headings.go). */
-// static gboolean w4l_focus_in_popover(uintptr_t win) {
+// static gboolean whats4_focus_in_popover(uintptr_t win) {
 // 	GtkWidget *f = gtk_window_get_focus(GTK_WINDOW((gpointer)win));
 // 	return f != NULL && gtk_widget_get_ancestor(f, GTK_TYPE_POPOVER) != NULL;
 // }
@@ -43,7 +43,7 @@ import (
 var pointerInput bool
 
 // pressWatchName names the controllers that note presses (watchPresses).
-const pressWatchName = "w4l-press-watch"
+const pressWatchName = "whats4-press-watch"
 
 func init() {
 	registerStartup("popover.pointer-focus", func(h *Host) { quietPointerPopovers(h.Window()) })
@@ -138,7 +138,7 @@ func focusMovedIntoPopover(w gtk.Widgetter, note func(uint)) {
 	if win == nil {
 		return
 	}
-	inPopover := C.w4l_focus_in_popover(C.uintptr_t(nativeOf(win))) != 0
+	inPopover := C.whats4_focus_in_popover(C.uintptr_t(nativeOf(win))) != 0
 	runtime.KeepAlive(win)
 	if !inPopover {
 		return

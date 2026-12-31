@@ -5,8 +5,8 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // Poll registrations (plan M6 Appendix A): the "poll" bubble part, the

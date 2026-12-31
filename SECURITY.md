@@ -4,7 +4,7 @@
 
 ## Como relatar uma vulnerabilidade
 
-Se você descobrir uma vulnerabilidade no **Whats4Linux**, faça o relato por um canal privado.
+Se você descobrir uma vulnerabilidade no **Whats4**, faça o relato por um canal privado.
 
 <a name="how-to-report"></a>
 
@@ -55,7 +55,7 @@ Confirmamos o recebimento em prazo razoável, avaliamos a gravidade e o impacto 
 
 ## Dados e privacidade
 
-O Whats4Linux guarda os dados do usuário **no computador** e não coleta dados de uso ou telemetria. A criptografia e o processamento do protocolo dependem da biblioteca `whatsmeow`.
+O Whats4 guarda os dados do usuário **no computador** e não coleta dados de uso ou telemetria. A criptografia e o processamento do protocolo dependem da biblioteca `whatsmeow`.
 
 Quem contribui com o projeto deve:
 
@@ -67,7 +67,7 @@ Quem contribui com o projeto deve:
 
 ## Limitações conhecidas
 
-O Whats4Linux é um cliente **não oficial**. O uso de um cliente não oficial pode violar os Termos de Serviço do WhatsApp. Restrições e bloqueios de conta estão fora do controle do projeto. Use o software a seu critério.
+O Whats4 é um cliente **não oficial**. O uso de um cliente não oficial pode violar os Termos de Serviço do WhatsApp. Restrições e bloqueios de conta estão fora do controle do projeto. Use o software a seu critério.
 
 <a name="-responsible-disclosure"></a>
 

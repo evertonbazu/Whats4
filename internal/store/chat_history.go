@@ -3,7 +3,7 @@ package store
 import (
 	"context"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // WalkChat visits the visible history from one local snapshot in timeline

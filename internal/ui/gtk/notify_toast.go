@@ -11,9 +11,9 @@ import (
 	"log"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/notify"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/notify"
 )
 
 // toastLockTimeout bounds how long a toast (or its reply) waits for a

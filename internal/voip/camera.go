@@ -13,7 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/misc"
+	"github.com/evertonbazu/whats4/internal/misc"
 )
 
 // Camera frames are encoded by ffmpeg (zero-latency, no B-frames)

@@ -9,12 +9,12 @@ import (
 
 	"github.com/urfave/cli"
 
-	"github.com/lugvitc/whats4linux/cmd/common"
-	"github.com/lugvitc/whats4linux/internal/backend"
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/misc"
-	"github.com/lugvitc/whats4linux/internal/model"
-	gtkui "github.com/lugvitc/whats4linux/internal/ui/gtk"
+	"github.com/evertonbazu/whats4/cmd/common"
+	"github.com/evertonbazu/whats4/internal/backend"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/misc"
+	"github.com/evertonbazu/whats4/internal/model"
+	gtkui "github.com/evertonbazu/whats4/internal/ui/gtk"
 )
 
 // stubFakeUI replaces the GTK runner of --fake for one test.
@@ -109,14 +109,14 @@ func TestExecuteVersion(t *testing.T) {
 	stdout := os.Stdout
 	os.Stdout = w
 	defer func() { os.Stdout = stdout }()
-	err = Execute([]string{"w4l", "version"}, BuildArgs{Version: "1.2.3", BuildType: "test", Date: "2026-12-12", Commit: "abc123"})
+	err = Execute([]string{"whats4", "version"}, BuildArgs{Version: "1.2.3", BuildType: "test", Date: "2026-12-12", Commit: "abc123"})
 	_ = w.Close()
 	os.Stdout = stdout
 	out, _ := io.ReadAll(r)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"whats4linux 1.2.3-test", "Build: 2026-12-12=abc123"} {
+	for _, want := range []string{"Whats4 1.2.3-test", "Build: 2026-12-12=abc123"} {
 		if !strings.Contains(string(out), want) || !strings.Contains(common.VersionCmdStr, want) {
 			t.Fatalf("version output %q lacks %q", out, want)
 		}
@@ -127,7 +127,7 @@ func TestExecuteVersion(t *testing.T) {
 	// Without commit and date there is no build line.
 	r2, w2, _ := os.Pipe()
 	os.Stdout = w2
-	err = Execute([]string{"w4l", "version"}, BuildArgs{Version: "1", BuildType: "dev"})
+	err = Execute([]string{"whats4", "version"}, BuildArgs{Version: "1", BuildType: "dev"})
 	_ = w2.Close()
 	os.Stdout = stdout
 	_, _ = io.ReadAll(r2)

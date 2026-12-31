@@ -7,7 +7,7 @@ package gtkui
 // /* Sets the no-emoji hint on win's focus widget if that is a text field.
 //    In C: the focus is mostly on a list's row, and a Go wrapper of a row
 //    delays its dispose until the Go GC runs (cursor.go, list_headings.go). */
-// static void w4l_drop_stock_emoji(uintptr_t win) {
+// static void whats4_drop_stock_emoji(uintptr_t win) {
 // 	GtkWidget *f = gtk_window_get_focus(GTK_WINDOW((gpointer)win));
 // 	if (GTK_IS_TEXT(f)) {
 // 		GtkInputHints h = gtk_text_get_input_hints(GTK_TEXT(f));
@@ -58,6 +58,6 @@ func focusedTextField(w gtk.Widgetter) {
 // dropStockEmoji sets the no-emoji hint on the text field with the focus
 // of win (nothing if the focus is on something else).
 func dropStockEmoji(win *gtk.Window) {
-	C.w4l_drop_stock_emoji(C.uintptr_t(nativeOf(win)))
+	C.whats4_drop_stock_emoji(C.uintptr_t(nativeOf(win)))
 	runtime.KeepAlive(win)
 }

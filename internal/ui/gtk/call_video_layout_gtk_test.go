@@ -19,8 +19,8 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // stepCallDevices opens or shuts the card's device lists and waits for it.
@@ -116,7 +116,7 @@ func TestSidebarMinimumHeightWithoutCall(t *testing.T) {
 // every state, also with the device lists open: above all what it says
 // about our camera, and the buttons.
 func TestCallCardOnScreen(t *testing.T) {
-	t.Setenv("W4L_TEST_WINDOW", "701x498")
+	t.Setenv("WHATS4_TEST_WINDOW", "701x498")
 	b := newCallSheetBackend(t)
 	all := steps(patient(stepLoaded, 3), stepOpenSlow(fake.M6CallPeerID))
 	for _, pc := range []int{100, 80} {

@@ -1,6 +1,6 @@
 package gtkui
 
-import "github.com/lugvitc/whats4linux/internal/i18n"
+import "github.com/evertonbazu/whats4/internal/i18n"
 
 // "Go to message" (WhatsApp's media viewer): close the viewer and scroll
 // the chat to the shown item. The chat info gallery opens the viewer, so

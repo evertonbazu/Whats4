@@ -9,7 +9,7 @@ package gtkui
 //  * corner of its border box; what lies beneath the widget is not part of
 //  * it). -1 when that cannot be told now: no renderer, no allocation, or
 //  * nothing painted at all. Done in C: gotk4 cannot hold render nodes. */
-// static int w4l_widget_opaque_percent(uintptr_t widget_ptr, float x, float y, float w, float h) {
+// static int whats4_widget_opaque_percent(uintptr_t widget_ptr, float x, float y, float w, float h) {
 // 	GtkWidget *widget = GTK_WIDGET((gpointer)widget_ptr);
 // 	GtkNative *native = gtk_widget_get_native(widget);
 // 	GskRenderer *renderer = native ? gtk_native_get_renderer(native) : NULL;
@@ -53,7 +53,7 @@ import (
 // -1 when it cannot be told now (not mapped, a layout pending, nothing
 // painted). Main thread only; it renders the area off screen.
 func widgetOpaquePercent(widget gtk.Widgetter, x, y, w, h float64) int {
-	p := C.w4l_widget_opaque_percent(C.uintptr_t(coreglib.InternObject(widget).Native()),
+	p := C.whats4_widget_opaque_percent(C.uintptr_t(coreglib.InternObject(widget).Native()),
 		C.float(x), C.float(y), C.float(w), C.float(h))
 	runtime.KeepAlive(widget)
 	return int(p)

@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 func TestChannelsDiscovery(t *testing.T) {
@@ -19,7 +19,7 @@ func TestChannelsDiscovery(t *testing.T) {
 	registerMessageSearch()
 	registerSendLock()
 	registerStatus()
-	dir := os.Getenv("W4L_CHANNEL_SHOTS")
+	dir := os.Getenv("WHATS4_CHANNEL_SHOTS")
 	var d *channelBrowser
 	runUISteps(t, newM5(t), Options{Width: 1210, Height: 856, Theme: "dark"}, steps(
 		patient(stepLoaded, 3), stepTab(channelsTabID), stepChanState(tabStateList),

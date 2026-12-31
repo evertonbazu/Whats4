@@ -18,16 +18,16 @@ import (
 	"github.com/diamondburned/gotk4/pkg/glib/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/textfmt"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/textfmt"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // TestComposerMentionsGTK drives the composer against the fake backend: the
 // "@" suggestions (keyboard and filtering), the inserted "@<digits>" token
 // becoming a mention when sent, and typing presence. With
-// W4L_MENTION_SHOT=<file.png> it also writes a screenshot of the open popup.
+// WHATS4_MENTION_SHOT=<file.png> it also writes a screenshot of the open popup.
 // Needs a display; skipped without.
 func TestComposerMentionsGTK(t *testing.T) {
 	if testing.Short() {
@@ -132,7 +132,7 @@ func TestComposerMentionsGTK(t *testing.T) {
 	}
 	waitFor("composing", func() bool { return lastPresence(fake.GroupChatID) == "composing" })
 
-	if shot := os.Getenv("W4L_MENTION_SHOT"); shot != "" {
+	if shot := os.Getenv("WHATS4_MENTION_SHOT"); shot != "" {
 		spin(400 * time.Millisecond) // avatars, popup placement
 		if err := saveMentionShot(win, k.popup.popover, shot); err != nil {
 			t.Fatalf("screenshot: %v", err)
@@ -302,7 +302,7 @@ func equalStrings(a, b []string) bool {
 // compositor placed it: the popover is its own surface, so it is rendered
 // separately and composited using its popup position.
 func saveMentionShot(win *gtk.Window, pop *gtk.Popover, path string) error {
-	dir, err := os.MkdirTemp("", "w4l-shot")
+	dir, err := os.MkdirTemp("", "whats4-shot")
 	if err != nil {
 		return err
 	}

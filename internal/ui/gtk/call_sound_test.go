@@ -257,7 +257,7 @@ func TestSoundCacheDir(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if d != filepath.Join(cache, "whats4linux", "sounds") {
+	if d != filepath.Join(cache, "whats4", "sounds") {
 		t.Errorf("dir %q", d)
 	}
 	if st, err := os.Lstat(d); err != nil || !st.IsDir() || st.Mode().Perm() != 0o700 {
@@ -277,19 +277,19 @@ func TestSoundCacheDir(t *testing.T) {
 	// sounds is a symlink → refused.
 	cache2 := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", cache2)
-	if err := os.MkdirAll(filepath.Join(cache2, "whats4linux"), 0o700); err != nil {
+	if err := os.MkdirAll(filepath.Join(cache2, "whats4"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Symlink(t.TempDir(), filepath.Join(cache2, "whats4linux", "sounds")); err != nil {
+	if err := os.Symlink(t.TempDir(), filepath.Join(cache2, "whats4", "sounds")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := soundCacheDir(); err == nil {
 		t.Error("symlinked sounds dir accepted")
 	}
-	// whats4linux is a symlink → refused.
+	// whats4 is a symlink → refused.
 	cache3 := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", cache3)
-	if err := os.Symlink(t.TempDir(), filepath.Join(cache3, "whats4linux")); err != nil {
+	if err := os.Symlink(t.TempDir(), filepath.Join(cache3, "whats4")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := soundCacheDir(); err == nil {
@@ -298,10 +298,10 @@ func TestSoundCacheDir(t *testing.T) {
 	// sounds is a regular file → refused.
 	cache4 := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", cache4)
-	if err := os.MkdirAll(filepath.Join(cache4, "whats4linux"), 0o700); err != nil {
+	if err := os.MkdirAll(filepath.Join(cache4, "whats4"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(cache4, "whats4linux", "sounds"), nil, 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(cache4, "whats4", "sounds"), nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := soundCacheDir(); err == nil {

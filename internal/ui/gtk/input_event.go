@@ -4,16 +4,16 @@ package gtkui
 // #include <gtk/gtk.h>
 // #include <stdint.h>
 //
-// extern void w4lInputType(uintptr_t data, int kind);
+// extern void whats4InputType(uintptr_t data, int kind);
 //
-// static gboolean w4l_input_event(GtkEventControllerLegacy *controller, GdkEvent *ev, gpointer data) {
-//     w4lInputType((uintptr_t)data, gdk_event_get_event_type(ev));
+// static gboolean whats4_input_event(GtkEventControllerLegacy *controller, GdkEvent *ev, gpointer data) {
+//     whats4InputType((uintptr_t)data, gdk_event_get_event_type(ev));
 //     return GDK_EVENT_PROPAGATE;
 // }
 //
-// static gpointer w4l_input_callback(void) { return (gpointer)w4l_input_event; }
+// static gpointer whats4_input_callback(void) { return (gpointer)whats4_input_event; }
 //
-// static uintptr_t w4l_event_surface(uintptr_t controller) {
+// static uintptr_t whats4_event_surface(uintptr_t controller) {
 //     GdkEvent *ev = gtk_event_controller_get_current_event((GtkEventController *)controller);
 //     return ev ? (uintptr_t)gdk_event_get_surface(ev) : 0;
 // }
@@ -35,12 +35,12 @@ import (
 func captureInput(w gtk.Widgetter, f func(gdk.EventType)) {
 	ctl := gtk.NewEventControllerLegacy()
 	ctl.SetPropagationPhase(gtk.PhaseCapture)
-	coreglib.ConnectGeneratedClosure(ctl, "event", false, unsafe.Pointer(C.w4l_input_callback()), f)
+	coreglib.ConnectGeneratedClosure(ctl, "event", false, unsafe.Pointer(C.whats4_input_callback()), f)
 	gtk.BaseWidget(w).AddController(ctl)
 }
 
-//export w4lInputType
-func w4lInputType(data C.uintptr_t, kind C.int) {
+//export whats4InputType
+func whats4InputType(data C.uintptr_t, kind C.int) {
 	if !selectingInput(gdk.EventType(kind)) {
 		return
 	}
@@ -61,7 +61,7 @@ func selectingInput(kind gdk.EventType) bool {
 }
 
 func currentEventSurface(ctl gtk.EventControllerer) uintptr {
-	surface := C.w4l_event_surface(C.uintptr_t(coreglib.InternObject(gtk.BaseEventController(ctl)).Native()))
+	surface := C.whats4_event_surface(C.uintptr_t(coreglib.InternObject(gtk.BaseEventController(ctl)).Native()))
 	runtime.KeepAlive(ctl)
 	return uintptr(surface)
 }

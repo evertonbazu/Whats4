@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // capabilityCalls calls every M3–M6 capability method with ctx; each
@@ -29,7 +29,7 @@ func capabilityCalls(b *Backend) map[string]func(context.Context) error {
 		"Fetch":     func(c context.Context) error { return e1(b.FetchMedia(c, M3DirectID, M3MsgLink)) },
 		"Thumb":     func(c context.Context) error { return e1(b.MediaThumbnail(c, M3DirectID, M3MsgLink)) },
 		"SaveAs": func(c context.Context) error {
-			return b.SaveMediaAs(c, M3DirectID, M3MsgLink, filepath.Join(os.TempDir(), "w4l-fake-never-written"))
+			return b.SaveMediaAs(c, M3DirectID, M3MsgLink, filepath.Join(os.TempDir(), "whats4-fake-never-written"))
 		},
 		"FileName": func(c context.Context) error { return e1(b.MediaFileName(c, M3DirectID, M3MsgLink)) },
 		"SendMedia": func(c context.Context) error {
@@ -219,14 +219,14 @@ func TestNewMediaDir(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer b.Close()
-	want := filepath.Join(cache, "whats4linux", "fake", "m4", "media")
+	want := filepath.Join(cache, "whats4", "fake", "m4", "media")
 	if b.opts.MediaDir != want {
 		t.Fatalf("media dir %q", b.opts.MediaDir)
 	}
 	if _, err := os.Stat(filepath.Join(want, "m4-image.png")); err != nil {
 		t.Fatal(err)
 	}
-	if d, _ := defaultMediaDir("", userCacheDir); d != filepath.Join(cache, "whats4linux", "fake", "default", "media") {
+	if d, _ := defaultMediaDir("", userCacheDir); d != filepath.Join(cache, "whats4", "fake", "default", "media") {
 		t.Fatalf("default %q", d)
 	}
 	// the default scenario creates no media dir
@@ -235,7 +235,7 @@ func TestNewMediaDir(t *testing.T) {
 		t.Fatal(err)
 	}
 	d.Close()
-	if _, err := os.Stat(filepath.Join(cache, "whats4linux", "fake", "default", "media")); err == nil {
+	if _, err := os.Stat(filepath.Join(cache, "whats4", "fake", "default", "media")); err == nil {
 		t.Fatal("default media dir created")
 	}
 	userCacheDir = func() (string, error) { return "", errors.New("no home") }

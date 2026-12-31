@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/types/events"
 )
@@ -254,7 +254,7 @@ func (b *Backend) handleConnEvent(evt any) bool {
 	case *events.TemporaryBan:
 		b.connRefused(v.String() + ".")
 	case *events.ClientOutdated:
-		b.connRefused("This version of Whats4Linux is no longer supported. Update the app to log in.")
+		b.connRefused("This version of Whats4 is no longer supported. Update the app to log in.")
 	case *events.StreamReplaced:
 		// Another client took over this session; redialling on our own
 		// would steal it back and forth. The user decides (Try again).
@@ -327,7 +327,7 @@ func (b *Backend) watchWake(watch func(ctx context.Context, woke func())) {
 
 // errStreamReplaced is the LoginError text after another client took over
 // this session (events.StreamReplaced).
-const errStreamReplaced = "This session was opened elsewhere, so Whats4Linux went offline here. Click Try again to reconnect."
+const errStreamReplaced = "This session was opened elsewhere, so Whats4 went offline here. Click Try again to reconnect."
 
 // loginReconnect takes over the reconnect after pairing
 // (events.ManualLoginReconnect; whatsmeow's own one-shot reconnect is

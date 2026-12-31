@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/misc"
+	"github.com/evertonbazu/whats4/internal/misc"
 )
 
 // Every decoded picture leaves ffmpeg in a box of this size, scaled down to

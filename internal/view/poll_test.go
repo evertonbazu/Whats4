@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 var pollT0 = time.Date(2026, 12, 12, 10, 0, 0, 0, time.UTC)

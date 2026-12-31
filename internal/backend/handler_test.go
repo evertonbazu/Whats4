@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/misc"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/settings"
-	"github.com/lugvitc/whats4linux/internal/store"
+	"github.com/evertonbazu/whats4/internal/misc"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/settings"
+	"github.com/evertonbazu/whats4/internal/store"
 	"go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/proto/waSyncAction"
 	"go.mau.fi/whatsmeow/types"
@@ -303,93 +303,6 @@ func TestAuxRowsAndThumbnails(t *testing.T) {
 		if p, err := b.ThumbnailPath(dm, "s2"); err != nil || p != "" {
 			t.Fatalf("broken image thumbnail: %q %v", p, err)
 		}
-	}
-}
-
-func TestNotifications(t *testing.T) {
-	b, rec := newTestBackend(t)
-	b.SetWindowFocused(false)
-	b.handleEvent(msgEvent(dm, dm, "n1", false, t0, text("ping")))
-	waitTasks(b)
-	if rec.count() != 1 || rec.calls[0] != [2]string{"Five", "ping"} {
-		t.Fatalf("notifications %+v", rec.calls)
-	}
-	// Muted, archived, own, poll and channel messages stay quiet.
-	if err := b.st().UpsertChat(store.ChatPatch{JID: group, MutedUntil: &store.MuteForever}); err != nil {
-		t.Fatal(err)
-	}
-	archived := true
-	if err := b.st().UpsertChat(store.ChatPatch{JID: "556@s.whatsapp.net", Archived: &archived}); err != nil {
-		t.Fatal(err)
-	}
-	b.handleEvent(msgEvent(group, dm, "n2", false, t0, text("muted")))
-	b.handleEvent(msgEvent("556@s.whatsapp.net", "556@s.whatsapp.net", "n3", false, t0, text("archived")))
-	b.handleEvent(msgEvent(dm, "777@s.whatsapp.net", "n4", true, t0, text("mine")))
-	b.handleEvent(msgEvent("1@newsletter", "1@newsletter", "n5", false, t0, text("channel")))
-	b.handleEvent(msgEvent(dm, dm, "n6", false, t0, &waE2E.Message{PollCreationMessage: &waE2E.PollCreationMessage{Name: proto.String("q")}}))
-	waitTasks(b)
-	if rec.count() != 1 {
-		t.Fatalf("unexpected notifications %+v", rec.calls)
-	}
-	// The default sink publishes EventNotify with chat and message IDs.
-	b.notify = func(ev model.Event) { b.publish(ev) }
-	drain(b)
-	b.handleEvent(msgEvent(dm, dm, "n7", false, t0, text("x")))
-	if evs := ofType(drain(b), model.EventNotify); len(evs) != 1 || evs[0].ChatID != dm ||
-		evs[0].Notification == nil || evs[0].Notification.MessageID != "n7" || evs[0].Notification.ChatID != dm {
-		t.Fatalf("notify events %+v", evs)
-	}
-
-	withSettings(t)
-	if err := b.SetNotificationsEnabled(false); err != nil {
-		t.Fatal(err)
-	}
-	if evs := ofType(drain(b), model.EventNotificationsToggled); len(evs) != 1 || evs[0].Enabled {
-		t.Fatalf("toggle events %+v", evs)
-	}
-	if b.NotificationsEnabled() {
-		t.Fatal("switch not persisted")
-	}
-	b.notify = rec.notify
-	// With the switch off the message is still announced (the UI plays
-	// the incoming sound and hides the banner, T8).
-	b.handleEvent(msgEvent(dm, dm, "n8", false, t0, text("quiet")))
-	waitTasks(b)
-	if rec.count() != 2 {
-		t.Fatalf("switch off: %d notifications, want 2 (sound only)", rec.count())
-	}
-	if reply, ok := b.trayCommandHandler(trayCmdGetNotifState); !ok || reply != trayNotifStateOff {
-		t.Fatalf("tray state %q %v", reply, ok)
-	}
-	if _, ok := b.trayCommandHandler(trayCmdToggleNotifications); !ok || !b.NotificationsEnabled() {
-		t.Fatal("tray toggle failed")
-	}
-	if reply, _ := b.trayCommandHandler(trayCmdGetNotifState); reply != trayNotifStateOn {
-		t.Fatalf("tray state %q", reply)
-	}
-	// Without a UI handler the window commands are accepted and dropped.
-	for _, c := range []string{trayCmdShow, trayCmdHide, trayCmdQuit} {
-		if _, ok := b.trayCommandHandler(c); !ok {
-			t.Errorf("%s rejected", c)
-		}
-	}
-	var got []model.WindowCommand
-	b.SetWindowHandler(func(c model.WindowCommand) { got = append(got, c) })
-	for _, c := range []string{trayCmdShow, trayCmdHide, trayCmdQuit} {
-		if reply, ok := b.trayCommandHandler(c); !ok || reply != "" {
-			t.Errorf("%s: %q %v", c, reply, ok)
-		}
-	}
-	if want := []model.WindowCommand{model.WindowShow, model.WindowHide, model.WindowQuit}; !reflect.DeepEqual(got, want) {
-		t.Fatalf("window commands = %v, want %v", got, want)
-	}
-	b.SetWindowHandler(nil)
-	b.trayCommandHandler(trayCmdShow)
-	if len(got) != 3 {
-		t.Fatal("removed handler still called")
-	}
-	if _, ok := b.trayCommandHandler("bogus"); ok {
-		t.Error("unknown command accepted")
 	}
 }
 

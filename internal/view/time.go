@@ -4,7 +4,7 @@ package view
 import (
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/i18n"
 )
 
 // TwentyFourHourClock forces the 24-hour clock for every language. With

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/store"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/store"
 	"go.mau.fi/whatsmeow"
 )
 
@@ -80,7 +80,7 @@ func TestExpiredDownloadLogged(t *testing.T) {
 func TestRedactSavePath(t *testing.T) {
 	for _, tc := range []struct{ msg, dest, want string }{
 		{`backend: save destination "/home/ann/Down loads/a\tb.jpg" bad`, "/home/ann/Down loads/a\tb.jpg", `backend: save destination <destination> bad`},
-		{"open /home/ann/Downloads/.w4l-save-123: permission denied", "/home/ann/Downloads/x.jpg", "open <Downloads>/.w4l-save-123: permission denied"},
+		{"open /home/ann/Downloads/.whats4-save-123: permission denied", "/home/ann/Downloads/x.jpg", "open <Downloads>/.whats4-save-123: permission denied"},
 		{"rename /home/ann/x/../Downloads/x.jpg", "/home/ann/x/../Downloads/x.jpg", "rename <destination>"},
 		{"at /x.jpg", "/x.jpg", "at <destination>"},
 		{"nothing here", "", "nothing here"},

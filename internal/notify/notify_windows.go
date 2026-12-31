@@ -14,11 +14,11 @@ import (
 const (
 	// appID is the AppUserModelID of the app's toasts; Windows shows it as
 	// the app's name.
-	appID = "Whats4Linux"
+	appID = "Whats4"
 	// activatorID is the COM class Windows calls when a toast is activated.
 	// It must be ours alone: with go-toast's default, another program using
 	// go-toast could receive our replies.
-	activatorID = "{A3999339-D438-4A82-B9F3-F1A9310A4702}"
+	activatorID = "{B8E1917B-C754-49F1-B9FB-D28FF9CA8C12}"
 )
 
 // New returns the app's toaster.

@@ -10,8 +10,8 @@ import (
 	coreglib "github.com/diamondburned/gotk4/pkg/core/glib"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // shownAtCentre reports whether w is what a click at its centre would
@@ -108,7 +108,7 @@ func TestOverlaysKeepTabOnShownControls(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			if c.narrow {
-				t.Setenv("W4L_TEST_WINDOW", "760x640")
+				t.Setenv("WHATS4_TEST_WINDOW", "760x640")
 			}
 			testUI(t)
 			noAnimations(t) // a page still sliding in covers nothing yet

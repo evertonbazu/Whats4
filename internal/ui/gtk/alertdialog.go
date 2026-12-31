@@ -6,7 +6,7 @@ package gtkui
 // #cgo pkg-config: gtk4
 // #include <gtk/gtk.h>
 //
-// static gpointer w4l_alert_dialog_new(const char *message) {
+// static gpointer whats4_alert_dialog_new(const char *message) {
 // 	return gtk_alert_dialog_new("%s", message);
 // }
 import "C"
@@ -23,6 +23,6 @@ import (
 func newAlertDialog(message string) *gtk.AlertDialog {
 	cmsg := C.CString(message)
 	defer C.free(unsafe.Pointer(cmsg))
-	obj := coreglib.AssumeOwnership(unsafe.Pointer(C.w4l_alert_dialog_new(cmsg)))
+	obj := coreglib.AssumeOwnership(unsafe.Pointer(C.whats4_alert_dialog_new(cmsg)))
 	return &gtk.AlertDialog{Object: obj}
 }

@@ -2,8 +2,8 @@
 # Run from an MSYS2 UCRT64 shell with the Windows Go toolchain on PATH.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [[ ${MSYSTEM:-} != UCRT64 || $(go env GOOS) != windows ]]; then
-    echo 'Use the MSYS2 UCRT64 shell and Windows Go.' >&2
+if [[ ${MSYSTEM:-} != UCRT64 || $(go env GOOS) != windows || $(go env GOARCH) != amd64 ]]; then
+    echo 'Use the MSYS2 UCRT64 shell and Windows x64 Go.' >&2
     exit 1
 fi
 export CGO_ENABLED=1 CC=gcc
@@ -32,10 +32,10 @@ cat > "$stage/app.manifest" <<'EOF'
 EOF
 printf '1 ICON "%s/app.ico"\n1 24 "%s/app.manifest"\n' "$stage" "$stage" > "$stage/app.rc"
 windres -i "$stage/app.rc" -O coff -o "$resource"
-root="$stage/Whats4Linux"
+root="$stage/Whats4"
 mkdir -p "$root/bin"
-source scripts/build-flags.sh windows
-go build -ldflags "-H windowsgui $build_flags" -o "$root/bin/Whats4Linux.exe" "$@" .
+source scripts/build-flags.sh
+go build -ldflags "-H windowsgui $build_flags" -o "$root/bin/Whats4.exe" "$@" .
 cp LICENSE "$root/"
 if [[ -f "$MINGW_PREFIX/bin/ffmpeg.exe" ]]; then
     cp "$MINGW_PREFIX/bin/ffmpeg.exe" "$root/bin/"
@@ -66,5 +66,11 @@ while (( ${#todo[@]} )); do
         fi
     done <"$stage/deps"
 done
-rm -rf build/bin/Whats4Linux
-mv "$root" build/bin/
+target=$(realpath -m -- build/bin/Whats4)
+output_dir=$(realpath -- build/bin)
+if [[ "$target" != "$output_dir/Whats4" ]]; then
+    echo 'Unexpected destination for the Windows package.' >&2
+    exit 1
+fi
+rm -rf -- "$target"
+mv -- "$root" "$target"

@@ -2,10 +2,10 @@
 // the real UI on the fake "huge" chat, scrolls the timeline up by a fixed
 // step every frame for 5 s (older pages load on the way) and logs the CPU
 // time of the process and the frames drawn. Skipped unless
-// W4L_SCROLL_BENCH is set; GSK_RENDERER picks the renderer (cairo when
+// WHATS4_SCROLL_BENCH is set; GSK_RENDERER picks the renderer (cairo when
 // unset, like the app):
 //
-//	W4L_SCROLL_BENCH=1 GSK_RENDERER=vulkan go test ./internal/ui/gtk/ -run TestScrollBench -v
+//	WHATS4_SCROLL_BENCH=1 GSK_RENDERER=vulkan go test ./internal/ui/gtk/ -run TestScrollBench -v
 
 //go:build !race
 
@@ -13,7 +13,6 @@ package gtkui
 
 import (
 	"os"
-	"syscall"
 	"testing"
 	"time"
 
@@ -21,8 +20,9 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
+	"golang.org/x/sys/windows"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 const (
@@ -32,16 +32,16 @@ const (
 )
 
 func cpuTime() time.Duration {
-	var ru syscall.Rusage
-	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &ru); err != nil {
-		return 0
+	var created, exited, kernel, user windows.Filetime
+	if err := windows.GetProcessTimes(windows.CurrentProcess(), &created, &exited, &kernel, &user); err != nil {
+		panic(err)
 	}
-	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+	return filetimeDuration(kernel) + filetimeDuration(user)
 }
 
 func TestScrollBench(t *testing.T) {
-	if os.Getenv("W4L_SCROLL_BENCH") == "" {
-		t.Skip("W4L_SCROLL_BENCH not set")
+	if os.Getenv("WHATS4_SCROLL_BENCH") == "" {
+		t.Skip("WHATS4_SCROLL_BENCH not set")
 	}
 	if _, ok := os.LookupEnv(benchRendererEnv); !ok {
 		t.Setenv(benchRendererEnv, "cairo") // the app's default
@@ -110,4 +110,8 @@ func TestScrollBench(t *testing.T) {
 		t.Fatal(failure)
 	}
 	t.Logf("renderer %s: %v CPU over %v of scrolling, %d frames", os.Getenv(benchRendererEnv), cpu.Round(time.Millisecond), benchDuration, frames)
+}
+
+func filetimeDuration(ft windows.Filetime) time.Duration {
+	return time.Duration(uint64(ft.HighDateTime)<<32|uint64(ft.LowDateTime)) * 100 * time.Nanosecond
 }

@@ -41,10 +41,10 @@ package gtkui
 // #include <gtk/gtk.h>
 //
 // /* The popover that is opening, until its first layout (a weak pointer). */
-// static GtkWidget *w4l_opening;
+// static GtkWidget *whats4_opening;
 //
-// static gboolean w4l_popover_opening(void) {
-// 	GtkWidget *p = w4l_opening, *child;
+// static gboolean whats4_popover_opening(void) {
+// 	GtkWidget *p = whats4_opening, *child;
 // 	if (p == NULL)
 // 		return FALSE;
 // 	child = gtk_popover_get_child(GTK_POPOVER(p));
@@ -52,65 +52,65 @@ package gtkui
 // 	    (gtk_widget_get_width(p) <= 0 || gtk_widget_get_height(p) <= 0 ||
 // 	     (child != NULL && gtk_widget_get_width(child) <= 0)))
 // 		return TRUE;
-// 	g_object_remove_weak_pointer(G_OBJECT(p), (gpointer *)&w4l_opening);
-// 	w4l_opening = NULL;
+// 	g_object_remove_weak_pointer(G_OBJECT(p), (gpointer *)&whats4_opening);
+// 	whats4_opening = NULL;
 // 	return FALSE;
 // }
 //
-// static GtkWidget *w4l_find_tooltip(GtkWidget *root) {
+// static GtkWidget *whats4_find_tooltip(GtkWidget *root) {
 // 	for (GtkWidget *c = gtk_widget_get_first_child(root); c != NULL; c = gtk_widget_get_next_sibling(c)) {
 // 		GtkWidget *found;
 // 		if (g_strcmp0(gtk_widget_get_css_name(c), "tooltip") == 0)
 // 			return c;
-// 		if ((found = w4l_find_tooltip(c)) != NULL)
+// 		if ((found = whats4_find_tooltip(c)) != NULL)
 // 			return found;
 // 	}
 // 	return NULL;
 // }
 //
-// static gboolean w4l_hide_tooltip_idle(gpointer tip) {
-// 	if (w4l_popover_opening())
+// static gboolean whats4_hide_tooltip_idle(gpointer tip) {
+// 	if (whats4_popover_opening())
 // 		gtk_widget_set_visible(GTK_WIDGET(tip), FALSE);
 // 	return G_SOURCE_REMOVE;
 // }
 //
 // /* A tooltip came up while a popover is opening: hide it before the
 //  * next event (events are handled at the default priority). */
-// static void w4l_tooltip_mapped(GtkWidget *tip, gpointer data) {
-// 	if (w4l_popover_opening())
-// 		g_idle_add_full(G_PRIORITY_HIGH, w4l_hide_tooltip_idle, g_object_ref(tip), g_object_unref);
+// static void whats4_tooltip_mapped(GtkWidget *tip, gpointer data) {
+// 	if (whats4_popover_opening())
+// 		g_idle_add_full(G_PRIORITY_HIGH, whats4_hide_tooltip_idle, g_object_ref(tip), g_object_unref);
 // }
 //
 // /* The popover p was mapped: no tooltip shows until its first layout. */
-// static void w4l_popover_opens(GtkWidget *p) {
+// static void whats4_popover_opens(GtkWidget *p) {
 // 	GtkRoot *root = gtk_widget_get_root(p);
-// 	GtkWidget *tip = root != NULL ? w4l_find_tooltip(GTK_WIDGET(root)) : NULL;
-// 	if (w4l_opening != NULL)
-// 		g_object_remove_weak_pointer(G_OBJECT(w4l_opening), (gpointer *)&w4l_opening);
-// 	w4l_opening = p;
-// 	g_object_add_weak_pointer(G_OBJECT(w4l_opening), (gpointer *)&w4l_opening);
+// 	GtkWidget *tip = root != NULL ? whats4_find_tooltip(GTK_WIDGET(root)) : NULL;
+// 	if (whats4_opening != NULL)
+// 		g_object_remove_weak_pointer(G_OBJECT(whats4_opening), (gpointer *)&whats4_opening);
+// 	whats4_opening = p;
+// 	g_object_add_weak_pointer(G_OBJECT(whats4_opening), (gpointer *)&whats4_opening);
 // 	if (tip == NULL)
 // 		return;
-// 	if (g_object_get_data(G_OBJECT(tip), "w4l-watched") == NULL) {
-// 		g_object_set_data(G_OBJECT(tip), "w4l-watched", GINT_TO_POINTER(1));
-// 		g_signal_connect_after(tip, "map", G_CALLBACK(w4l_tooltip_mapped), NULL);
+// 	if (g_object_get_data(G_OBJECT(tip), "whats4-watched") == NULL) {
+// 		g_object_set_data(G_OBJECT(tip), "whats4-watched", GINT_TO_POINTER(1));
+// 		g_signal_connect_after(tip, "map", G_CALLBACK(whats4_tooltip_mapped), NULL);
 // 	}
 // 	if (gtk_widget_get_mapped(tip))
 // 		gtk_widget_set_visible(tip, FALSE);
 // }
 //
-// static gboolean w4l_widget_mapped(GSignalInvocationHint *hint, guint n, const GValue *values, gpointer data) {
+// static gboolean whats4_widget_mapped(GSignalInvocationHint *hint, guint n, const GValue *values, gpointer data) {
 // 	GObject *widget = n > 0 ? g_value_get_object(&values[0]) : NULL;
 // 	if (widget != NULL && GTK_IS_POPOVER(widget))
-// 		w4l_popover_opens(GTK_WIDGET(widget));
+// 		whats4_popover_opens(GTK_WIDGET(widget));
 // 	return TRUE; /* stay installed */
 // }
 //
 // /* Installed once for the process: the hook is not bound to a window. */
-// static void w4l_watch_popovers(void) {
+// static void whats4_watch_popovers(void) {
 // 	static gsize installed;
 // 	if (g_once_init_enter(&installed)) {
-// 		g_signal_add_emission_hook(g_signal_lookup("map", GTK_TYPE_WIDGET), 0, w4l_widget_mapped, NULL, NULL);
+// 		g_signal_add_emission_hook(g_signal_lookup("map", GTK_TYPE_WIDGET), 0, whats4_widget_mapped, NULL, NULL);
 // 		g_once_init_leave(&installed, 1);
 // 	}
 // }
@@ -125,7 +125,7 @@ import (
 // an extension hook: a window whose extensions were replaced (as tests
 // do) needs it as much. Main thread, after GTK is initialised.
 func noTooltipUnderOpeningPopovers() {
-	C.w4l_watch_popovers()
+	C.whats4_watch_popovers()
 }
 
 // popoverLaidOut reports whether p and its content have their sizes: p

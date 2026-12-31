@@ -9,11 +9,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/settings"
-	"github.com/lugvitc/whats4linux/internal/store"
-	"github.com/lugvitc/whats4linux/internal/voip"
-	"github.com/lugvitc/whats4linux/internal/wa"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/settings"
+	"github.com/evertonbazu/whats4/internal/store"
+	"github.com/evertonbazu/whats4/internal/voip"
+	"github.com/evertonbazu/whats4/internal/wa"
 	_ "github.com/mattn/go-sqlite3" // sqlite driver for the whatsmeow session store
 	"go.mau.fi/whatsmeow/store/sqlstore"
 	"go.mau.fi/whatsmeow/types"
@@ -65,18 +65,13 @@ type Backend struct {
 	sessGate   sync.RWMutex             // read: a background task or avatar fetch runs; write: Logout swaps the session
 	lids       lidMapper                // test override of the client's LID store
 	contacts   contactSource            // test override of the client's contact store
-	tray       traySocket
-	window     atomic.Pointer[func(model.WindowCommand)] // tray show/hide/quit handler (SetWindowHandler)
-
-	windowVisible atomic.Bool // the main window is shown (SetWindowVisible)
-	windowStateMu sync.Mutex  // orders the window states sent to the tray
 
 	notify func(model.Event) // delivers EventNotify (publish; tests record)
 
 	handlerID uint32
 	hasClient bool
 
-	lifecycleMu sync.Mutex // client handler registration, loginCancel, tray
+	lifecycleMu sync.Mutex // client handler registration and loginCancel
 	loginMu     sync.Mutex // one Login at a time
 	loginCancel context.CancelFunc
 	qrRunning   bool      // a QR flow is consuming its channel (lifecycleMu)
@@ -109,9 +104,6 @@ type Backend struct {
 
 	unreadMu    sync.Mutex            // serializes unread count changes with their marks
 	unreadMarks map[string]unreadMark // per chat, this session: who owns the unread count
-
-	newTraySocket func() (traySocket, error) // test override of socket.NewUnixSocket
-	startSystray  func(env []string) error   // test override of misc.StartSystray
 
 	avatarMu       sync.Mutex
 	avatarFetching map[string]bool      // queued or being fetched
@@ -341,7 +333,7 @@ func (b *Backend) isClosing() bool {
 }
 
 // Close disconnects, waits for event handling and background work, closes
-// the databases and the tray socket, then closes the Events channel. It is
+// the databases, then closes the Events channel. It is
 // idempotent. Blocks until background work ends; never call it on the GTK
 // main thread.
 func (b *Backend) Close() error {
@@ -392,18 +384,7 @@ func (b *Backend) Close() error {
 	return b.closeErr
 }
 
-func (b *Backend) closeResources() error {
-	var err error
-	b.lifecycleMu.Lock()
-	tray := b.tray
-	b.tray = nil
-	b.lifecycleMu.Unlock()
-	if tray != nil {
-		_ = tray.SendCommand("shutdown")
-		err = errors.Join(err, tray.Close())
-	}
-	return errors.Join(err, b.cur().close())
-}
+func (b *Backend) closeResources() error { return b.cur().close() }
 
 // SetWindowFocused tells the backend whether the main window has focus;
 // messages in the open chat of a focused window do not notify.

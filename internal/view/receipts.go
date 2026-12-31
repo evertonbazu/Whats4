@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Section titles (msgids). Groups use the "by/to" forms, direct chats the

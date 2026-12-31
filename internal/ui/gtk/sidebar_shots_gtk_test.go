@@ -1,8 +1,8 @@
 // Screenshot harness for the states that need interaction (menus, the
 // archived list, the mention popup). It runs the real UI on the fake
-// backend and writes PNGs into $W4L_SHOTS_DIR; without it the test skips.
+// backend and writes PNGs into $WHATS4_SHOTS_DIR; without it the test skips.
 //
-//	W4L_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestSidebarShots
+//	WHATS4_SHOTS_DIR=/tmp/shots go test ./internal/ui/gtk/ -run TestSidebarShots
 //
 // It writes the milestone 2 gallery: the main list with the archived entry,
 // the chat menu, the header menu (Log out) and the @mention popup in light
@@ -29,7 +29,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gio/v2"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
+	"github.com/evertonbazu/whats4/internal/fake"
 )
 
 const shotW, shotH = 1280, 800
@@ -44,9 +44,9 @@ type shot struct {
 }
 
 func TestSidebarShots(t *testing.T) {
-	dir := os.Getenv("W4L_SHOTS_DIR")
+	dir := os.Getenv("WHATS4_SHOTS_DIR")
 	if dir == "" {
-		t.Skip("W4L_SHOTS_DIR not set")
+		t.Skip("WHATS4_SHOTS_DIR not set")
 	}
 	testUI(t)
 	var shots []shot

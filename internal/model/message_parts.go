@@ -5,7 +5,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/lugvitc/whats4linux/internal/textfmt"
+	"github.com/evertonbazu/whats4/internal/textfmt"
 )
 
 // Aux data attached to a Message through pointers (Message.Quote, Media,

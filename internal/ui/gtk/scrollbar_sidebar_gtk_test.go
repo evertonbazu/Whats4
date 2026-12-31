@@ -157,7 +157,7 @@ func TestSidebarScrollbarClearOfDivider(t *testing.T) {
 	for _, dir := range []gtk.TextDirection{gtk.TextDirLTR, gtk.TextDirRTL} {
 		name := map[gtk.TextDirection]string{gtk.TextDirLTR: "ltr", gtk.TextDirRTL: "rtl"}[dir]
 		t.Run(name, func(t *testing.T) {
-			t.Setenv("W4L_TEST_WINDOW", "1000x240") // short: every list is longer than its view
+			t.Setenv("WHATS4_TEST_WINDOW", "1000x240") // short: every list is longer than its view
 			testUI(t)
 			prev := gtk.WidgetGetDefaultDirection()
 			gtk.WidgetSetDefaultDirection(dir)

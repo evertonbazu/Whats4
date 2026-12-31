@@ -3,8 +3,8 @@ package cmd
 // gtk.go: the flags of the GTK4 UI and the action that runs it. Without
 // --fake the UI runs on the real WhatsApp backend (real.go); with it:
 //
-//	whats4linux --fake default --theme dark
-//	whats4linux --fake default --screenshot out.png --size 1280x800 --select alice@s.whatsapp.net
+//	whats4 --fake default --theme dark
+//	whats4 --fake default --screenshot out.png --size 1280x800 --select alice@s.whatsapp.net
 
 import (
 	"errors"
@@ -15,10 +15,10 @@ import (
 
 	"github.com/urfave/cli"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/settings"
-	gtkui "github.com/lugvitc/whats4linux/internal/ui/gtk"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/settings"
+	gtkui "github.com/evertonbazu/whats4/internal/ui/gtk"
 )
 
 const maxSide = 8192

@@ -7,13 +7,13 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/core/glib"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Screenshot actions of the media player:
 //
-//	whats4linux --fake m4 --select <M4ChatID> --show audio-paused-mid --screenshot out.png
-//	whats4linux --fake m4 --select <M4ChatID> --show gif-first-frame --screenshot out.png
+//	whats4 --fake m4 --select <M4ChatID> --show audio-paused-mid --screenshot out.png
+//	whats4 --fake m4 --select <M4ChatID> --show gif-first-frame --screenshot out.png
 //
 // audio-paused-mid opens the first voice note on screen (paused), seeks to
 // 50 % and waits for its "0:03 / 0:07" label; gif-first-frame puts the

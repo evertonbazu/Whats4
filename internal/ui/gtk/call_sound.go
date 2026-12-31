@@ -130,7 +130,7 @@ func synthTone(k soundKind) []byte {
 	return buf.Bytes()
 }
 
-// soundCacheDir is <user cache>/whats4linux/sounds, created 0700. A
+// soundCacheDir is <user cache>/whats4/sounds, created 0700. A
 // symlink (or non-directory) at either level is refused, so the files are
 // never written somewhere an attacker chose.
 func soundCacheDir() (string, error) {
@@ -138,7 +138,7 @@ func soundCacheDir() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("sound cache: %w", err)
 	}
-	app := filepath.Join(base, "whats4linux")
+	app := filepath.Join(base, "whats4")
 	dir := filepath.Join(app, "sounds")
 	for _, d := range []string{app, dir} {
 		st, err := os.Lstat(d)

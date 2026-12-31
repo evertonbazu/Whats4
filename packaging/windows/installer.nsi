@@ -1,4 +1,4 @@
-# Whats4Linux per-user Windows installer.
+﻿# Whats4 per-user Windows installer.
 #
 # Ported from the older Wails app's installer (amazingwhats) and adapted to
 # the native GTK runtime bundle: instead of one WebView2-backed exe this
@@ -10,7 +10,7 @@
 #
 # NSIS sets its compiler working directory to the folder of this script, so
 # every relative path below is relative to packaging/windows/:
-#   ..\..\build\bin\Whats4Linux  -> staged runtime (bin/Whats4Linux.exe, lib/, share/)
+#   ..\..\build\bin\Whats4  -> staged runtime (bin/Whats4.exe, lib/, share/)
 #   ..\..\build\appicon.ico      -> icon generated from build/appicon.png
 #   ..\..\LICENSE               -> AGPL-3.0 text
 
@@ -26,37 +26,37 @@ Unicode true
 # ---------------------------------------------------------------------------
 # Product identity.
 # ---------------------------------------------------------------------------
-!define PRODUCT_NAME "Whats4Linux"
-!define PUBLISHER    "lugvitc"
-!define APP_EXE_NAME "Whats4Linux.exe"
-!define APP_DIR_NAME "Whats4Linux"
+!define PRODUCT_NAME "Whats4"
+!define PUBLISHER    "Whats4"
+!define APP_EXE_NAME "Whats4.exe"
+!define APP_DIR_NAME "Whats4"
 # Must match misc.APP_NAME in internal/misc/misc.go: the config dir is
 # %APPDATA%\<name> and the cache dir is %LOCALAPPDATA%\<name>.
-!define APP_DATA_NAME "whats4linux"
+!define APP_DATA_NAME "whats4"
 
 # APP_VERSION feeds VIProductVersion and must be four numeric components;
 # scripts/build-installer.ps1 normalizes it. DISPLAY_VERSION is what users see.
 !ifndef APP_VERSION
-  !define APP_VERSION "1.0.0.0"
+  !define APP_VERSION "0.0.1.0"
 !endif
 !ifndef DISPLAY_VERSION
-  !define DISPLAY_VERSION "1.0.0"
+  !define DISPLAY_VERSION "0.0.1"
 !endif
 
 # Compile-time inputs. The defaults resolve from packaging/windows/ to the
 # repository root, so a plain `makensis packaging/windows/installer.nsi`
 # works after scripts/build-windows.sh.
 !ifndef PAYLOAD_DIR
-  !define PAYLOAD_DIR "..\..\build\bin\Whats4Linux"
+  !define PAYLOAD_DIR "..\..\build\bin\Whats4"
 !endif
 !ifndef OUT_FILE
-  !define OUT_FILE "..\..\build\bin\Whats4Linux-Setup-x64.exe"
+  !define OUT_FILE "..\..\build\bin\Whats4-Setup-x64.exe"
 !endif
 
 # Standard per-user Add/Remove Programs key (no custom/vendor registry keys).
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}"
 # The app registers itself here for its notifications (internal/notify, appID).
-!define TOAST_KEY "Software\Classes\AppUserModelId\Whats4Linux"
+!define TOAST_KEY "Software\Classes\AppUserModelId\Whats4"
 
 # Per-user install: no UAC prompt, no Program Files write.
 RequestExecutionLevel user
@@ -65,7 +65,7 @@ VIProductVersion "${APP_VERSION}"
 VIFileVersion    "${APP_VERSION}"
 VIAddVersionKey "ProductName"     "${PRODUCT_NAME}"
 VIAddVersionKey "CompanyName"     "${PUBLISHER}"
-VIAddVersionKey "FileDescription" "${PRODUCT_NAME} Installer"
+VIAddVersionKey "FileDescription" "Instalador do ${PRODUCT_NAME}"
 VIAddVersionKey "ProductVersion"  "${DISPLAY_VERSION}"
 VIAddVersionKey "FileVersion"     "${DISPLAY_VERSION}"
 VIAddVersionKey "LegalCopyright"  "Copyright (c) lugvitc. Licensed under AGPL-3.0."
@@ -90,7 +90,7 @@ ShowUninstDetails show
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_NOAUTOCLOSE
 # Say which folders .onVerifyInstDir accepts, or a greyed-out Next is a riddle.
-!define MUI_DIRECTORYPAGE_TEXT_TOP "Setup will install $(^NameDA) in the following folder. Choose a new or empty folder, or the folder of an earlier ${PRODUCT_NAME} installation: uninstalling removes the whole folder. $_CLICK"
+!define MUI_DIRECTORYPAGE_TEXT_TOP "O instalador vai colocar o $(^NameDA) na pasta a seguir. Escolha uma pasta nova, vazia ou de uma instalação anterior. Ao desinstalar, o programa remove toda a pasta. $_CLICK"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "..\..\LICENSE"
@@ -102,24 +102,24 @@ ShowUninstDetails show
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 
-!insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_LANGUAGE "PortugueseBR"
 
 # ---------------------------------------------------------------------------
-# Install: the runtime bundle (required) + optional shortcuts.
+# Install: the runtime bundle (obrigatório) + optional shortcuts.
 # ---------------------------------------------------------------------------
-Section "!${PRODUCT_NAME} (required)" SEC_MAIN
+Section "!${PRODUCT_NAME} (obrigatório)" SEC_MAIN
   SetShellVarContext current
 
   # The folder page already refuses such a folder (.onVerifyInstDir); this
   # also covers an install that never shows that page (/S, /D=...).
   Call CheckInstallDir
   ${If} $R9 == 0
-    Abort "$INSTDIR holds other files. Choose a new or empty folder."
+    Abort "$INSTDIR contém outros arquivos. Escolha uma pasta nova ou vazia."
   ${EndIf}
 
   SetOutPath "$INSTDIR"
 
-  DetailPrint "Installing ${PRODUCT_NAME} ${DISPLAY_VERSION} to $INSTDIR"
+  DetailPrint "Instalando ${PRODUCT_NAME} ${DISPLAY_VERSION} em $INSTDIR"
 
   # Remove the previous bundle first: File /r overwrites but never deletes,
   # and stale GTK DLLs or plugins from an older version can break startup.
@@ -129,7 +129,7 @@ Section "!${PRODUCT_NAME} (required)" SEC_MAIN
   RMDir /r "$INSTDIR\libexec"
   RMDir /r "$INSTDIR\share"
 
-  # bin/Whats4Linux.exe plus the GTK runtime it discovers relative to it
+  # bin/Whats4.exe plus the GTK runtime it discovers relative to it
   # (lib/, share/, ffmpeg.exe when the toolchain had one) and LICENSE.
   File /r "${PAYLOAD_DIR}\*"
 
@@ -138,7 +138,7 @@ Section "!${PRODUCT_NAME} (required)" SEC_MAIN
   CreateDirectory "$SMPROGRAMS\${PRODUCT_NAME}"
   CreateShortcut "$SMPROGRAMS\${PRODUCT_NAME}\${PRODUCT_NAME}.lnk" \
       "$INSTDIR\bin\${APP_EXE_NAME}" "" "$INSTDIR\bin\${APP_EXE_NAME}" 0
-  DetailPrint "Start Menu shortcut: $SMPROGRAMS\${PRODUCT_NAME}\${PRODUCT_NAME}.lnk"
+  DetailPrint "Atalho no Menu Iniciar: $SMPROGRAMS\${PRODUCT_NAME}\${PRODUCT_NAME}.lnk"
 
   # Add/Remove Programs entry under HKCU (per-user, no admin rights needed).
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "${PRODUCT_NAME}"
@@ -152,27 +152,27 @@ Section "!${PRODUCT_NAME} (required)" SEC_MAIN
   IntFmt $0 "0x%08X" $0
   WriteRegDWORD HKCU "${UNINST_KEY}" "EstimatedSize" "$0"
 
-  DetailPrint "Installed executable: $INSTDIR\bin\${APP_EXE_NAME}"
+  DetailPrint "Executável instalado: $INSTDIR\bin\${APP_EXE_NAME}"
 SectionEnd
 
-Section /o "Desktop shortcut" SEC_DESKTOP
+Section /o "Atalho na área de trabalho" SEC_DESKTOP
   SetShellVarContext current
   CreateShortcut "$DESKTOP\${PRODUCT_NAME}.lnk" \
       "$INSTDIR\bin\${APP_EXE_NAME}" "" "$INSTDIR\bin\${APP_EXE_NAME}" 0
-  DetailPrint "Desktop shortcut: $DESKTOP\${PRODUCT_NAME}.lnk"
+  DetailPrint "Atalho na área de trabalho: $DESKTOP\${PRODUCT_NAME}.lnk"
 SectionEnd
 
 Function .onInit
   SetShellVarContext current
 
   ${IfNot} ${AtLeastWin10}
-    MessageBox MB_OK|MB_ICONSTOP "${PRODUCT_NAME} requires Windows 10 or later."
+    MessageBox MB_OK|MB_ICONSTOP "${PRODUCT_NAME} requer Windows 10 ou posterior."
     Abort
   ${EndIf}
   # The payload is x64: native on x64 Windows, emulated on Windows 11 ARM64.
   ${IfNot} ${RunningX64}
     ${IfNot} ${IsNativeARM64}
-      MessageBox MB_OK|MB_ICONSTOP "${PRODUCT_NAME} requires 64-bit Windows (x64 or ARM64)."
+      MessageBox MB_OK|MB_ICONSTOP "${PRODUCT_NAME} requer Windows de 64 bits (x64 ou ARM64)."
       Abort
     ${EndIf}
   ${EndIf}
@@ -221,7 +221,7 @@ Function un.onInit
   ${OrIfNot} ${FileExists} "$0\bin\${APP_EXE_NAME}"
     IfSilent un_abort 0
     MessageBox MB_OK|MB_ICONSTOP \
-      "${PRODUCT_NAME} is not registered as installed for this user. Aborting."
+      "O ${PRODUCT_NAME} não está instalado para este usuário."
     un_abort:
     SetErrorLevel 2
     Abort
@@ -238,33 +238,33 @@ FunctionEnd
 
 Section "Uninstall"
   SetShellVarContext current
-  DetailPrint "Uninstalling ${PRODUCT_NAME} ${DISPLAY_VERSION}"
+  DetailPrint "Desinstalando ${PRODUCT_NAME} ${DISPLAY_VERSION}"
 
-  DetailPrint "Removing Start Menu shortcut: $SMPROGRAMS\${PRODUCT_NAME}\${PRODUCT_NAME}.lnk"
+  DetailPrint "Removendo atalho do Menu Iniciar: $SMPROGRAMS\${PRODUCT_NAME}\${PRODUCT_NAME}.lnk"
   Delete /REBOOTOK "$SMPROGRAMS\${PRODUCT_NAME}\${PRODUCT_NAME}.lnk"
   RMDir /REBOOTOK "$SMPROGRAMS\${PRODUCT_NAME}"
 
-  DetailPrint "Removing desktop shortcut: $DESKTOP\${PRODUCT_NAME}.lnk"
+  DetailPrint "Removendo atalho da área de trabalho: $DESKTOP\${PRODUCT_NAME}.lnk"
   Delete /REBOOTOK "$DESKTOP\${PRODUCT_NAME}.lnk"
 
-  DetailPrint "Removing Add/Remove Programs entry: HKCU\${UNINST_KEY}"
+  DetailPrint "Removendo entrada de Aplicativos: HKCU\${UNINST_KEY}"
   DeleteRegKey HKCU "${UNINST_KEY}"
-  DetailPrint "Removing notification registration: HKCU\${TOAST_KEY}"
+  DetailPrint "Removendo registro de notificações: HKCU\${TOAST_KEY}"
   DeleteRegKey HKCU "${TOAST_KEY}"
 
-  DetailPrint "Removing install directory: $INSTDIR"
+  DetailPrint "Removendo pasta de instalação: $INSTDIR"
   RMDir /r /REBOOTOK "$INSTDIR"
 
   IfSilent keep_data
   MessageBox MB_YESNO|MB_ICONEXCLAMATION|MB_DEFBUTTON2 \
-    "Also delete your local ${PRODUCT_NAME} session and message history?$\r$\n$\r$\nThis permanently removes:$\r$\n  $APPDATA\${APP_DATA_NAME} (session, messages, settings)$\r$\n  $LOCALAPPDATA\${APP_DATA_NAME} (media and thumbnail cache)$\r$\n$\r$\nChoose No to keep them for a future reinstall." \
+    "Deseja apagar também a sessão local e o histórico de mensagens do ${PRODUCT_NAME}?$\r$\n$\r$\nIsso apaga permanentemente:$\r$\n  $APPDATA\${APP_DATA_NAME} (sessão, mensagens e configurações)$\r$\n  $LOCALAPPDATA\${APP_DATA_NAME} (cache de mídias e miniaturas)$\r$\n$\r$\nEscolha Não para manter esses dados para uma futura reinstalação." \
     IDNO keep_data
 
-  DetailPrint "Removing account data: $APPDATA\${APP_DATA_NAME}"
+  DetailPrint "Removendo dados da conta: $APPDATA\${APP_DATA_NAME}"
   RMDir /r /REBOOTOK "$APPDATA\${APP_DATA_NAME}"
-  DetailPrint "Removing account cache: $LOCALAPPDATA\${APP_DATA_NAME}"
+  DetailPrint "Removendo cache da conta: $LOCALAPPDATA\${APP_DATA_NAME}"
   RMDir /r /REBOOTOK "$LOCALAPPDATA\${APP_DATA_NAME}"
 
   keep_data:
-  DetailPrint "Uninstall complete."
+  DetailPrint "Desinstalação concluída."
 SectionEnd

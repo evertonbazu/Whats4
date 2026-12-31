@@ -3,7 +3,7 @@ package fake
 import (
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // M3 integration (T12) fixes of the fake's receipts.

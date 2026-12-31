@@ -5,83 +5,34 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
-	"runtime"
-	"sort"
-	"strconv"
 	"strings"
 
-	"github.com/lugvitc/whats4linux/internal/misc"
+	"github.com/evertonbazu/whats4/internal/misc"
 )
 
 var errNoCamera = errors.New("no camera found")
 
 // cameraDeviceEnv names the camera to use instead of the default one: a
-// device path on Linux, a device name of FFmpeg's avfoundation or dshow
-// input elsewhere.
-const cameraDeviceEnv = "W4L_CAMERA_DEVICE"
+// DirectShow video device name.
+const cameraDeviceEnv = "WHATS4_CAMERA_DEVICE"
 
 // cameraInput builds the ffmpeg input arguments that read the local camera.
 // It does not open the camera.
 func cameraInput(ctx context.Context) ([]string, error) {
 	device := strings.TrimSpace(os.Getenv(cameraDeviceEnv))
 	size := fmt.Sprintf("%dx%d", cameraWidth, cameraHeight)
-	switch runtime.GOOS {
-	case "linux":
-		if device == "" {
-			device = linuxCameraDevice()
-		}
-		return []string{"-f", "v4l2", "-video_size", size, "-i", device}, nil
-	case "darwin":
-		if device == "" {
-			device = "default"
-		}
-		// Cameras commonly offer exactly 30 fps and refuse to open with a
-		// rate they do not list; the encoder drops to cameraFPS.
-		return []string{"-f", "avfoundation", "-framerate", "30", "-video_size", size, "-i", device + ":none"}, nil
-	case "windows":
-		if device == "" {
-			// DirectShow has no name for "the default camera".
-			// ffmpeg always fails on the dummy input after listing.
-			out, err := misc.FFmpegCommand(ctx, "-hide_banner", "-list_devices", "true", "-f", "dshow", "-i", "dummy").CombinedOutput()
-			if device = pickDshowCamera(string(out)); device == "" {
-				if len(out) == 0 && err != nil {
-					return nil, fmt.Errorf("list cameras: %w", err)
-				}
-				return nil, errNoCamera
+	if device == "" {
+		// DirectShow has no name for "the default camera".
+		// ffmpeg always fails on the dummy input after listing.
+		out, err := misc.FFmpegCommand(ctx, "-hide_banner", "-list_devices", "true", "-f", "dshow", "-i", "dummy").CombinedOutput()
+		if device = pickDshowCamera(string(out)); device == "" {
+			if len(out) == 0 && err != nil {
+				return nil, fmt.Errorf("list cameras: %w", err)
 			}
-		}
-		return []string{"-f", "dshow", "-video_size", size, "-i", "video=" + device}, nil
-	default:
-		return nil, fmt.Errorf("camera capture is not supported on %s", runtime.GOOS)
-	}
-}
-
-// linuxCameraDevice picks the first V4L2 capture node (index 0). UVC webcams
-// expose a second metadata node whose index is 1; choosing by index avoids
-// handing that node to ffmpeg.
-func linuxCameraDevice() string {
-	links, _ := filepath.Glob("/sys/class/video4linux/video*")
-	sort.Slice(links, func(i, j int) bool {
-		ni, _ := strconv.Atoi(strings.TrimPrefix(filepath.Base(links[i]), "video"))
-		nj, _ := strconv.Atoi(strings.TrimPrefix(filepath.Base(links[j]), "video"))
-		return ni < nj
-	})
-	fallback := ""
-	for _, link := range links {
-		name := filepath.Base(link)
-		dev := filepath.Join("/dev", name)
-		if fallback == "" {
-			fallback = dev
-		}
-		if idx, err := os.ReadFile(filepath.Join(link, "index")); err == nil && strings.TrimSpace(string(idx)) == "0" {
-			return dev
+			return nil, errNoCamera
 		}
 	}
-	if fallback != "" {
-		return fallback
-	}
-	return "/dev/video0"
+	return []string{"-f", "dshow", "-video_size", size, "-i", "video=" + device}, nil
 }
 
 // pickDshowCamera chooses a camera from what ffmpeg prints for

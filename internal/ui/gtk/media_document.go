@@ -10,9 +10,9 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 	"github.com/diamondburned/gotk4/pkg/pango"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 // Opening the card and saving a copy are separate actions. The file type
@@ -380,7 +380,7 @@ func readyDocument(h *Host) (model.Chat, model.Message, bool) {
 // the newest ready document shown into a temporary folder (removed
 // afterwards) and finishes once the "Downloaded: <name>" toast shows:
 //
-//	whats4linux --fake m4 --select <M4ChatID> --show download-toast --screenshot out.png
+//	whats4 --fake m4 --select <M4ChatID> --show download-toast --screenshot out.png
 func downloadToastShot(h *Host, done func(error)) {
 	chat, msg, ok := readyDocument(h)
 	if !ok {
@@ -394,7 +394,7 @@ func downloadToastShot(h *Host, done func(error)) {
 	}
 	post := hostPost(h)
 	go func() { // file system work stays off the main thread
-		dir, err := os.MkdirTemp("", "w4l-download-toast-")
+		dir, err := os.MkdirTemp("", "whats4-download-toast-")
 		post(func() {
 			if err != nil {
 				done(err)

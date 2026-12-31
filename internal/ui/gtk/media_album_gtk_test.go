@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 func TestAlbumPair(t *testing.T) {
@@ -86,7 +86,7 @@ func TestAlbumHistoryGrid(t *testing.T) {
 		return true
 	})
 	shot := func(name string) {
-		if dir := os.Getenv("W4L_MEDIA_SHOTS"); dir != "" {
+		if dir := os.Getenv("WHATS4_MEDIA_SHOTS"); dir != "" {
 			pumpFor(120 * time.Millisecond)
 			if err := saveWidgetPNG(w.root, w.root.Width(), w.root.Height(), filepath.Join(dir, name+".png")); err != nil {
 				t.Fatal(err)

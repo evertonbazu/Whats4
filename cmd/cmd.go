@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"runtime"
 
-	"github.com/lugvitc/whats4linux/cmd/common"
+	"github.com/evertonbazu/whats4/cmd/common"
 	"github.com/urfave/cli"
 )
 
-const APP_NAME = "whats4linux"
+const APP_NAME = "Whats4"
 
 // BuildArgs contains build-time information passed to the CLI application.
 // These values are typically injected during the build process via ldflags
@@ -47,12 +47,16 @@ func GetApp(bArgs BuildArgs) *cli.App {
 		},
 	}
 
+	version := bArgs.Version
+	if bArgs.BuildType != "" && bArgs.BuildType != "release" {
+		version += "-" + bArgs.BuildType
+	}
 	return &cli.App{
 		Name:                   APP_NAME,
 		HelpName:               APP_NAME,
 		Usage:                  "Send messages and make calls from your desktop.",
-		Version:                fmt.Sprintf("%s-%s", bArgs.Version, bArgs.BuildType),
-		UsageText:              "whats4linux <command> [arguments...]",
+		Version:                version,
+		UsageText:              "Whats4.exe <command> [arguments...]",
 		Description:            DESCRIPTION,
 		CustomAppHelpTemplate:  HELP_TEMPL,
 		OnUsageError:           common.UsageErrorCallback,

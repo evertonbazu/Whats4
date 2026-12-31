@@ -1,7 +1,7 @@
 package view
 
 import (
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Placeholder is the stand-in text for non-text message kinds ("" for text).

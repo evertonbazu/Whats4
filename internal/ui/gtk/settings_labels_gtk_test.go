@@ -18,7 +18,7 @@ import (
 
 // settingsProperWords keep their capital inside a sentence: names and
 // keys. Words in capitals throughout (CSS, GNU) and words with a digit
-// (Whats4Linux) need no entry.
+// (Whats4) need no entry.
 var settingsProperWords = []string{"WhatsApp", "Enter", "Ctrl", "Cairo", "OpenGL", "HiDPI", "KiB", "I"}
 
 // titleCaseWords lists the words of text that are capitalised although
@@ -46,13 +46,13 @@ func TestTitleCaseWords(t *testing.T) {
 		"Font Size":                                        {"Size"},
 		"Block Unknown Account Messages":                   {"Unknown", "Account", "Messages"},
 		"How to Delete my account":                         {"Delete"},
-		"Start Whats4Linux at login":                       nil,
+		"Start Whats4 at login":                            nil,
 		"Open WhatsApp on your phone":                      nil,
 		"Open Whatsapp on your phone":                      {"Whatsapp"},
 		"Save custom CSS":                                  nil,
 		"Use Ctrl + / - to increase or decrease font size": nil,
 		"Licensed under the GNU AGPL v3":                   nil,
-		"Whats4Linux 1.2.3":                                nil,
+		"Whats4 1.2.3":                                     nil,
 		"Read receipts are off. Read receipts are always sent in groups": nil,
 		"Safe mode: The saved custom CSS is not applied":                 nil,
 		"Automatic (Cairo on small screens, OpenGL on HiDPI)":            nil,

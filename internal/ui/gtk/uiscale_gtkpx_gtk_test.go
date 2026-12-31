@@ -19,7 +19,7 @@ import (
 func gtkLayoutPx(t *testing.T, prop string, values []float64) []int {
 	t.Helper()
 	var css strings.Builder
-	class := func(i int) string { return fmt.Sprintf("w4l-px-%d", i) }
+	class := func(i int) string { return fmt.Sprintf("whats4-px-%d", i) }
 	for i, v := range values {
 		fmt.Fprintf(&css, ".%s { %s: %gpx; }\n", class(i), prop, v)
 	}

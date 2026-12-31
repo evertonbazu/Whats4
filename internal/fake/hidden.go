@@ -1,6 +1,6 @@
 package fake
 
-import "github.com/lugvitc/whats4linux/internal/model"
+import "github.com/evertonbazu/whats4/internal/model"
 
 // hidden mirrors store.Hidden (the fake does not import the store): a
 // message of a type that could not be converted, stored without payload,

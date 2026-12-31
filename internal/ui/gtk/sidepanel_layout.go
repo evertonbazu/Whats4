@@ -11,19 +11,19 @@ package gtkui
 // the two minimums, so the window never has to grow past the screen or
 // tile to show the panel (real account: a ~975 px window clipped the
 // group info panel). While the panel slides in or out it is drawn over
-// the content, which keeps its width until the slide ends (w4l_side_plan).
+// the content, which keeps its width until the slide ends (whats4_side_plan).
 
 // #cgo pkg-config: gtk4
 // #include <stdint.h>
 // #include <gtk/gtk.h>
 //
-// #define W4L_SIDE_OVERLAY_KEY "w4l-side-overlay"
+// #define WHATS4_SIDE_OVERLAY_KEY "whats4-side-overlay"
 //
 // /* Splits width between the content (minimum cmin) and a panel pmin wide
 //  * (shown or not): the content's width, the panel's x and width, and
 //  * whether the panel covers the content (then it takes the whole width
 //  * and the content is hidden). */
-// static void w4l_side_split(int width, int cmin, int pmin, gboolean shown,
+// static void whats4_side_split(int width, int cmin, int pmin, gboolean shown,
 // 		int *cw, int *px, int *pw, gboolean *overlay) {
 // 	if (width < 0) width = 0;
 // 	*overlay = FALSE;
@@ -48,9 +48,9 @@ package gtkui
 //  * width (revealed 0..1 of it showing), so the content is laid out once
 //  * when the panel has opened and once when it starts to close, never on
 //  * every frame of the slide (each new width re-wrapped every message). */
-// static void w4l_side_plan(int width, int cmin, int pmin, gboolean shown, gboolean settled,
+// static void whats4_side_plan(int width, int cmin, int pmin, gboolean shown, gboolean settled,
 // 		double revealed, int *cw, int *px, int *pw, gboolean *overlay) {
-// 	w4l_side_split(width, cmin, pmin, shown, cw, px, pw, overlay);
+// 	whats4_side_split(width, cmin, pmin, shown, cw, px, pw, overlay);
 // 	if (!shown || settled) return;
 // 	if (revealed < 0) revealed = 0;
 // 	if (revealed > 1) revealed = 1;
@@ -61,7 +61,7 @@ package gtkui
 // 	*px = *cw - aw;
 // }
 //
-// static GtkSizeRequestMode w4l_side_mode(GtkWidget *w) {
+// static GtkSizeRequestMode whats4_side_mode(GtkWidget *w) {
 // 	return GTK_SIZE_REQUEST_HEIGHT_FOR_WIDTH;
 // }
 //
@@ -69,7 +69,7 @@ package gtkui
 //  * missing or hidden), their minimum widths, whether the panel is fully
 //  * open and how much of it shows. The panel's minimum is its final width
 //  * (its revealer's child's): the revealer's own shrinks with the slide. */
-// static GtkWidget *w4l_side_children(GtkWidget *w, GtkWidget **panel, int *cmin, int *pmin,
+// static GtkWidget *whats4_side_children(GtkWidget *w, GtkWidget **panel, int *cmin, int *pmin,
 // 		gboolean *settled, double *revealed) {
 // 	GtkWidget *content = gtk_widget_get_first_child(w);
 // 	*panel = content ? gtk_widget_get_next_sibling(content) : NULL;
@@ -96,13 +96,13 @@ package gtkui
 // 	return content;
 // }
 //
-// static void w4l_side_measure(GtkWidget *w, GtkOrientation o, int for_size,
+// static void whats4_side_measure(GtkWidget *w, GtkOrientation o, int for_size,
 // 		int *min, int *nat, int *min_base, int *nat_base) {
 // 	GtkWidget *panel;
 // 	int cmin, pmin;
 // 	gboolean settled;
 // 	double revealed;
-// 	GtkWidget *content = w4l_side_children(w, &panel, &cmin, &pmin, &settled, &revealed);
+// 	GtkWidget *content = whats4_side_children(w, &panel, &cmin, &pmin, &settled, &revealed);
 // 	*min = *nat = 0;
 // 	if (o == GTK_ORIENTATION_HORIZONTAL) {
 // 		int cnat = 0;
@@ -114,7 +114,7 @@ package gtkui
 // 	}
 // 	int cw = for_size, pw = pmin, px;
 // 	gboolean overlay = FALSE;
-// 	if (for_size >= 0) w4l_side_plan(for_size, cmin, pmin, panel != NULL, settled, revealed, &cw, &px, &pw, &overlay);
+// 	if (for_size >= 0) whats4_side_plan(for_size, cmin, pmin, panel != NULL, settled, revealed, &cw, &px, &pw, &overlay);
 // 	int m, n;
 // 	if (content) {
 // 		gtk_widget_measure(content, o, overlay && panel ? -1 : cw, &m, &n, NULL, NULL);
@@ -128,14 +128,14 @@ package gtkui
 // 	}
 // }
 //
-// static void w4l_side_allocate(GtkWidget *w, int width, int height, int baseline) {
+// static void whats4_side_allocate(GtkWidget *w, int width, int height, int baseline) {
 // 	GtkWidget *panel;
 // 	int cmin, pmin, cw, px, pw;
 // 	gboolean overlay, settled;
 // 	double revealed;
-// 	GtkWidget *content = w4l_side_children(w, &panel, &cmin, &pmin, &settled, &revealed);
-// 	w4l_side_plan(width, cmin, pmin, panel != NULL, settled, revealed, &cw, &px, &pw, &overlay);
-// 	g_object_set_data(G_OBJECT(w), W4L_SIDE_OVERLAY_KEY, GINT_TO_POINTER(overlay));
+// 	GtkWidget *content = whats4_side_children(w, &panel, &cmin, &pmin, &settled, &revealed);
+// 	whats4_side_plan(width, cmin, pmin, panel != NULL, settled, revealed, &cw, &px, &pw, &overlay);
+// 	g_object_set_data(G_OBJECT(w), WHATS4_SIDE_OVERLAY_KEY, GINT_TO_POINTER(overlay));
 // 	if (content) {
 // 		if (gtk_widget_get_child_visible(content) == overlay) gtk_widget_set_child_visible(content, !overlay);
 // 		if (!overlay) {
@@ -149,13 +149,13 @@ package gtkui
 // 	}
 // }
 //
-// static void w4l_set_side_layout(uintptr_t p) {
+// static void whats4_set_side_layout(uintptr_t p) {
 // 	GtkWidget *w = GTK_WIDGET((gpointer)p);
-// 	gtk_widget_set_layout_manager(w, gtk_custom_layout_new(w4l_side_mode, w4l_side_measure, w4l_side_allocate));
+// 	gtk_widget_set_layout_manager(w, gtk_custom_layout_new(whats4_side_mode, whats4_side_measure, whats4_side_allocate));
 // }
 //
-// static int w4l_side_overlaid(uintptr_t p) {
-// 	return GPOINTER_TO_INT(g_object_get_data(G_OBJECT((gpointer)p), W4L_SIDE_OVERLAY_KEY));
+// static int whats4_side_overlaid(uintptr_t p) {
+// 	return GPOINTER_TO_INT(g_object_get_data(G_OBJECT((gpointer)p), WHATS4_SIDE_OVERLAY_KEY));
 // }
 import "C"
 
@@ -164,7 +164,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 )
 
-// sideSplit is w4l_side_split: how width px is shared by content of
+// sideSplit is whats4_side_split: how width px is shared by content of
 // minimum width cmin and a panel pmin wide (shown or not).
 type sideSplit struct {
 	ContentW, PanelX, PanelW int
@@ -174,18 +174,18 @@ type sideSplit struct {
 func sidePanelSplit(width, cmin, pmin int, shown bool) sideSplit {
 	var cw, px, pw C.int
 	var ov C.gboolean
-	C.w4l_side_split(C.int(width), C.int(cmin), C.int(pmin), cBool(shown), &cw, &px, &pw, &ov)
+	C.whats4_side_split(C.int(width), C.int(cmin), C.int(pmin), cBool(shown), &cw, &px, &pw, &ov)
 	return sideSplit{ContentW: int(cw), PanelX: int(px), PanelW: int(pw), Overlay: ov != 0}
 }
 
-// sidePanelPlan is w4l_side_plan: sidePanelSplit while the panel is
+// sidePanelPlan is whats4_side_plan: sidePanelSplit while the panel is
 // fully open (settled); while it slides, the content keeps the whole
 // width and the panel shows revealed (0..1) of its final width at the
 // right edge, over the content.
 func sidePanelPlan(width, cmin, pmin int, shown, settled bool, revealed float64) sideSplit {
 	var cw, px, pw C.int
 	var ov C.gboolean
-	C.w4l_side_plan(C.int(width), C.int(cmin), C.int(pmin), cBool(shown), cBool(settled), C.double(revealed), &cw, &px, &pw, &ov)
+	C.whats4_side_plan(C.int(width), C.int(cmin), C.int(pmin), cBool(shown), cBool(settled), C.double(revealed), &cw, &px, &pw, &ov)
 	return sideSplit{ContentW: int(cw), PanelX: int(px), PanelW: int(pw), Overlay: ov != 0}
 }
 
@@ -201,7 +201,7 @@ func cBool(b bool) C.gboolean {
 func newSidePanelArea(content gtk.Widgetter, p *sidePanelHost) *gtk.Box {
 	area := gtk.NewBox(gtk.OrientationHorizontal, 0)
 	area.AddCSSClass("content-area")
-	C.w4l_set_side_layout(chatWidgetPtr(area))
+	C.whats4_set_side_layout(chatWidgetPtr(area))
 	area.Append(content)
 	area.Append(p.revealer)
 	p.area = area
@@ -278,5 +278,5 @@ func (p *sidePanelHost) uncoveredContent(content gtk.Widgetter) {
 // overlaid reports whether the open panel covers the chat (the last
 // layout was too narrow for both side by side).
 func (p *sidePanelHost) overlaid() bool {
-	return p != nil && p.area != nil && p.cur != nil && C.w4l_side_overlaid(chatWidgetPtr(p.area)) != 0
+	return p != nil && p.area != nil && p.cur != nil && C.whats4_side_overlaid(chatWidgetPtr(p.area)) != 0
 }

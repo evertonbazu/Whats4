@@ -3,7 +3,7 @@ package fake
 import (
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Scenario "m4" (media): the default fixtures plus a direct chat with every

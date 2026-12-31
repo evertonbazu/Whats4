@@ -13,7 +13,7 @@ import (
 
 	_ "golang.org/x/image/webp"
 
-	"github.com/lugvitc/whats4linux/internal/imaging"
+	"github.com/evertonbazu/whats4/internal/imaging"
 )
 
 const (

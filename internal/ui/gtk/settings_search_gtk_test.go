@@ -13,8 +13,8 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/i18n"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/i18n"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // setSearchRows are the entries the left column shows, in order.
@@ -256,7 +256,7 @@ func setSearchOpened(query, prefix, title string) []uiStep {
 // TestSettingsSearchReveals: opening a found row shows its screen, scrolls
 // the row into view, outlines it for a moment and focuses its control.
 func TestSettingsSearchReveals(t *testing.T) {
-	t.Setenv("W4L_TEST_WINDOW", "900x360")
+	t.Setenv("WHATS4_TEST_WINDOW", "900x360")
 	advTestIsolate(t, "")
 	var row *gtk.Widget
 	var shown time.Time

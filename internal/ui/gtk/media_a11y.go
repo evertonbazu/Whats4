@@ -7,7 +7,7 @@ package gtkui
 // #include <stdlib.h>
 // #include <gtk/gtk.h>
 //
-// static void w4l_accessible_value(uintptr_t w, double now, const char *text) {
+// static void whats4_accessible_value(uintptr_t w, double now, const char *text) {
 // 	gtk_accessible_update_property(GTK_ACCESSIBLE((gpointer)w),
 // 		GTK_ACCESSIBLE_PROPERTY_VALUE_MIN, 0.0,
 // 		GTK_ACCESSIBLE_PROPERTY_VALUE_MAX, 100.0,
@@ -30,6 +30,6 @@ import (
 func setAccessibleValue(w gtk.Widgetter, now int, text string) {
 	ctext := C.CString(text)
 	defer C.free(unsafe.Pointer(ctext))
-	C.w4l_accessible_value(C.uintptr_t(coreglib.InternObject(w).Native()), C.double(now), ctext)
+	C.whats4_accessible_value(C.uintptr_t(coreglib.InternObject(w).Native()), C.double(now), ctext)
 	runtime.KeepAlive(w)
 }

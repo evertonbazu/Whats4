@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 func at(h int) time.Time { return time.Date(2026, 1, 1, h, 0, 0, 0, time.UTC) }

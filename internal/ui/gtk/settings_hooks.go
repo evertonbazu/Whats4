@@ -9,8 +9,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/lugvitc/whats4linux/internal/model"
-	"github.com/lugvitc/whats4linux/internal/view"
+	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 )
 
 func init() {
@@ -149,10 +149,7 @@ func settingsStartup(h *Host) {
 	applyFontScale(h, last)
 	// The monitor's real DPI is only known once the window exists: look
 	// again when it is mapped and when the scale factor changes (another
-	// monitor), and reapply if the platform scale makes the UI scale another
-	// one. Where the toolkit applies the display scale itself (Linux, macOS)
-	// it never does: the installed layer, the chat-list split and the
-	// Go-sized widgets are then left alone.
+	// monitor), and reapply if Windows changes the effective UI scale.
 	if w := h.Window(); w != nil {
 		follow := func() {
 			if combineUIScale(last, systemUIScalePercent(h)) != uiScalePercent {

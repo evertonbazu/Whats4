@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 var _ model.DisappearingSetter = (*Backend)(nil)

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // Scenario "m6" (polls, contact cards, calls, settings): the default
@@ -52,7 +52,6 @@ func addM6(f *fx) {
 	s.DisableLinkPreviews = true
 	s.ShowPreviews = false
 	s.IncomingSounds = false
-	s.StartAtLogin = true
 	s.MinimizeToTray = true
 	s.SpellCheck = false
 	s.EnterIsSend = false

@@ -14,8 +14,8 @@ import (
 
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
-	"github.com/lugvitc/whats4linux/internal/fake"
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/fake"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 // riskyDocBackend serves one document's download as a program: a cached
@@ -43,13 +43,13 @@ func TestGalleryRiskyDocSaved(t *testing.T) {
 	}
 	var launched []string
 	// Every launch ends in launchFileFn (the only desktop launcher).
-	prevLaunch, prevXDG := launchFileFn, xdgDownloadDir
+	prevLaunch, prevXDG := launchFileFn, systemDownloadsDir
 	launchFileFn = func(_ *gtk.Window, path string, done func(error)) {
 		launched = append(launched, path)
 		done(nil)
 	}
-	xdgDownloadDir = func() string { return downloads }
-	t.Cleanup(func() { launchFileFn, xdgDownloadDir = prevLaunch, prevXDG })
+	systemDownloadsDir = func() string { return downloads }
+	t.Cleanup(func() { launchFileFn, systemDownloadsDir = prevLaunch, prevXDG })
 
 	b := riskyDocBackend{Backend: newM5(t), id: "m5-doc-2", path: bin}
 	var name string

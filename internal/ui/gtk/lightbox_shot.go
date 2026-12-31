@@ -11,7 +11,7 @@ import (
 // fixtures (the IDs are fake.M4ChatID and its messages; a test keeps them
 // in step):
 //
-//	whats4linux --fake m4 --select 919800040001@s.whatsapp.net --show lightbox --screenshot out.png
+//	whats4 --fake m4 --select 919800040001@s.whatsapp.net --show lightbox --screenshot out.png
 //
 // lightbox (M4MsgImage), lightbox-zoom (M4MsgImage at 2× centred),
 // lightbox-portrait (M4MsgImagePortrait), lightbox-video (M4MsgVideo: its

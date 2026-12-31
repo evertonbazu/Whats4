@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/lugvitc/whats4linux/internal/model"
+	"github.com/evertonbazu/whats4/internal/model"
 )
 
 func fnear(a, b float64) bool { return math.Abs(a-b) < 1e-6 }
