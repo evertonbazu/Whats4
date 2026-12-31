@@ -3,6 +3,7 @@ package gtkui
 import (
 	"context"
 	"log"
+	"strconv"
 	"time"
 
 	"github.com/diamondburned/gotk4/pkg/gdk/v4"
@@ -11,6 +12,7 @@ import (
 	"github.com/diamondburned/gotk4/pkg/graphene"
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 
+	"github.com/evertonbazu/whats4/internal/i18n"
 	"github.com/evertonbazu/whats4/internal/model"
 	"github.com/evertonbazu/whats4/internal/view"
 )
@@ -23,12 +25,18 @@ type chatActions interface {
 	ToggleChatMute(ctx context.Context, chatID string, muted bool) error
 }
 
+type chatListActions interface {
+	ChatFolders() model.ChatFolders
+	SetChatList(context.Context, string, string, bool) error
+}
+
 // Menu action names (prefix chatMenuGroup).
 const (
 	chatMenuGroup = "chatmenu"
 	actPin        = "pin"
 	actArchive    = "archive"
 	actUnmute     = "unmute"
+	actListPrefix = "list-"
 )
 
 // Copy shown by the chat menu (ChatScreen.tsx chat context menu) and its
@@ -97,14 +105,18 @@ func menuModel(items []menuItem) *gio.Menu {
 // Pin/Unpin, Archive/Unarchive, Mute (8 hours, 1 week, Always)/Unmute.
 // Main-thread only.
 type chatMenu struct {
-	s       *Sidebar
-	popover *gtk.PopoverMenu
-	chatID  string // chat the open menu acts on
+	s           *Sidebar
+	popover     *gtk.PopoverMenu
+	chatID      string // chat the open menu acts on
+	group       *gio.SimpleActionGroup
+	lists       []model.ChatFolder // targets for the open menu's list actions
+	listActions int
 }
 
 func newChatMenu(s *Sidebar, parent *gtk.Box) *chatMenu {
 	m := &chatMenu{s: s}
 	group := gio.NewSimpleActionGroup()
+	m.group = group
 	add := func(name string, f func(id string)) {
 		a := gio.NewSimpleAction(name, nil)
 		a.ConnectActivate(func(*glib.Variant) {
@@ -142,10 +154,88 @@ func (m *chatMenu) open(chatID string, rect gdk.Rectangle) bool {
 	}
 	_, timed := m.s.c.Backend.(model.TimedMuter) // else only a permanent mute
 	m.chatID = chatID
-	m.popover.SetMenuModel(menuModel(chatMenuItems(chat, m.s.now(), timed)))
+	items := chatMenuItems(chat, m.s.now(), timed)
+	if src, ok := m.s.c.Backend.(chatListActions); ok {
+		folders := src.ChatFolders().Custom
+		if len(folders) > 0 {
+			m.lists = folders
+			for m.listActions < len(folders) {
+				action := gio.NewSimpleAction(actListPrefix+strconv.Itoa(m.listActions), nil)
+				index := m.listActions
+				action.ConnectActivate(func(*glib.Variant) {
+					if m.chatID != "" && index < len(m.lists) {
+						m.toggleList(m.chatID, m.lists[index].ID)
+					}
+				})
+				m.group.AddAction(action)
+				m.listActions++
+			}
+			items = append(items, chatFolderMenuItems(folders, chatID)...)
+		} else {
+			m.lists = nil
+		}
+	}
+	m.popover.SetMenuModel(menuModel(items))
 	m.popover.SetPointingTo(&rect)
 	showPopover(&m.popover.Popover)
 	return true
+}
+
+func chatFolderMenuItems(folders []model.ChatFolder, chatID string) []menuItem {
+	if len(folders) == 0 {
+		return nil
+	}
+	item := menuItem{label: i18n.T("Add to list"), sub: make([]menuItem, 0, len(folders))}
+	for i, folder := range folders {
+		name := folder.Name
+		if folder.Chats[chatID] {
+			name = "✓ " + name
+		}
+		item.sub = append(item.sub, menuItem{label: name, action: actListPrefix + strconv.Itoa(i)})
+	}
+	return []menuItem{item}
+}
+
+func (m *chatMenu) toggleList(chatID, listID string) {
+	if m.s == nil || m.s.c == nil {
+		return
+	}
+	src, ok := m.s.c.Backend.(chatListActions)
+	if !ok {
+		return
+	}
+	var folder model.ChatFolder
+	found := false
+	for _, candidate := range m.lists {
+		if candidate.ID == listID {
+			folder, found = candidate, true
+			break
+		}
+	}
+	if !found {
+		return
+	}
+	on := !folder.Chats[chatID]
+	runInfoCall(m.s.c.host(), func(ctx context.Context) error {
+		return src.SetChatList(ctx, chatID, listID, on)
+	}, func(err error) {
+		if err != nil {
+			m.s.c.Toast(i18n.T("Couldn’t update the list"))
+			return
+		}
+		if on {
+			folder.Chats[chatID] = true
+		} else {
+			delete(folder.Chats, chatID)
+		}
+		for i := range m.lists {
+			if m.lists[i].ID == listID {
+				m.lists[i] = folder
+				break
+			}
+		}
+		m.s.c.Toast(i18n.Tf(map[bool]string{true: "Added to %s", false: "Removed from %s"}[on], folder.Name))
+	})
 }
 
 // openMenuAt opens the menu for the chat bound to r at (x, y) in r's

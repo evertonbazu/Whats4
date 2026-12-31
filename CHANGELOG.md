@@ -1,5 +1,9 @@
 # Histórico de alterações do Whats4
 
+## 0.1.0 — 2026-12-31
+
+- 2026-12-31 · 0.1.0 · Adicionada ao menu de contexto de cada conversa a opção de atribuir ou remover conversas das listas personalizadas já sincronizadas da conta WhatsApp ativa.
+
 ## 0.0.2 — 2026-12-31
 
 - 2026-12-31 · 0.0.2 · Adotado o versionamento semântico, com avanço de versão e registro no changelog a cada alteração.
