@@ -9,7 +9,9 @@
   Aplicativo de código aberto com interface e backend em Go, usando GTK 4.
 </p>
 
-## Whats4 0.0.1
+## Whats4 para Windows
+
+A versão atual está em [VERSION](VERSION). Consulte o [histórico de alterações](CHANGELOG.md) para ver o que mudou.
 
 O Whats4 é um cliente independente para **Windows x64**. Ele oferece conversas individuais e em grupo, chamadas de voz e vídeo, comunidades, canais, status e notificações nativas.
 

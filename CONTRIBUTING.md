@@ -43,4 +43,4 @@ Em uma sessão gráfica do Windows, rode `scripts/test-windows.ps1` no PowerShel
 
 Mantenha os commits focados e explique como validou a mudança. Envie relatos de segurança em privado, conforme a [política de segurança](SECURITY.md).
 
-Registre cada mudança no [histórico de alterações](CHANGELOG.md), com a data e a versão indicada em `VERSION`.
+Atualize `VERSION` e o [histórico de alterações](CHANGELOG.md) no mesmo commit, com a data e o resumo da mudança. Use **major** para mudanças incompatíveis, **minor** para funcionalidades novas compatíveis e **patch** para correções e manutenção compatíveis. As regras de incremento estão em [AGENTS.md](AGENTS.md).

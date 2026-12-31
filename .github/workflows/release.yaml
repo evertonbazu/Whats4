@@ -5,10 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Version tag (for example v0.0.1)
+        description: Version tag matching VERSION (for example v1.2.3)
         type: string
         required: true
-        default: v0.0.1
       dry_run:
         description: Validate packages without publishing
         type: boolean

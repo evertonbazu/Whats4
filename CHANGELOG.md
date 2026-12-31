@@ -1,6 +1,11 @@
 # Histórico de alterações do Whats4
 
-## Em desenvolvimento — versão base 0.0.1
+## 0.0.2 — 2026-12-31
+
+- 2026-12-31 · 0.0.2 · Adotado o versionamento semântico, com avanço de versão e registro no changelog a cada alteração.
+- 2026-12-31 · 0.0.2 · A validação da compilação passou a conferir a versão em `VERSION` e no changelog.
+
+## Alterações após o lançamento 0.0.1
 
 - 2026-12-31 · 0.0.1 · O comando `/` passou a listar mensagens rápidas no campo de mensagem. Os atalhos são cadastrados por conta e inseridos no rascunho para revisão antes do envio.
 

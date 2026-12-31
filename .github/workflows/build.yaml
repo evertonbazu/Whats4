@@ -33,8 +33,17 @@ jobs:
         env:
           REQUESTED_VERSION: ${{ inputs.version }}
         run: |
-          $version = $env:REQUESTED_VERSION
-          if (-not $version) { $version = (Get-Content VERSION -Raw).Trim() }
+          $version = (Get-Content VERSION -Raw).Trim()
+          if ($version -cnotmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') {
+            throw 'VERSION must use MAJOR.MINOR.PATCH.'
+          }
+          if ($env:REQUESTED_VERSION -and $env:REQUESTED_VERSION -cne $version) {
+            throw "Requested package version must match VERSION ($version)."
+          }
+          $escapedVersion = [regex]::Escape($version)
+          if (-not (Select-String -LiteralPath CHANGELOG.md -Pattern "^## $escapedVersion — \d{4}-\d{2}-\d{2}$" -Quiet)) {
+            throw "CHANGELOG.md needs a dated heading for $version."
+          }
           "BUILD_VERSION=$version" >> $env:GITHUB_ENV
       - uses: actions/setup-go@v6
         with:

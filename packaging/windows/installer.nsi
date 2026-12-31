@@ -37,15 +37,14 @@ Unicode true
 # APP_VERSION feeds VIProductVersion and must be four numeric components;
 # scripts/build-installer.ps1 normalizes it. DISPLAY_VERSION is what users see.
 !ifndef APP_VERSION
-  !define APP_VERSION "0.0.1.0"
+  !error "APP_VERSION is required. Use scripts/build-installer.ps1."
 !endif
 !ifndef DISPLAY_VERSION
-  !define DISPLAY_VERSION "0.0.1"
+  !error "DISPLAY_VERSION is required. Use scripts/build-installer.ps1."
 !endif
 
 # Compile-time inputs. The defaults resolve from packaging/windows/ to the
-# repository root, so a plain `makensis packaging/windows/installer.nsi`
-# works after scripts/build-windows.sh.
+# repository root. The PowerShell build script supplies these paths and versions.
 !ifndef PAYLOAD_DIR
   !define PAYLOAD_DIR "..\..\build\bin\Whats4"
 !endif
