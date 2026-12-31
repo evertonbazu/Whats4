@@ -491,6 +491,7 @@ func (u *ui) startTray() {
 		u.poster.post(func() { u.windowCommand(cmd) })
 	})
 	env := helperEnv(os.Environ(), append(slices.Clone(u.opts.TransientEnv), u.opts.InitEnv...))
+	env = append(env, i18n.TrayLanguageEnv+"="+i18n.Current())
 	go func() {
 		err := h.StartTray(env)
 		if err != nil {

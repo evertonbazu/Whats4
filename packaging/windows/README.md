@@ -1,16 +1,17 @@
-# Windows packaging
+# Pacotes para Windows
 
-The Windows build produces one staged runtime and, from it, two downloads:
+A compilação para Windows prepara uma pasta com o aplicativo e suas dependências. Essa pasta dá origem a dois downloads.
 
-| Output | Built by | Use |
+| Arquivo | Como é gerado | Uso |
 | --- | --- | --- |
-| `build/bin/Whats4Linux-Windows-x64.zip` | `scripts/build-windows.sh` stages the tree; CI zips it with `7z a -tzip ../Whats4Linux-Windows-x64.zip .` from `build/bin/Whats4Linux` | Portable: extract and run `bin/Whats4Linux.exe` |
-| `build/bin/Whats4Linux-Setup-x64.exe` | `scripts/build-installer.ps1` | Per-user installer with shortcuts and an uninstaller |
+| `build/bin/Whats4Linux-Windows-x64.zip` | `scripts/build-windows.sh` prepara a pasta. O CI compacta os arquivos com `7z a -tzip ../Whats4Linux-Windows-x64.zip .` a partir de `build/bin/Whats4Linux`. | Versão portátil. Extraia os arquivos e execute `bin/Whats4Linux.exe`. |
+| `build/bin/Whats4Linux-Setup-x64.exe` | `scripts/build-installer.ps1` | Instalador por usuário, com atalhos e desinstalador. |
 
-## The staged runtime
+<a name="the-staged-runtime"></a>
 
-`scripts/build-windows.sh` (MSYS2 UCRT64 shell, Windows Go toolchain) writes
-`build/bin/Whats4Linux/` with a normal GTK prefix layout:
+## Estrutura do pacote
+
+Executado no shell MSYS2 UCRT64 com o Go para Windows, o script `scripts/build-windows.sh` monta a pasta `build/bin/Whats4Linux/` com a estrutura padrão do GTK.
 
 ```
 Whats4Linux/
@@ -21,69 +22,50 @@ Whats4Linux/
   share/   icons, glib schemas (compiled), licenses
 ```
 
-The executable discovers its runtime relative to `bin/`, so the whole tree
-must stay together. The installer ships it as-is; it is not a single-exe
-installer.
+O executável procura as dependências em caminhos relativos a `bin/`. Por isso, mantenha toda a estrutura de pastas junta. O instalador copia a estrutura completa.
 
-## Building the installer
+<a name="building-the-installer"></a>
 
-Prerequisites:
+## Compilar o instalador
 
-1. A staged runtime at `build/bin/Whats4Linux` (see above).
-2. NSIS (`makensis`): `choco install nsis` or `winget install NSIS.NSIS`.
-3. Go, for `scripts/windows-icon.go` (it generates a multi-resolution `.ico`
-   from `build/appicon.png`, the same icon the executable embeds).
+1. Prepare a pasta `build/bin/Whats4Linux`, conforme a seção anterior.
+2. Instale o NSIS (`makensis`) com `choco install nsis` ou `winget install NSIS.NSIS`.
+3. Tenha o Go instalado. O `scripts/windows-icon.go` gera um arquivo `.ico` com várias resoluções a partir de `build/appicon.png`, o mesmo ícone que o executável incorpora.
 
-From the repository root:
+Na raiz do repositório, execute:
 
 ```powershell
 ./scripts/build-installer.ps1
 ```
 
-Optional parameters: `-Version` (shown in the UI and Add/Remove Programs;
-non-numeric parts are dropped for the numeric file version), `-PayloadDir`,
-`-OutFile`.
+Você pode passar os parâmetros `-Version`, `-PayloadDir` e `-OutFile`. A versão aparece na interface e em Adicionar ou Remover Programas. Partes não numéricas são omitidas da versão numérica do arquivo.
 
-The script runs `packaging/windows/installer.nsi` with `makensis`, passing the
-payload, output, icon and version as `/D` defines. The `.nsi` defaults work
-when called directly, too:
+O script executa `makensis` com `packaging/windows/installer.nsi` e informa o caminho dos arquivos, a saída, o ícone e a versão por meio das definições `/D`. O arquivo `.nsi` também aceita a execução direta com os valores padrão.
 
 ```powershell
 makensis packaging/windows/installer.nsi
 ```
 
-## What the installer does
+<a name="what-the-installer-does"></a>
 
-- Per-user install in `%LOCALAPPDATA%\Programs\Whats4Linux`; no UAC prompt.
-- Another folder is accepted only when it is new, empty or holds an earlier
-  Whats4Linux installation (`bin\Whats4Linux.exe`). An upgrade replaces
-  `bin`, `lib`, `libexec` and `share` there and the uninstaller removes the
-  whole folder, so it must not hold anything else.
-- Start Menu shortcut (and an optional desktop shortcut) pointing at
-  `bin\Whats4Linux.exe`.
-- Add/Remove Programs entry under `HKCU`. The uninstaller also removes
-  `HKCU\Software\Classes\AppUserModelId\Whats4Linux`, which the app writes
-  when it shows its first notification.
-- Uninstaller that removes the install directory and then asks, with an
-  explicit warning, whether to also delete the account data:
-  - `%APPDATA%\whats4linux` (session, messages, settings)
-  - `%LOCALAPPDATA%\whats4linux` (media and thumbnail cache)
+## O que o instalador faz
 
-  Answering No keeps the data for a future reinstall.
+- Instala apenas para o usuário atual em `%LOCALAPPDATA%\Programs\Whats4Linux`, sem solicitar elevação via UAC.
+- Aceita outra pasta se ela for nova, estiver vazia ou contiver uma instalação anterior (`bin\Whats4Linux.exe`). Uma atualização substitui `bin`, `lib`, `libexec` e `share`. O desinstalador remove a pasta inteira, então reserve-a para o Whats4Linux.
+- Cria um atalho no Menu Iniciar e, opcionalmente, na área de trabalho. Ambos apontam para `bin\Whats4Linux.exe`.
+- Cria uma entrada em Adicionar ou Remover Programas, em `HKCU`. O desinstalador também remove `HKCU\Software\Classes\AppUserModelId\Whats4Linux`, criada pelo aplicativo na primeira notificação.
+- Depois de remover a pasta de instalação, o desinstalador avisa e pergunta se deve apagar os dados da conta:
+  - `%APPDATA%\whats4linux` (sessão, mensagens e configurações).
+  - `%LOCALAPPDATA%\whats4linux` (cache de mídias e miniaturas).
 
-Silent install and uninstall (`/S`) are supported. A silent uninstall never
-deletes account data and skips both prompts (close-the-app warning and the
-data question); remove `%APPDATA%\whats4linux` and
-`%LOCALAPPDATA%\whats4linux` yourself if that is what you want.
+  Responda **Não** para manter esses dados para uma futura reinstalação.
 
-The installer is unsigned, like the portable executable. Windows SmartScreen
-may warn on first run. The payload is x64: native on x64 Windows, emulated on
-Windows 11 ARM64.
+A opção `/S` permite instalar e desinstalar em modo silencioso. A desinstalação silenciosa ignora o aviso para fechar o aplicativo e a pergunta sobre os dados. Para apagar também a conta local, remova manualmente `%APPDATA%\whats4linux` e `%LOCALAPPDATA%\whats4linux`.
 
-## CI
+O instalador e o executável portátil são distribuídos sem assinatura. O Windows SmartScreen pode mostrar um aviso na primeira execução. Os binários são nativos no Windows x64 e rodam por emulação no Windows 11 ARM64.
 
-`.github/workflows/build.yaml` builds the installer on the `windows` job after
-the portable runtime, installs NSIS with Chocolatey, and uploads
-`Whats4Linux-Setup-x64.exe` as an artifact. `.github/workflows/release.yaml`
-verifies the PE magic, includes it in `SHA256SUMS`, and attaches it to the
-release.
+<a name="ci"></a>
+
+## Integração contínua
+
+No job `windows`, o workflow `.github/workflows/build.yaml` monta a versão portátil, instala o NSIS com o Chocolatey e disponibiliza `Whats4Linux-Setup-x64.exe` como artefato. O workflow `.github/workflows/release.yaml` valida a assinatura de formato PE do arquivo, adiciona a soma a `SHA256SUMS` e anexa o instalador ao lançamento.

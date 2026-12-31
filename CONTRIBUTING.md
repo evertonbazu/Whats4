@@ -1,45 +1,40 @@
-# Contributing to Whats4Linux
+# Como contribuir com o Whats4Linux
 
-Thank you for your interest in contributing to **Whats4Linux**!  
-Contributions of all kinds are welcome — code, documentation, bug reports, and performance improvements.
+Contribuições de código, documentação, relatos de bugs e melhorias de desempenho são bem-vindas.
 
-This document outlines how to get started and what we expect from contributors.
+<a name="-before-you-start"></a>
 
----
+## Antes de começar
 
-## 📌 Before You Start
+- Pesquise as issues existentes antes de abrir uma nova.
+- Para mudanças grandes ou novos recursos, abra uma issue para discutir a proposta.
+- Mantenha cada pull request pequeno e focado para facilitar a revisão.
 
-- Please **search existing issues** before opening a new one.
-- For **major changes or new features**, open an issue first to discuss the proposal.
-- Keep changes **focused and minimal** — smaller PRs are easier to review.
+<a name="-development-setup"></a>
 
----
+## Preparação do ambiente
 
-## 🛠 Development Setup
+### Pré-requisitos
 
-### Prerequisites
+- Go **1.26 ou posterior**.
+- Arquivos de desenvolvimento do **GTK 4.22 ou posterior** e `pkg-config`. No Arch, use `gtk4`. No Debian e Ubuntu, use `libgtk-4-dev`. No Fedora, use `gtk4-devel`. O GTK 4.22 vem no Arch, no Fedora 44 ou posterior e no Ubuntu 26.04 ou posterior. O Ubuntu 24.04 e o Debian 13 têm versões anteriores.
+- Arquivos de desenvolvimento da libjpeg ou libjpeg-turbo. No Arch, use `libjpeg-turbo`. No Debian e Ubuntu, use `libjpeg-dev`. No Fedora, use `libjpeg-turbo-devel`.
+- Para o utilitário da bandeja do sistema (`systray/`), instale `libayatana-appindicator3-dev` ou o pacote equivalente da sua distribuição.
 
-- Go **1.26+**
-- GTK **4.22+** development files and `pkg-config` (Arch: `gtk4`; Debian/Ubuntu:
-  `libgtk-4-dev`; Fedora: `gtk4-devel`). GTK 4.22 ships with Arch, Fedora 44+
-  and Ubuntu 26.04+; Ubuntu 24.04 and Debian 13 are too old.
-- libjpeg(-turbo) development files (Arch: `libjpeg-turbo`; Debian/Ubuntu:
-  `libjpeg-dev`; Fedora: `libjpeg-turbo-devel`)
-- For the tray helper (`systray/`): `libayatana-appindicator3-dev` (or your
-  distribution's equivalent)
+A primeira compilação inclui as extensões do gotk4 e pode levar vários minutos.
 
-The first build compiles the gotk4 bindings and takes several minutes.
+<a name="clone-the-repository"></a>
 
----
-
-### Clone the Repository
+### Clonar o repositório
 
 ```bash
-git clone https://github.com/lugvitc/whats4linux.git
+git clone https://github.com/evertonbazu/whats4linux.git
 cd whats4linux
 ```
 
-### Build and run
+<a name="build-and-run"></a>
+
+### Compilar e executar
 
 ```bash
 ./scripts/build.sh                      # build/bin/whats4linux + tray helper
@@ -47,18 +42,14 @@ cd whats4linux
 ./scripts/run.sh --fake default         # build, then run on demo data
 ```
 
-`--fake <scenario>` runs the UI against an in-memory backend, no account
-needed (`default`, `empty`, `huge`, `login`, `login-timeout`, `offline`,
-`live`). `--css-dev <dir>` live-reloads the CSS from a directory.
+Com `--fake <scenario>`, a interface usa um backend em memória e dispensa uma conta. Os cenários disponíveis incluem `default`, `empty`, `huge`, `login`, `login-timeout`, `offline` e `live`. Com `--css-dev <dir>`, o aplicativo recarrega o CSS do diretório à medida que os arquivos mudam.
 
-**Notes**
-- Do not pair a personal account to test unfinished changes; the fake
-  backend covers most UI work.
-- `GSK_RENDERER` overrides automatic renderer selection. See
-  [Rendering and memory](GUIDE.md#rendering-and-memory) for benchmarks and trade-offs.
+- Use o backend de demonstração para testar mudanças inacabadas na interface. Evite vincular uma conta pessoal nesses testes.
+- A variável `GSK_RENDERER` tem prioridade sobre a seleção automática do renderizador. Veja os testes de desempenho e as opções disponíveis em [Renderização e memória](GUIDE.md#rendering-and-memory).
 
----
-## 🧠 Project Structure Overview
+<a name="-project-structure-overview"></a>
+
+## Estrutura do projeto
 
 ```
 |
@@ -77,83 +68,72 @@ needed (`default`, `empty`, `huge`, `login`, `login-timeout`, `offline`,
 └── main.go         # entry point
 ```
 
-### Structure Guidelines
+<a name="structure-guidelines"></a>
 
-- **Business logic lives in the backend and in `internal/view`**, not in
-  widget code; widgets render what they are given.
-- GTK calls happen on the GTK main thread only; network and database I/O
-  never do.
-- Cache in one place (the backend), not in both the backend and the UI.
-- Prefer streaming or pagination over loading large datasets.
-- Platform-specific behavior should be handled in the backend wherever possible.
+### Responsabilidades dos módulos
 
----
+- Mantenha as regras de negócio no backend e em `internal/view`. Os widgets renderizam os dados recebidos.
+- Faça chamadas ao GTK na thread principal do GTK. Execute operações de rede e banco de dados fora dessa thread.
+- Centralize o cache no backend.
+- Para grandes volumes de dados, prefira processamento em fluxo ou paginação.
+- Quando possível, trate comportamentos específicos de cada plataforma no backend.
 
-## 🧩 Code Guidelines
+<a name="-code-guidelines"></a>
 
-### **Go**
-- Prefer clear, explicit code over clever abstractions
-- Follow Go idioms and best practices
-- Optimize for read-heavy workloads (chat history)
-- Be mindful of memory allocations in hot paths
+## Diretrizes de código
 
-### **UI (GTK)**
-- Use `appName` (**Whats4Linux**) for the desktop app. Reserve **WhatsApp**
-  for references to the service, its protocol or the phone app.
-- Keep widgets small; put testable logic in `internal/view` or GTK-free
-  helpers
-- Recycle rows (`GtkListView`) for long lists; avoid rebuilding widgets
-- Be mindful of redraws: idle CPU must stay near zero
+### Go
 
----
+- Escreva código claro e explícito. Siga as convenções do Go.
+- Otimize as operações com muitas leituras, como a exibição do histórico de conversas.
+- Observe as alocações de memória nos trechos executados com frequência.
 
-## 🧪 Testing & Validation
+<a name="ui-gtk"></a>
 
-Before submitting a pull request, ensure:
-- `go vet ./...` and `go test -race ./...` pass
-- `go test ./internal/ui/gtk/` passes on a desktop session (GTK display
-  tests skip without a display and are excluded from `-race` builds)
-- Basic flows work as expected (`--fake default`, `--fake live`):
-    - Application startup
-    - Chat list loading
-    - Message pagination
-- No unnecessary debug logs are left behind
+### Interface GTK
 
-New code comes with unit tests.
+- Use `appName` (**Whats4Linux**) para o aplicativo de computador. Reserve **WhatsApp** para o serviço, o protocolo ou o aplicativo de celular.
+- Mantenha os widgets pequenos. Coloque a lógica testável em `internal/view` ou em funções auxiliares independentes do GTK.
+- Reutilize linhas com `GtkListView` em listas longas.
+- Controle os redesenhos para manter o uso de CPU próximo de zero enquanto o aplicativo está ocioso.
 
-### Profiling memory and CPU
+<a name="-testing--validation"></a>
 
-Two environment variables help investigate memory:
+## Testes e validação
 
-- `W4L_PPROF=127.0.0.1:6060` (off by default) serves Go's `net/http/pprof`
-  on that address. It listens on loopback only (`localhost`, `127.0.0.0/8`
-  or `[::1]`; any other address is refused) and answers only requests
-  addressed to a loopback name, which stops DNS-rebinding web pages. The
-  profiles show goroutine stacks, allocation sites and the command line
-  (not message contents), but any program of yours can read them while it
-  is on; the app logs a warning. For example:
+Antes de enviar um pull request, verifique se:
+
+- `go vet ./...` e `go test -race ./...` passam.
+- `go test ./internal/ui/gtk/` passa em uma sessão gráfica. Os testes que exigem uma janela são ignorados sem tela e ficam fora das compilações com `-race`.
+- A inicialização, o carregamento da lista de conversas e a paginação das mensagens funcionam com `--fake default` e `--fake live`.
+- O código inclui testes unitários para as mudanças e está livre de logs de depuração desnecessários.
+
+<a name="profiling-memory-and-cpu"></a>
+
+### Análise do uso de memória e CPU
+
+- `W4L_PPROF=127.0.0.1:6060` habilita o `net/http/pprof` do Go no endereço indicado. Por padrão, ele fica desabilitado. O serviço escuta apenas em loopback (`localhost`, `127.0.0.0/8` ou `[::1]`) e só aceita requisições cujo nome de destino seja de loopback, o que bloqueia páginas que tentem usar DNS rebinding. Os perfis incluem pilhas das goroutines, pontos de alocação e a linha de comando, sem o conteúdo das mensagens. Programas locais podem ler os perfis enquanto o serviço está ativo, e o aplicativo registra um aviso ao habilitá-lo.
 
   ```bash
   W4L_PPROF=127.0.0.1:6060 whats4linux
   go tool pprof -sample_index=inuse_space http://127.0.0.1:6060/debug/pprof/heap
   go tool pprof -sample_index=alloc_space http://127.0.0.1:6060/debug/pprof/heap
   ```
-- `GOMEMLIMIT=400MiB` is the Go runtime's own soft memory limit
-  (`runtime/debug.SetMemoryLimit`). It bounds the Go heap only, not GTK's C
-  memory.
 
-The offline memory bench (fake backend, generated 12 MP photos; no real
-account) is `W4L_MEM_BENCH=1 go test ./internal/ui/gtk/ -run TestMemProfile -v
--timeout 30m`; it logs RSS and Go heap per stage and, with
-`W4L_MEM_BENCH_OUT=dir`, writes heap profiles there.
+- `GOMEMLIMIT=400MiB` configura o limite flexível de memória do Go (`runtime/debug.SetMemoryLimit`). O limite se aplica ao heap do Go. O GTK administra separadamente a memória que aloca em C.
 
----
+Execute `W4L_MEM_BENCH=1 go test ./internal/ui/gtk/ -run TestMemProfile -v -timeout 30m` para medir o consumo de memória usando o backend de demonstração e fotos geradas de 12 MP. O teste registra o RSS e o heap do Go em cada etapa. Defina `W4L_MEM_BENCH_OUT=dir` para salvar os perfis do heap nesse diretório.
 
-## 📦 Commits & Pull Requests
+<a name="-commits--pull-requests"></a>
 
-### ***Commit Messages***
+## Commits e pull requests
 
-Use clear, conventional commit-style messages:
+<a name="commit-messages"></a>
+
+### Mensagens de commit
+
+Use mensagens claras seguindo a convenção abaixo.
+
 ```
 <type>(<scope>): <short summary>
 
@@ -164,29 +144,29 @@ refactor: simplify chat list rendering
 chore: update dependencies
 ```
 
-### ***Pull Requests***
+<a name="pull-requests"></a>
 
-- Keep PRs focused on a single logical change
-- Clearly explain what was changed and why
-- Reference related issues when applicable
-- Avoid unrelated formatting or refactors
+### Pull requests
 
----
+- Limite cada pull request a uma única mudança lógica.
+- Explique o que mudou e por quê.
+- Faça referência às issues relacionadas quando for o caso.
+- Evite reformatações ou refatorações fora do escopo.
 
-## 🔐 Security Considerations
+<a name="-security-considerations"></a>
 
-- Do not log sensitive user data
-- Do not weaken encryption or protocol handling
-- Do not expose internal APIs unnecessarily
-- Report security issues privately (see SECURITY.md)
+## Segurança
 
----
+- Mantenha dados sensíveis dos usuários fora dos logs.
+- Preserve as proteções de criptografia e do protocolo.
+- Restrinja a exposição de APIs internas ao necessário.
+- Relate problemas de segurança em privado, conforme a política em [SECURITY.md](SECURITY.md).
 
-## ⚠️ What Not to Do
+<a name="-what-not-to-do"></a>
 
-- Do not introduce Electron, Chromium, or Node-based runtimes
-- Do not add analytics or telemetry
-- Do not rely on WhatsApp Web or browser automation
-- Do not introduce web views or heavy UI frameworks without prior discussion
+## Restrições de arquitetura
 
----
+- Evite runtimes baseados em Electron, Chromium ou Node.
+- Mantenha o aplicativo livre de análises de uso e telemetria.
+- Use a integração nativa existente, sem depender do WhatsApp Web ou de automação de navegador.
+- Discuta a adoção de uma WebView ou de um framework de interface pesado antes de introduzi-lo.

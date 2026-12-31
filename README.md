@@ -5,235 +5,248 @@
 <h1 align="center">Whats4Linux</h1>
 
 <p align="center">
-  <strong>Native messaging and calls for Linux and Windows. macOS is coming soon.</strong><br>
-  Built with Go and GTK 4. No browser required.
+  <strong>Mensagens e chamadas em um aplicativo nativo para Linux e Windows. Versão para macOS em breve.</strong><br>
+  Desenvolvido com Go e GTK 4. Funciona sem navegador.
 </p>
 
 <p align="center">
-  <a href="#download"><strong>Download v0.1.0 (Beta)</strong></a> &nbsp;·&nbsp;
-  <a href="#screenshot-catalogue">Screenshots</a> &nbsp;·&nbsp;
-  <a href="#try-it-without-a-phone">Try the demo</a> &nbsp;·&nbsp;
-  <a href="GUIDE.md#building-from-source">Build from source</a> &nbsp;·&nbsp;
-  <a href="CONTRIBUTING.md">Contribute</a>
+  <a href="#download"><strong>Baixar v0.1.0 (Beta)</strong></a> &nbsp;·&nbsp;
+  <a href="#screenshot-catalogue">Capturas de tela</a> &nbsp;·&nbsp;
+  <a href="#try-it-without-a-phone">Testar a demonstração</a> &nbsp;·&nbsp;
+  <a href="GUIDE.md#building-from-source">Compilar a partir do código-fonte</a> &nbsp;·&nbsp;
+  <a href="CONTRIBUTING.md">Contribuir</a>
 </p>
 
 <a href=".github/screenshots/group-chat.png">
-  <img src=".github/screenshots/group-chat.png" width="100%" alt="Whats4Linux in dark mode with a pinned reminder, reactions, a quoted reply and an @mention in the Project Phoenix group">
+  <img src=".github/screenshots/group-chat.png" width="100%" alt="Whats4Linux no tema escuro, com um lembrete fixado, reações, uma resposta com citação e uma menção no grupo Project Phoenix">
 </a>
 
-<p align="center"><em>Real app, fictional chats.</em> &nbsp; <a href="#screenshot-catalogue">Browse the full screenshot catalogue ↓</a></p>
+<p align="center"><em>Aplicativo real, conversas fictícias.</em> &nbsp; <a href="#screenshot-catalogue">Ver todas as capturas de tela ↓</a></p>
 
-## Download
+<a name="download"></a>
 
-Whats4Linux is an **independent, open-source** desktop app that connects to the WhatsApp service.
-[**v0.1.0**](https://github.com/lugvitc/whats4linux/releases/tag/v0.1.0) is the first release, a beta. Its notes list what is
-not there yet. For the newest changes, take a [nightly build](https://github.com/lugvitc/whats4linux/releases/tag/nightly).
+## Baixar
 
-| Platform | Download | First run |
+O Whats4Linux é um aplicativo **independente e de código aberto** que se conecta ao WhatsApp.
+A [**v0.1.0**](https://github.com/lugvitc/whats4linux/releases/tag/v0.1.0) é a primeira versão beta. As notas de lançamento descrevem as limitações. Para testar as mudanças mais recentes, baixe uma [compilação diária](https://github.com/lugvitc/whats4linux/releases/tag/nightly).
+
+| Plataforma | Download | Primeira execução |
 | --- | --- | --- |
-| Linux · x86-64 | [**AppImage**](https://github.com/lugvitc/whats4linux/releases/latest/download/Whats4Linux-Linux-x86_64.AppImage) | Make the file executable and open it. GTK, FFmpeg and the tray helper are bundled. |
-| Arch Linux · x86-64 | AUR: [**whats4linux-bin**](https://aur.archlinux.org/packages/whats4linux-bin) or [**whats4linux**](https://aur.archlinux.org/packages/whats4linux) | Run `yay -S whats4linux-bin` for the prebuilt package, or `yay -S whats4linux` to build it from source. |
-| Fedora 45 · x86-64 | [**COPR**](https://copr.fedorainfracloud.org/coprs/celestix/whats4linux/) or [**RPM**](https://github.com/lugvitc/whats4linux/releases/latest/download/Whats4Linux-Fedora-x86_64.rpm) | Enable [RPM Fusion Free](https://rpmfusion.org/Configuration) for FFmpeg, then run `sudo dnf copr enable celestix/whats4linux` and `sudo dnf install whats4linux`. |
-| Debian forky · x86-64 | [**DEB**](https://github.com/lugvitc/whats4linux/releases/latest/download/Whats4Linux-Debian-amd64.deb) | Run `sudo apt install ./Whats4Linux-Debian-amd64.deb`. On Ubuntu and Debian 13, use the AppImage. |
-| Windows · x64 | [**Windows installer**](https://github.com/lugvitc/whats4linux/releases/latest/download/Whats4Linux-Setup-x64.exe) or [**Windows ZIP**](https://github.com/lugvitc/whats4linux/releases/latest/download/Whats4Linux-Windows-x64.zip) | Run the installer for a per-user install, or extract the whole ZIP and run `bin/Whats4Linux.exe`. The executables are unsigned. |
-| macOS · Apple Silicon | **Coming soon** | — |
+| Linux · x86-64 | [**AppImage**](https://github.com/lugvitc/whats4linux/releases/latest/download/Whats4Linux-Linux-x86_64.AppImage) | Dê permissão de execução ao arquivo e abra-o. O pacote inclui GTK, FFmpeg e o utilitário da bandeja do sistema. |
+| Arch Linux · x86-64 | AUR: [**whats4linux-bin**](https://aur.archlinux.org/packages/whats4linux-bin) ou [**whats4linux**](https://aur.archlinux.org/packages/whats4linux) | Execute `yay -S whats4linux-bin` para instalar o pacote pronto ou `yay -S whats4linux` para compilar a partir do código-fonte. |
+| Fedora 45 · x86-64 | [**COPR**](https://copr.fedorainfracloud.org/coprs/celestix/whats4linux/) ou [**RPM**](https://github.com/lugvitc/whats4linux/releases/latest/download/Whats4Linux-Fedora-x86_64.rpm) | Habilite o [RPM Fusion Free](https://rpmfusion.org/Configuration) para obter o FFmpeg. Execute `sudo dnf copr enable celestix/whats4linux` e `sudo dnf install whats4linux`. |
+| Debian forky · x86-64 | [**DEB**](https://github.com/lugvitc/whats4linux/releases/latest/download/Whats4Linux-Debian-amd64.deb) | Execute `sudo apt install ./Whats4Linux-Debian-amd64.deb`. No Ubuntu e no Debian 13, use o AppImage. |
+| Windows · x64 | [**Instalador do Windows**](https://github.com/lugvitc/whats4linux/releases/latest/download/Whats4Linux-Setup-x64.exe) ou [**ZIP para Windows**](https://github.com/lugvitc/whats4linux/releases/latest/download/Whats4Linux-Windows-x64.zip) | Use o instalador para instalar na sua conta do Windows ou extraia todo o ZIP e execute `bin/Whats4Linux.exe`. Os executáveis são distribuídos sem assinatura. |
+| macOS · Apple Silicon | **Em breve** | — |
 
-**Upgrading from the old Linux client?** Back up your data first. The first launch
-[removes legacy databases and caches](GUIDE.md#first-launch-and-data-migration).
+**Já usa o cliente antigo para Linux?** Faça um backup antes de atualizar. Na primeira execução, o aplicativo [remove bancos de dados e caches antigos](GUIDE.md#first-launch-and-data-migration).
 
-To use your account, open **Linked devices → Link a device** in WhatsApp on your phone
-and scan the QR code on your desktop.
+Para conectar sua conta, abra **Aparelhos conectados → Conectar um aparelho** no WhatsApp do celular e escaneie o código QR exibido no computador.
 
-[Installation help](GUIDE.md#download-a-desktop-build) · [SHA-256 checksums](https://github.com/lugvitc/whats4linux/releases/latest/download/SHA256SUMS) · [All releases](https://github.com/lugvitc/whats4linux/releases)
+[Ajuda com a instalação](GUIDE.md#download-a-desktop-build) · [Somas de verificação SHA-256](https://github.com/lugvitc/whats4linux/releases/latest/download/SHA256SUMS) · [Todos os lançamentos](https://github.com/lugvitc/whats4linux/releases)
 
-## Try it without a phone
+### Interface em português do Brasil
 
-Open the Project Phoenix chat from the first screenshot. On Linux, run these
-commands in the folder where you downloaded the AppImage.
+Compile a versão deste repositório seguindo o [guia de compilação](GUIDE.md#building-from-source). No aplicativo, abra **Settings → General → Language**, selecione **Português (Brasil)** e reinicie. Os links de download acima apontam para os pacotes do projeto original.
+
+<a name="try-it-without-a-phone"></a>
+
+## Testar sem celular
+
+Você pode abrir a conversa Project Phoenix, mostrada na primeira captura de tela. No Linux, execute estes comandos na pasta em que baixou o AppImage.
 
 ```bash
 chmod +x Whats4Linux-Linux-x86_64.AppImage
 ./Whats4Linux-Linux-x86_64.AppImage --fake m3 --theme dark --select 120363025550030001@g.us
 ```
 
-Use `--fake live` to watch simulated typing, edits and history sync.
-[Explore the other demo chats](GUIDE.md#demo-chats-and-screenshots).
+Use `--fake live` para simular digitação, edições de mensagens e sincronização do histórico.
+[Veja os outros cenários de demonstração](GUIDE.md#demo-chats-and-screenshots).
 
-## Inside the app
+<a name="inside-the-app"></a>
 
-### Find the right reply
+## Recursos do aplicativo
 
-Search emoji by name, react to a message or open **Stickers** to send a favourite.
-For a long message, turn on [Reply to selection](GUIDE.md#reply-to-part-of-a-message)
-to quote just the sentence you mean. This is experimental. Other clients may show the full message.
+<a name="find-the-right-reply"></a>
+
+### Respostas, reações e figurinhas
+
+Pesquise emojis pelo nome, reaja a uma mensagem ou abra **Figurinhas** para enviar uma das suas favoritas.
+Em mensagens longas, ative [Responder ao trecho selecionado](GUIDE.md#reply-to-part-of-a-message) para citar só o trecho que interessa. Esse recurso é experimental. Outros clientes podem mostrar a mensagem inteira.
 
 <a href=".github/screenshots/emoji.png">
-  <img src=".github/screenshots/emoji.png" width="100%" alt="Searching for heart emoji in the light theme while chatting with Nadia">
+  <img src=".github/screenshots/emoji.png" width="100%" alt="Pesquisa por emojis de coração no tema claro durante uma conversa com Nadia">
 </a>
 
-### Browse a community without losing your place
+<a name="browse-a-community-without-losing-your-place"></a>
 
-Keep the conversation open while you check announcements, find a group or
-[request to join](GUIDE.md#join-a-community-group). Already have an invite?
-Paste it into **New chat → Join via link** to preview the group.
+### Comunidades e grupos
+
+Mantenha a conversa aberta enquanto consulta avisos, encontra um grupo ou [solicita participação](GUIDE.md#join-a-community-group).
+Se já tem um convite, cole-o em **Nova conversa → Entrar por link** para ver os detalhes do grupo.
 
 <a href=".github/screenshots/communities.png">
-  <img src=".github/screenshots/communities.png" width="100%" alt="Green Valley Residents community with announcements, joined groups and groups accepting requests beside the Neighbourhood Watch chat">
+  <img src=".github/screenshots/communities.png" width="100%" alt="Comunidade Green Valley Residents com avisos e grupos ao lado da conversa Neighbourhood Watch">
 </a>
 
-### Pick up where the conversation left off
+<a name="pick-up-where-the-conversation-left-off"></a>
 
-Play voice notes, preview videos and download documents in the chat.
-Looking for something from last month? Open chat info to browse shared media,
-links and documents by month.
+### Áudios, vídeos e documentos da conversa
+
+Ouça mensagens de voz, visualize vídeos e baixe documentos diretamente na conversa.
+Abra os dados da conversa para encontrar mídias, links e documentos compartilhados, organizados por mês.
 
 <a href=".github/screenshots/media.png">
-  <img src=".github/screenshots/media.png" width="100%" alt="A chat with Leo showing a video preview, a voice note, an audio clip, PDF attachments and a reply to a photo">
+  <img src=".github/screenshots/media.png" width="100%" alt="Conversa com Leo que inclui prévia de vídeo, mensagem de voz, arquivo de áudio, PDFs e uma resposta a uma foto">
 </a>
 
-### Make a call
+<a name="make-a-call"></a>
 
-Place and answer voice and [video calls](GUIDE.md#voice-and-video-calls) with one
-person or [a group](GUIDE.md#group-calls), or start a group's
-[voice chat](GUIDE.md#voice-chats). Mute yourself and pick the microphone and
-speaker during the call. Your camera is on only when you ask for it.
+### Chamadas de voz e vídeo
+
+Faça e atenda chamadas de voz e [vídeo](GUIDE.md#voice-and-video-calls), individuais ou [em grupo](GUIDE.md#group-calls). Você também pode iniciar uma [conversa por voz](GUIDE.md#voice-chats) em um grupo. Durante a chamada, você pode silenciar e escolher o microfone e o alto-falante. A câmera só é ligada quando você ativa o vídeo.
 
 <a href=".github/screenshots/calls.png">
-  <img src=".github/screenshots/calls.png" width="100%" alt="The Calls tab with a favourite contact, recent and missed calls, and options to start a call or dial a number">
+  <img src=".github/screenshots/calls.png" width="100%" alt="Aba Chamadas com um contato favorito, chamadas recentes e perdidas, e opções para iniciar uma chamada ou discar um número">
 </a>
 
-## Built for the desktop
+<a name="built-for-the-desktop"></a>
 
-Follow channels, browse Status updates and run group polls.
-[Explore more chat features](GUIDE.md#chat-features).
+## Integração com o computador
 
-- **Native UI.** [GTK 4](https://www.gtk.org/) draws the interface. Go connects directly to WhatsApp through [whatsmeow](https://github.com/tulir/whatsmeow). No Electron or embedded browser.
-- **Local storage.** Chat history lives in SQLite on your computer. Whats4Linux has no telemetry or analytics.
-- **Desktop controls.** Switch themes, adjust text size and manage [notifications](GUIDE.md#settings). Keep the app in the system tray on Linux and Windows.
+Siga canais, veja atualizações de status e crie enquetes em grupos.
+[Veja outros recursos de conversas](GUIDE.md#chat-features).
 
-[Architecture](GUIDE.md#architecture) · [Rendering and memory benchmarks](GUIDE.md#rendering-and-memory) · [Desktop guide](GUIDE.md)
+- **Interface nativa.** O [GTK 4](https://www.gtk.org/) desenha a interface. O aplicativo se conecta ao WhatsApp diretamente pelo [whatsmeow](https://github.com/tulir/whatsmeow), sem Electron ou navegador incorporado.
+- **Armazenamento local.** O histórico das conversas fica em um banco SQLite no seu computador. O Whats4Linux não coleta dados de telemetria ou métricas de uso.
+- **Controles do aplicativo.** Altere o tema, ajuste o tamanho da fonte e gerencie as [notificações](GUIDE.md#settings). No Linux e no Windows, o aplicativo pode continuar aberto na bandeja do sistema.
 
-## Screenshot catalogue
+[Arquitetura](GUIDE.md#architecture) · [Testes de renderização e memória](GUIDE.md#rendering-and-memory) · [Guia do aplicativo](GUIDE.md)
 
-Open a section to explore a workflow, then click any screenshot for the full-size view.
-All screens use [demo data](GUIDE.md#demo-chats-and-screenshots), including the QR code and simulated calls.
+
+<a name="screenshot-catalogue"></a>
+
+## Catálogo de capturas de tela
+
+Abra uma seção e clique em uma captura para vê-la em tamanho real. Todas as telas usam [dados de demonstração](GUIDE.md#demo-chats-and-screenshots), incluindo o código QR e chamadas simuladas.
 
 <details>
-<summary><strong>Getting started and chatting</strong> · Linking a phone, mentions, replies and read receipts</summary>
+<summary><strong>Primeiros passos e conversas</strong> · Conexão do celular, menções, respostas e confirmações de leitura</summary>
 
-[![The linked-device sign-in screen with a demo QR code](.github/screenshots/login.png)](.github/screenshots/login.png)
+[![Tela de conexão do aparelho com um código QR de demonstração](.github/screenshots/login.png)](.github/screenshots/login.png)
 
-[![Choosing someone to mention from the family group member list](.github/screenshots/mentions.png)](.github/screenshots/mentions.png)
+[![Escolhendo alguém para mencionar da lista de membros do grupo familiar](.github/screenshots/mentions.png)](.github/screenshots/mentions.png)
 
-[![Replying to a specific message in a chat with link previews](.github/screenshots/reply.png)](.github/screenshots/reply.png)
+[![Responder a uma mensagem específica numa conversa com prévias de links](.github/screenshots/reply.png)](.github/screenshots/reply.png)
 
-[![Message info showing who read the message and who received it](.github/screenshots/message-info.png)](.github/screenshots/message-info.png)
+[![Dados da mensagem com quem a recebeu e quem a leu](.github/screenshots/message-info.png)](.github/screenshots/message-info.png)
 
 </details>
 
 <details>
-<summary><strong>Forwarding and sharing</strong> · Select messages, choose recipients, preview photos and share contacts</summary>
+<summary><strong>Encaminhamento e compartilhamento</strong> · Selecione mensagens, escolha destinatários, visualize fotos e compartilhe contatos</summary>
 
-[![Two messages selected in a conversation with the selection toolbar open](.github/screenshots/selection.png)](.github/screenshots/selection.png)
+[![Duas mensagens selecionadas numa conversa com a barra de ferramentas de seleção aberta](.github/screenshots/selection.png)](.github/screenshots/selection.png)
 
-[![Choosing multiple recipients in the forwarding dialog](.github/screenshots/forwarding.png)](.github/screenshots/forwarding.png)
+[![Escolhendo vários destinatários na janela de encaminhamento](.github/screenshots/forwarding.png)](.github/screenshots/forwarding.png)
 
-[![A photo ready to send with a caption field and attachment strip](.github/screenshots/attachment.png)](.github/screenshots/attachment.png)
+[![Uma foto pronta para enviar com um campo de legenda e uma faixa de anexos](.github/screenshots/attachment.png)](.github/screenshots/attachment.png)
 
-[![Searching the contact list to share a contact card](.github/screenshots/contact-share.png)](.github/screenshots/contact-share.png)
-
-</details>
-
-<details>
-<summary><strong>Media</strong> · Shared photos, links, documents and the image viewer</summary>
-
-[![The shared media grid beside a group conversation, with tabs for links and documents](.github/screenshots/gallery.png)](.github/screenshots/gallery.png)
-
-[![A photo open in the full-window viewer with its caption and navigation controls](.github/screenshots/lightbox.png)](.github/screenshots/lightbox.png)
+[![Pesquisando a lista de contatos para compartilhar um cartão de contato](.github/screenshots/contact-share.png)](.github/screenshots/contact-share.png)
 
 </details>
 
 <details>
-<summary><strong>Groups and polls</strong> · Member search, permissions, admin roles and voting</summary>
+<summary><strong>Mídia</strong> · Fotos compartilhadas, links, documentos e o visualizador de imagens</summary>
 
-[![Group info for Neighbourhood Watch with its description, actions and members](.github/screenshots/group-info.png)](.github/screenshots/group-info.png)
+[![A grade de mídia compartilhada ao lado de uma conversa em grupo, com abas para links e documentos](.github/screenshots/gallery.png)](.github/screenshots/gallery.png)
 
-[![Searching the group directory with admin badges beside member names](.github/screenshots/members.png)](.github/screenshots/members.png)
+[![Uma foto aberta no visualizador de janela cheia com a sua legenda e controles de navegação](.github/screenshots/lightbox.png)](.github/screenshots/lightbox.png)
+
+</details>
+
+<details>
+<summary><strong>Grupos e enquetes</strong> · Pesquisa de membros, permissões, funções administrativas e votação</summary>
+
+[![Informações do grupo para Neighbourhood Watch com sua descrição, ações e membros](.github/screenshots/group-info.png)](.github/screenshots/group-info.png)
+
+[![Pesquisando o diretório do grupo com crachás de administrador ao lado de nomes de membros](.github/screenshots/members.png)](.github/screenshots/members.png)
 
 <p align="center">
-  <a href=".github/screenshots/permissions.png"><img src=".github/screenshots/permissions.png" width="44%" alt="Group permissions for posting, editing group info, adding members and approving requests"></a>
-  <a href=".github/screenshots/admins.png"><img src=".github/screenshots/admins.png" width="51%" alt="Editing group admins with removable selections, member search and checkboxes"></a>
+  <a href=".github/screenshots/permissions.png"><img src=".github/screenshots/permissions.png" width="44%" alt="Permissões do grupo para postar, editar informações do grupo, adicionar membros e aprovar pedidos"></a>
+  <a href=".github/screenshots/admins.png"><img src=".github/screenshots/admins.png" width="51%" alt="Editar administradores de grupo com seleções removíveis, busca de membros e caixas de seleção"></a>
 </p>
 
-[![Creating a poll with answer choices and multiple voting options](.github/screenshots/create-poll.png)](.github/screenshots/create-poll.png)
+[![Criação de uma enquete com várias opções e possibilidade de marcar mais de uma resposta](.github/screenshots/create-poll.png)](.github/screenshots/create-poll.png)
 
-[![A group poll with voters listed by answer in the side panel](.github/screenshots/poll-results.png)](.github/screenshots/poll-results.png)
-
-</details>
-
-<details>
-<summary><strong>Channels and Status</strong> · Discover channels, manage a channel and watch updates</summary>
-
-[![Followed channels and suggested channels in the light theme](.github/screenshots/channels.png)](.github/screenshots/channels.png)
-
-[![A channel owner's view with channel info, sharing and settings](.github/screenshots/channel-info.png)](.github/screenshots/channel-info.png)
-
-[![The Status tab with recent updates from contacts](.github/screenshots/status.png)](.github/screenshots/status.png)
-
-[![A photo status with playback controls, a reply field and quick reactions](.github/screenshots/status-viewer.png)](.github/screenshots/status-viewer.png)
+[![Enquete do grupo com a lista de votantes por resposta no painel lateral](.github/screenshots/poll-results.png)](.github/screenshots/poll-results.png)
 
 </details>
 
 <details>
-<summary><strong>Voice and video calls</strong> · Dial a number, choose audio devices and call a group</summary>
+<summary><strong>Canais e status</strong> · Descubra canais, gerencie um canal e observe atualizações</summary>
 
-[![The dial pad with voice and video call buttons](.github/screenshots/dialler.png)](.github/screenshots/dialler.png)
+[![Canais seguidos e sugeridos no tema claro](.github/screenshots/channels.png)](.github/screenshots/channels.png)
 
-[![Choosing a microphone and speaker for an incoming call](.github/screenshots/call-devices.png)](.github/screenshots/call-devices.png)
+[![Painel do responsável pelo canal com dados, opções de compartilhamento e configurações](.github/screenshots/channel-info.png)](.github/screenshots/channel-info.png)
 
-[![Selecting group members to invite to a call](.github/screenshots/group-call-picker.png)](.github/screenshots/group-call-picker.png)
+[![Aba Status com atualizações recentes dos contatos](.github/screenshots/status.png)](.github/screenshots/status.png)
 
-[![A group call with four simulated video feeds beside the chat](.github/screenshots/group-video.png)](.github/screenshots/group-video.png)
+[![Um status de foto com controles de reprodução, um campo de resposta e reações rápidas](.github/screenshots/status-viewer.png)](.github/screenshots/status-viewer.png)
 
 </details>
 
 <details>
-<summary><strong>Profile and settings</strong> · Edit your profile, manage privacy and notifications, and find shortcuts</summary>
+<summary><strong>Chamadas de voz e vídeo</strong> · Discar um número, escolher dispositivos de áudio e chamar um grupo</summary>
 
-[![Editing the profile photo, About text and display name](.github/screenshots/profile.png)](.github/screenshots/profile.png)
+[![O teclado com botões de voz e chamada de vídeo](.github/screenshots/dialler.png)](.github/screenshots/dialler.png)
 
-[![Privacy settings for last seen, profile picture, read receipts and disappearing messages](.github/screenshots/privacy.png)](.github/screenshots/privacy.png)
+[![Escolhendo um microfone e alto-falante para uma chamada recebida](.github/screenshots/call-devices.png)](.github/screenshots/call-devices.png)
 
-[![Notification settings for messages, groups and calls](.github/screenshots/notifications.png)](.github/screenshots/notifications.png)
+[![Selecionando membros do grupo para convidar para uma chamada](.github/screenshots/group-call-picker.png)](.github/screenshots/group-call-picker.png)
 
-[![Keyboard shortcuts for chat navigation and message actions](.github/screenshots/shortcuts.png)](.github/screenshots/shortcuts.png)
+[![Chamada em grupo com quatro vídeos simulados ao lado da conversa](.github/screenshots/group-video.png)](.github/screenshots/group-video.png)
 
 </details>
 
-## Help shape Whats4Linux
+<details>
+<summary><strong>Perfil e configurações</strong> · Edite seu perfil, gerencie privacidade e notificações e encontre atalhos</summary>
 
-If Whats4Linux earns a spot on your desktop, **star the repo** to help others find it.
-[Report a bug or suggest a feature](https://github.com/lugvitc/whats4linux/issues/new), [send a pull request](CONTRIBUTING.md)
-or [report a security issue privately](SECURITY.md).
+[![Edição da foto, do recado e do nome do perfil](.github/screenshots/profile.png)](.github/screenshots/profile.png)
 
-## Contributors
+[![Configurações de privacidade para visto por último, foto do perfil, confirmações de leitura e mensagens temporárias](.github/screenshots/privacy.png)](.github/screenshots/privacy.png)
 
-Thank you to everyone who has contributed to Whats4Linux.
+[![Configurações de notificação para mensagens, grupos e chamadas](.github/screenshots/notifications.png)](.github/screenshots/notifications.png)
+
+[![Atalhos de teclado para navegação de chat e ações de mensagens](.github/screenshots/shortcuts.png)](.github/screenshots/shortcuts.png)
+
+</details>
+
+<a name="help-shape-whats4linux"></a>
+
+## Como contribuir
+
+Se você usa o Whats4Linux, dê uma estrela ao repositório para ajudar outras pessoas a encontrá-lo. [Relatar um bug ou sugerir um recurso](https://github.com/lugvitc/whats4linux/issues/new), [enviar um pull request](CONTRIBUTING.md) ou [relatar um problema de segurança privado](SECURITY.md).
+
+<a name="contributors"></a>
+
+## Pessoas que contribuíram
+
+Obrigado a todas as pessoas que contribuíram com o Whats4Linux.
 
 <p align="center">
   <a href="https://github.com/lugvitc/whats4linux/graphs/contributors">
-    <img src="https://img.shields.io/github/contributors/lugvitc/whats4linux?label=Contributors&amp;color=14804a" alt="GitHub contributor count">
+    <img src="https://img.shields.io/github/contributors/lugvitc/whats4linux?label=Contributors&amp;color=14804a" alt="Quantidade de pessoas que contribuíram no GitHub">
   </a>
 </p>
 <p align="center">
   <a href="https://github.com/lugvitc/whats4linux/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=lugvitc/whats4linux&amp;columns=14" alt="Whats4Linux contributors on GitHub">
+    <img src="https://contrib.rocks/image?repo=lugvitc/whats4linux&amp;columns=14" alt="Pessoas que contribuíram com o Whats4Linux no GitHub">
   </a>
 </p>
 
 ---
 
-Whats4Linux is independent of WhatsApp and Meta. Neither company sponsors or
-endorses this project. Use it at your own risk.
+O Whats4Linux é um projeto independente, sem patrocínio ou endosso do WhatsApp ou da Meta. Use-o por sua conta e risco.
 
 [GNU Affero General Public License v3.0](LICENSE)

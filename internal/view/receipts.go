@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/lugvitc/whats4linux/internal/i18n"
 	"github.com/lugvitc/whats4linux/internal/model"
 )
 
@@ -162,11 +163,11 @@ func ReceiptTime(t, now time.Time) string {
 	hm := Clock(t)
 	switch d := daysAgo(t, now); {
 	case d == 0:
-		return "Today " + hm
+		return i18n.T("Today") + " " + hm
 	case d == 1:
-		return "Yesterday " + hm
+		return i18n.T("Yesterday") + " " + hm
 	case d > 1 && d < 7:
-		return t.Weekday().String() + " " + hm
+		return weekdayLabel(t.Weekday()) + " " + hm
 	}
 	return Date(t) + " " + hm
 }

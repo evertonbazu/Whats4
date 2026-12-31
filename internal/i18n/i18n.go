@@ -133,17 +133,18 @@ func SetLanguage(tag string) error {
 // empty or names no registered language.
 const DefaultTag = "en"
 
-// englishNames maps English language names (lower case) to their tags:
-// the old React app saved "English", "Spanish" or "French" as the
-// language setting, and a hand-edited file may hold a name too.
-var englishNames = map[string]string{
+// TrayLanguageEnv carries the active language to the separate tray process.
+const TrayLanguageEnv = "WHATS4LINUX_TRAY_LANGUAGE"
+
+// languageAliases maps legacy names and codes (lower case) to their tags.
+var languageAliases = map[string]string{
 	"english": "en", "spanish": "es", "french": "fr", "german": "de", "italian": "it",
-	"portuguese": "pt", "hindi": "hi", "arabic": "ar", "russian": "ru", "turkish": "tr",
+	"portuguese": "pt-BR", "português": "pt-BR", "pt": "pt-BR", "hindi": "hi", "arabic": "ar", "russian": "ru", "turkish": "tr",
 }
 
 // Normalize returns the language tag a saved setting means: a registered
 // tag in any letter case is that tag, a registered language's own name
-// or an English language name (any case) is its tag, and anything else
+// or a legacy alias (any case) is its tag, and anything else
 // comes back unchanged. Surrounding spaces are trimmed; "" stays "".
 func Normalize(v string) string {
 	v = strings.TrimSpace(v)
@@ -160,7 +161,7 @@ func Normalize(v string) string {
 			return tag
 		}
 	}
-	if tag, ok := englishNames[strings.ToLower(v)]; ok {
+	if tag, ok := languageAliases[strings.ToLower(v)]; ok {
 		return tag
 	}
 	return v

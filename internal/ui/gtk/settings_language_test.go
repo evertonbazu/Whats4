@@ -51,6 +51,12 @@ func TestLoadSavedSettingsLanguage(t *testing.T) {
 			t.Errorf("%q: prefs language %q; want the code", lang, got.Language)
 		}
 	}
+	for _, lang := range []string{"pt-BR", "pt", "Portuguese", "Português (Brasil)"} {
+		got, logged := load(lang)
+		if got == nil || logged != "" || i18n.Current() != "pt-BR" || got.Language != "pt-BR" {
+			t.Errorf("%q: current %q, prefs %+v, logged %q", lang, i18n.Current(), got, logged)
+		}
+	}
 	for _, lang := range []string{"x-langtest", "X-LANGTEST", "Langtest Name", "langtest name"} {
 		got, logged := load(lang)
 		if got == nil || logged != "" || i18n.Current() != "x-langtest" || got.Language != "x-langtest" {

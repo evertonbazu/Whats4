@@ -1,11 +1,14 @@
 // Package view holds pure formatting and derivation logic for the native UI.
 package view
 
-import "time"
+import (
+	"time"
 
-// TwentyFourHourClock picks the form of every time of day the app shows
-// (chat list, bubbles, calls, status, polls, receipts, search results):
-// false is "3:53 pm", true is "15:53". Change this one line to switch.
+	"github.com/lugvitc/whats4linux/internal/i18n"
+)
+
+// TwentyFourHourClock forces the 24-hour clock for every language. With
+// false, Clock follows the language default.
 const TwentyFourHourClock = false
 
 const (
@@ -14,9 +17,11 @@ const (
 	dateLayout    = "2/1/2006" // D/M/YYYY, unpadded
 )
 
-// Clock is the one way a time of day is written ("3:53 pm", see
-// TwentyFourHourClock), in t's own location. The zero time yields "".
-func Clock(t time.Time) string { return clock(t, TwentyFourHourClock) }
+// Clock formats a time of day in t's own location. Brazilian Portuguese
+// uses a 24-hour clock. The zero time yields "".
+func Clock(t time.Time) string {
+	return clock(t, TwentyFourHourClock || i18n.Current() == "pt-BR")
+}
 
 func clock(t time.Time, twentyFour bool) string {
 	if t.IsZero() {
@@ -60,7 +65,7 @@ func ChatTimeLabel(t, now time.Time) string {
 	case 0:
 		return Clock(t)
 	case 1:
-		return "Yesterday"
+		return i18n.T("Yesterday")
 	}
 	return Date(t)
 }
@@ -73,13 +78,34 @@ func MessageTime(t time.Time) string { return Clock(t) }
 func DaySeparatorLabel(day, now time.Time) string {
 	switch diff := daysAgo(day, now); {
 	case diff == 0:
-		return "Today"
+		return i18n.T("Today")
 	case diff == 1:
-		return "Yesterday"
+		return i18n.T("Yesterday")
 	case diff > 1 && diff < 7:
-		return day.Weekday().String()
+		return weekdayLabel(day.Weekday())
 	}
 	return Date(day)
+}
+
+func weekdayLabel(day time.Weekday) string {
+	switch day {
+	case time.Sunday:
+		return i18n.T("Sunday")
+	case time.Monday:
+		return i18n.T("Monday")
+	case time.Tuesday:
+		return i18n.T("Tuesday")
+	case time.Wednesday:
+		return i18n.T("Wednesday")
+	case time.Thursday:
+		return i18n.T("Thursday")
+	case time.Friday:
+		return i18n.T("Friday")
+	case time.Saturday:
+		return i18n.T("Saturday")
+	default:
+		return day.String()
+	}
 }
 
 // SameDay reports whether a and b fall on the same calendar date in a's location.

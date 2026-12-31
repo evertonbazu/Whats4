@@ -1,54 +1,29 @@
-# Whats4Linux desktop guide
+# Guia do Whats4Linux
 
-[Back to the README](README.md) · [Downloads](#download-a-desktop-build) · [Build from source](#building-from-source) · [Demo mode](#demo-chats-and-screenshots) · [Linux integration](#linux-desktop-integration) · [Chat features](#chat-features) · [Settings](#settings) · [Rendering and memory](#rendering-and-memory) · [Development](#development-and-verification) · [Releases](#running-builds-and-releases)
+[De volta ao README](README.md) · [Download](#download-a-desktop-build) · [Compilação](#building-from-source) · [Modo de demonstração](#demo-chats-and-screenshots) · [Integração com o Linux](#linux-desktop-integration) · [Recursos de conversas](#chat-features) · [Configurações](#settings) · [Renderização e memória](#rendering-and-memory) · [Desenvolvimento](#development-and-verification) · [Lançamentos](#running-builds-and-releases)
 
-## Download a desktop build
+<a name="download-a-desktop-build"></a>
 
-The [nightly release](https://github.com/lugvitc/whats4linux/releases/tag/nightly)
-build starts daily at **02:00 UTC**. Packages are published after Linux and
-Windows pass their checks. [Versioned releases](https://github.com/lugvitc/whats4linux/releases)
-use the same packaging steps. Each release includes a `SHA256SUMS` file.
+## Baixar o aplicativo
 
-- **Linux x86-64** — Download `Whats4Linux-Linux-x86_64.AppImage`. Make it
-  executable with `chmod +x Whats4Linux-Linux-x86_64.AppImage`, then run
-  `./Whats4Linux-Linux-x86_64.AppImage`. If FUSE is unavailable, use
-  `APPIMAGE_EXTRACT_AND_RUN=1 ./Whats4Linux-Linux-x86_64.AppImage`.
-  The AppImage includes GTK, the tray helper, FFmpeg, GStreamer plugins,
-  fonts, icons, a dynamic loader and its libraries. It targets baseline
-  x86-64. CI launches it on Ubuntu 20.04 userspace with a virtual display.
-  You still need a compatible Linux kernel, a graphical session and working
-  host audio and graphics drivers.
-- **Native Linux packages** — Releases also include a Debian `.deb`, a Fedora
-  `.rpm` and an Arch `.pkg.tar.zst` for x86-64. The Fedora package needs
-  RPM Fusion Free for FFmpeg. Nightlies use package versions such as
-  `0nightly.2026.12.29-1` so a stable release installs as an upgrade. The
-  app keeps the dated build identifier shown by `whats4linux version`.
-- **Windows x64** — Run `Whats4Linux-Setup-x64.exe` for a per-user install
-  with a Start Menu shortcut and an uninstaller (Settings → Apps), or extract
-  `Whats4Linux-Windows-x64.zip` into a folder and run `bin/Whats4Linux.exe`.
-  Keep the whole extracted folder together (`bin`, `lib`, `libexec` and
-  `share`): the executable finds its GTK runtime relative to `bin`. GTK and
-  FFmpeg are included. The executables are unsigned. On Windows 11 ARM64 the
-  x64 build runs under emulation.
-- **macOS on Apple Silicon** — Coming soon.
+A [compilação diária](https://github.com/lugvitc/whats4linux/releases/tag/nightly) começa às **02:00 UTC**. Os pacotes são publicados depois que as verificações de Linux e Windows passam. Os [lançamentos com versão](https://github.com/lugvitc/whats4linux/releases) seguem as mesmas etapas de empacotamento. Cada versão inclui o arquivo `SHA256SUMS`.
 
-Link your phone using the QR code. On Windows, configuration and chat
-databases live under `%APPDATA%\whats4linux`. Windows uses native title bars and a
-notification area icon. Click the icon to restore the window or right-click
-for Show, Hide and Quit. Enable **Settings → General → Minimize to system
-tray** to keep the app running when you close the window. The separate
-tray helper and start-at-login option are Linux-only. Media playback depends on GTK's media
-backend and codecs. Voice notes require FFmpeg with libopus, animated GIFs FFmpeg
-with libx264 or libopenh264 (without it a GIF is sent as a picture).
-Allow microphone access for recording and calls, and
-camera access for video calls.
+- **Linux x86-64.** Baixe `Whats4Linux-Linux-x86_64.AppImage`. Dê permissão de execução com `chmod +x Whats4Linux-Linux-x86_64.AppImage` e execute `./Whats4Linux-Linux-x86_64.AppImage`. Se o FUSE estiver indisponível, use `APPIMAGE_EXTRACT_AND_RUN=1 ./Whats4Linux-Linux-x86_64.AppImage`. O pacote inclui GTK, o utilitário da bandeja, FFmpeg, plugins do GStreamer, fontes, ícones, carregador dinâmico e bibliotecas. A compilação usa a arquitetura x86-64 básica e é testada no ambiente de usuário do Ubuntu 20.04 com tela virtual. É necessário um kernel Linux compatível, uma sessão gráfica e drivers de áudio e vídeo funcionando.
+- **Pacotes nativos para Linux.** As versões também incluem um `.deb` para Debian, um `.rpm` para Fedora e um `.pkg.tar.zst` para Arch, todos para x86-64. No Fedora, o FFmpeg exige o RPM Fusion Free. As compilações diárias usam versões de pacote como `0nightly.2026.12.29-1`, de modo que uma versão estável possa ser instalada como atualização. `whats4linux version` exibe o identificador datado da compilação.
+- **Windows x64.** Use `Whats4Linux-Setup-x64.exe` para uma instalação por usuário com atalho no Menu Iniciar e desinstalador em **Configurações → Aplicativos**. Para usar a versão portátil, extraia `Whats4Linux-Windows-x64.zip` e execute `bin/Whats4Linux.exe`. Mantenha as pastas `bin`, `lib`, `libexec` e `share` juntas. O executável encontra o GTK em caminhos relativos a `bin`. O pacote inclui GTK e FFmpeg. Os executáveis são distribuídos sem assinatura. No Windows 11 ARM64, a versão x64 roda por emulação.
+- **macOS na Apple Silicon** — Em breve.
 
-## Building from source
+Conecte o celular pelo código QR. No Windows, os bancos de dados de configuração e das conversas ficam em `%APPDATA%\whats4linux`. Clique no ícone da bandeja para restaurar a janela ou clique com o botão direito para mostrar, ocultar ou sair. Habilite **Configurações → Geral → Minimizar para a bandeja do sistema** para manter o aplicativo em execução ao fechar a janela. O Linux oferece inicialização automática e usa um utilitário separado para a bandeja. A reprodução depende dos codecs disponíveis no GTK. Mensagens de voz exigem FFmpeg com libopus. GIFs animados exigem FFmpeg com libx264 ou libopenh264. Sem essas bibliotecas, o GIF é enviado como imagem. Permita o acesso ao microfone para gravações e chamadas.
 
-### Building on Windows
+<a name="building-from-source"></a>
 
-Install Windows Go (see `go.mod` for the minimum version) and MSYS2.
-In the MSYS2 **UCRT64** shell, from the repository root, run
+## Compilar a partir do código-fonte
+
+<a name="building-on-windows"></a>
+
+### Compilar no Windows
+
+Instale o Go para Windows (a versão mínima está em `go.mod`) e o MSYS2. Abra o shell **UCRT64** do MSYS2 na raiz do repositório e execute os comandos a seguir.
 
 ```bash
 export PATH="$PATH:/c/Program Files/Go/bin"
@@ -57,22 +32,21 @@ pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,pkgconf,gtk4,gobject-introspection
 ./build/bin/Whats4Linux/bin/Whats4Linux.exe --fake default
 ```
 
-To also build the installer, install NSIS (`choco install nsis` or
-`winget install NSIS.NSIS`) and run from a Windows PowerShell prompt:
+Para gerar também o instalador, instale o NSIS com `choco install nsis` ou `winget install NSIS.NSIS`. Depois, execute o script no PowerShell.
 
 ```powershell
 ./scripts/build-installer.ps1
 ```
 
-The result is `build/bin/Whats4Linux-Setup-x64.exe`; see
-[`packaging/windows/README.md`](packaging/windows/README.md) for details.
+O resultado é `build/bin/Whats4Linux-Setup-x64.exe`. Veja os detalhes em [`packaging/windows/README.md`](packaging/windows/README.md).
 
-### Building on macOS
+<a name="building-on-macos"></a>
 
-**The macOS release is coming soon.** Automated macOS builds are paused.
-Developers can still build locally on Apple Silicon.
+### Compilar no macOS
 
-From the repository root, with the Xcode Command Line Tools installed, run
+**A versão para macOS está prevista para breve.** A compilação automática para macOS está pausada. Desenvolvedores podem compilar localmente em máquinas Apple Silicon.
+
+A partir da raiz do repositório, com o Xcode Command Line Tools instalado, execute
 
 ```bash
 brew install go pkgconf gtk4 gobject-introspection jpeg-turbo adwaita-icon-theme ffmpeg
@@ -80,67 +54,50 @@ brew install go pkgconf gtk4 gobject-introspection jpeg-turbo adwaita-icon-theme
 open build/bin/Whats4Linux.app
 ```
 
-The build writes a local ZIP alongside the ad-hoc signed app. The executable
-links to your Homebrew installation. Configuration and chat databases live
-under `~/Library/Application Support/whats4linux`. Use `./scripts/run.sh --fake default`
-to build and open sample chats without an account.
+A compilação gera um ZIP ao lado do aplicativo com assinatura ad hoc. O executável usa as bibliotecas instaladas pelo Homebrew. Os bancos de dados de configuração e de conversas ficam em `~/Library/Application Support/whats4linux`. Use `./scripts/run.sh --fake default` para compilar e abrir conversas de demonstração sem uma conta.
 
-### Building on Linux
+<a name="building-on-linux"></a>
 
-To reproduce the AppImage, use a clean Debian forky amd64 container with
-Go installed. Run `./scripts/install-linux-deps.sh` as root inside the
-container, then `./scripts/build-appimage.sh` from the checkout. The
-result is `build/bin/Whats4Linux-Linux-x86_64.AppImage`.
+### Compilar no Linux
 
-For a native build, install Go, `pkg-config` and the development packages for
-**GTK 4.22 or newer** and **libjpeg**. The tray helper also needs GTK 3 and
-Ayatana AppIndicator.
+Para reproduzir o AppImage, use um container amd64 limpo Debian forky com Go instalado. Execute `./scripts/install-linux-deps.sh` como raiz dentro do container, em seguida, `./scripts/build-appimage.sh` do checkout. O resultado é `build/bin/Whats4Linux-Linux-x86_64.AppImage`.
 
-| Distribution | App | Tray helper |
+Para uma compilação nativa, instale Go, `pkg-config` e os pacotes de desenvolvimento para **GTK 4.22 ou** mais recentes e **libjpeg**. O ajudante de bandeja também precisa de GTK 3 e Ayatana AppIndicator.
+
+| Distribuição | Aplicativo | Assistente de bandejas |
 | --- | --- | --- |
 | Debian / Ubuntu | `libgtk-4-dev libjpeg-dev` | `libgtk-3-dev libayatana-appindicator3-dev` |
 | Fedora | `gtk4-devel libjpeg-turbo-devel` | `gtk3-devel libayatana-appindicator-gtk3-devel` |
 | Arch | `gtk4 libjpeg-turbo` | `gtk3 libayatana-appindicator` |
 
-Check your GTK version with `pkg-config --modversion gtk4`. On distributions
-with an older GTK, including Ubuntu 24.04 and Debian 13, use the AppImage.
+Verifique sua versão GTK com `pkg-config --modversion gtk4`. Em distribuições com um GTK mais antigo, incluindo Ubuntu 24.04 e Debian 13, use o AppImage.
 
-The app uses libjpeg's DCT scaling to decode photos at display size. Video
-calls need FFmpeg on `PATH`; voice calls do not. For outgoing video thumbnails
-and very large non-JPEG image previews, FFmpeg needs the `fd` protocol. You can
-still send those files without FFmpeg.
+O aplicativo usa a escala DCT da libjpeg para decodificar as fotos no tamanho do display. As chamadas de vídeo precisam do FFmpeg no `PATH`; as chamadas de voz não. Para as miniaturas de vídeo de saída e as prévias de imagens não- JPEG muito grandes, o FFmpeg precisa do protocolo `fd`. Você ainda pode enviar esses arquivos sem o FFmpeg.
 
-The first build compiles the gotk4 bindings and can take several minutes.
+A primeira compilação inclui os bindings do gotk4 e pode levar vários minutos.
 
 ```bash
-git clone https://github.com/lugvitc/whats4linux
+git clone https://github.com/evertonbazu/whats4linux.git
 cd whats4linux
 ./scripts/build.sh          # build/bin/whats4linux and the tray helper
 ./build/bin/whats4linux
 ```
 
-To build just the app, run `go build -o whats4linux .`. The Linux tray icon
-requires the `whats4linux_tray` helper alongside the binary.
+Para construir apenas o aplicativo, execute `go build -o whats4linux .`. O ícone da bandeja Linux requer o ajudante `whats4linux_tray` ao lado do binário.
 
-### First launch and data migration
+<a name="first-launch-and-data-migration"></a>
 
-Scan the QR code from WhatsApp on your phone under **Linked devices → Link a device**.
-Launching a second instance brings the open window to the front. Log out
-from the ⋮ menu above the chat list. Logs go to stderr. Set `LOG_LEVEL=DEBUG`
-or `"debug": true` in `settings.json` for more detail.
+### Primeira execução e migração de dados
 
-Data lives in `$XDG_CONFIG_HOME/whats4linux/` (`session.db`, `data.db`,
-`app_settings.json`, `settings.json`, `custom.css`) and the cache in
-`$XDG_CACHE_HOME/whats4linux/`. On its first start this version deletes the
-old app's `messages.db`, `session.wa` and `app.db` (and their `-wal`/`-shm`
-files), its image index (`idxdb`), its WebKit caches and the cached images
-that the new database does not reference. Your settings files are kept.
-Symlinks are never followed or removed.
+No WhatsApp do celular, abra **Aparelhos conectados → Conectar um aparelho** e escaneie o código QR exibido no computador. Abrir uma segunda instância traz a janela existente para a frente. Para encerrar o aplicativo, use o menu acima da lista de conversas. Os logs vão para stderr. Para obter mais detalhes, defina `LOG_LEVEL=DEBUG` ou configure `"debug": true` em `settings.json`.
 
-## Demo chats and screenshots
+Os dados ficam em `$XDG_CONFIG_HOME/whats4linux/` (`session.db`, `data.db`, `app_settings.json`, `settings.json`, `custom.css`) e o cache em `$XDG_CACHE_HOME/whats4linux/`. Na primeira execução, esta versão remove `messages.db`, `session.wa` e `app.db` do aplicativo antigo, os arquivos `-wal` e `-shm` associados, o índice de imagens `idxdb`, os caches do WebKit e as imagens em cache que o banco de dados novo não referencia. A migração preserva os arquivos de configuração.
 
-Run these examples from the directory containing the binary. Replace
-`./whats4linux` with the path to your executable or AppImage.
+<a name="demo-chats-and-screenshots"></a>
+
+## Conversas de demonstração e capturas de tela
+
+Execute estes exemplos a partir do diretório contendo o binário. Substitua `./whats4linux` pelo caminho para o seu executável ou AppImage.
 
 ```bash
 ./whats4linux --theme dark                 # system | light | dark
@@ -151,386 +108,258 @@ Run these examples from the directory containing the binary. Replace
 ./whats4linux --help
 ```
 
-Choose a scenario with `--fake`. Add `--screenshot` to save a PNG and
-`--show` to open a particular view before the capture.
+Escolha um cenário com `--fake`. Adicione `--screenshot` para salvar um PNG e `--show` para abrir uma visão particular antes da captura.
 
-| Scenario | What opens |
+| Cenário | O que abre |
 | --- | --- |
-| `default`, `empty`, `huge` | Sample chats, an empty account or a 5,000-message conversation |
-| `login`, `login-timeout`, `offline` | Login and connection states |
-| `live` | A simulation with typing, edits and history sync |
-| `m3` | Group conversations with replies, mentions and reactions |
-| `m4` | Photos, videos, voice notes and documents |
-| `m5` | Groups, communities, channels and statuses |
-| `m6`, `m6-call`, `m6-video-call` | Polls, contact cards, settings and a test call. The other two start with an incoming voice or video call. |
-| `m6-group-call`, `m6-group-video-call` | The same with an incoming group call |
-| `m6-voice-chat` | The same with an invitation to a voice chat |
+| `default`, `empty`, `huge` | Exemplo de chats, uma conta vazia ou uma conversa de 5.000 mensagens |
+| `login`, `login-timeout`, `offline` | Estado de login e conexão |
+| `live` | Uma simulação com digitação, edições e sincronização de histórico |
+| `m3` | Conversas em grupo com respostas, menções e reações |
+| `m4` | Fotos, vídeos, notas de voz e documentos |
+| `m5` | Grupos, comunidades, canais e status |
+| `m6`, `m6-call`, `m6-video-call` | Pesquisas, cartões de contato, configurações e uma chamada de teste. Os outros dois começam com uma chamada de voz ou vídeo. |
+| `m6-group-call`, `m6-group-video-call` | O mesmo com uma chamada de grupo recebida |
+| `m6-voice-chat` | O mesmo com um convite para um conversa por voz |
 
-### Refresh the README screenshots
+<a name="refresh-the-readme-screenshots"></a>
 
-To regenerate the highlights and the [screenshot catalogue](README.md#screenshot-catalogue),
-run these commands from the repository root on Linux with a graphical display.
+### Atualizar as capturas de tela do README
+
+Para regenerar os destaques e o [catálogo de capturas de tela](README.md#screenshot-catalogue), execute estes comandos a partir da raiz do repositório no Linux com uma tela gráfica.
 
 ```bash
 ./scripts/build.sh
 ./scripts/readme-screenshots.sh
 ```
 
-The script uses the demo scenarios and GTK screenshot tests. It replaces the PNGs
-in `.github/screenshots/` only after every capture succeeds. Review the images
-before committing them. To use a virtual display with Xvfb and D-Bus, run
+O script usa os cenários de demonstração e testes de captura de tela GTK. Ele substitui os PNGs no `.github/screenshots/` apenas depois de cada captura ter sucesso. Revise as imagens antes de commitá-las. Para usar uma tela virtual com Xvfb e D-Bus, execute
 
 ```bash
 GDK_BACKEND=x11 dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1200x24" ./scripts/readme-screenshots.sh
 ```
 
-### Capture a single view
+<a name="capture-a-single-view"></a>
 
-Each `capture_demo` line in [the script](scripts/readme-screenshots.sh) lists the filename,
-scenario, theme, window size and optional arguments for one capture. For example,
-to reproduce the main screenshot from the repository root, run
+### Capturar uma tela específica
+
+Cada linha `capture_demo` em [script de capturas](scripts/readme-screenshots.sh) lista o nome do arquivo, cenário, tema, tamanho da janela e argumentos opcionais para uma captura. Por exemplo, para reproduzir a imagem principal da raiz do repositório, execute
 
 ```bash
 ./build/bin/whats4linux --fake m3 --theme dark --select 120363025550030001@g.us \
   --size 1280x810 --screenshot group-chat.png
 ```
 
-For the emoji picker, run the GTK screenshot test and use `m3-emoji-search-light.png`
-from its output.
+Para capturar o seletor de emojis, execute o teste de captura de tela do GTK e use o arquivo `m3-emoji-search-light.png` gerado.
 
 ```bash
 W4L_SHOTS_DIR="$(mktemp -d)" go test ./internal/ui/gtk/ -run '^TestEmojiShots$' -count=1 -v
 ```
 
-Other `m5` views include `m5-info-group`, `m5-info-channel` and `m5-status-list`.
-The `m6` scenarios support `poll-dialog`, `poll-votes`, `contact-share`, `call-devices`,
-`call-active`, `settings`, `settings-general`, `settings-account`,
-`settings-security`, `settings-privacy`, `settings-chats`,
-`settings-notifications`, `settings-shortcuts`, `settings-help`,
-`settings-logout`, `settings-advanced`, `settings-colors`,
-`settings-search` and `settings-zoom-130`.
+O cenário `m5` inclui também as telas `m5-info-group`, `m5-info-channel` e `m5-status-list`. O cenário `m6` inclui as telas `poll-dialog`, `poll-votes`, `contact-share`, `call-devices`, `call-active`, `settings`, `settings-general`, `settings-account`, `settings-security`, `settings-privacy`, `settings-chats`, `settings-notifications`, `settings-shortcuts`, `settings-help`, `settings-logout`, `settings-advanced`, `settings-colors`, `settings-search` e `settings-zoom-130`.
 
 ```bash
 ./whats4linux --fake m6 --theme dark --show poll-votes --screenshot votes.png
 ./whats4linux --fake m6-call --show call-devices --screenshot devices.png
 ```
 
-## Linux desktop integration
+<a name="linux-desktop-integration"></a>
 
-Plasma and other Wayland desktops match the window to
-`net.lugvitc.whats4linux.desktop`. The AppImage and standalone Linux builds
-install a launcher under `$XDG_DATA_HOME/applications` and an icon under
-`$XDG_DATA_HOME/icons/hicolor/512x512/apps` on first launch. If
-`XDG_DATA_HOME` is unset or relative, both use `~/.local/share`.
+## Integração com o Linux
 
-Moving the executable updates the launcher the next time you open the app.
-Custom launchers, edited icons and desktop caches are left alone. Native
-packages provide their own launcher. Temporary builds, fake sessions and
-screenshots skip installation. Set `WHATS4LINUX_NO_DESKTOP_INTEGRATION=1`
-to disable automatic installation and updates.
+O Plasma e outros ambientes Wayland associam a janela ao arquivo `net.lugvitc.whats4linux.desktop`. Na primeira execução, o AppImage e as compilações independentes para Linux instalam um iniciador em `$XDG_DATA_HOME/applications` e um ícone em `$XDG_DATA_HOME/icons/hicolor/512x512/apps`. Se `XDG_DATA_HOME` estiver indefinido ou contiver um caminho relativo, a pasta usada será `~/.local/share`.
 
-### Notifications
+Ao mover o executável, o iniciador é atualizado na próxima abertura. Iniciadores personalizados, ícones editados e caches do ambiente gráfico são preservados. Pacotes nativos incluem o próprio iniciador. Compilações temporárias, sessões de demonstração e capturas de tela pulam a instalação. Defina `WHATS4LINUX_NO_DESKTOP_INTEGRATION=1` para desabilitar a instalação e as atualizações automáticas.
 
-New messages raise a desktop notification (GNotification) unless the chat is
-muted or archived, the message is your own (sent from another device), it is
-history being synced, the window is focused on that very chat, or
-notifications are switched off (tray menu). Clicking it opens the chat.
-Notifications appear without an installed `.desktop` file. When
-`net.lugvitc.whats4linux.desktop` is not installed, the app talks to
-`org.freedesktop.Notifications` directly (GLib's `freedesktop` backend), which
-every notification daemon serves. Set `GNOTIFICATION_BACKEND` (`gtk`,
-`portal`, `freedesktop`) to override.
+<a name="notifications"></a>
 
-## Chat features
+### Notificações
 
-- **Keep chats organized.** Pin a conversation, archive it or mute it for
-  eight hours, a week or indefinitely. Scroll back to load older messages.
-  When local history runs out, the app asks your linked phone for more.
-- **Follow a conversation.** Use mentions, formatting, links, polls and
-  reactions in chats. See typing indicators, edits, deletions and receipts
-  as they arrive. A Connecting… banner indicates a lost connection.
-- **Manage a group.** Open chat info to search members, see admins,
-  set disappearing messages or leave. Admins can delete other members'
-  messages for everyone. Contact info includes blocking and unblocking.
-  Reporting chats is unsupported.
-- **Discover channels.** Open Channels to search your followed channels.
-  Choose **Explore channels** to browse by region and category or search
-  the public directory. Open a result to preview its posts. Choose **Follow**
-  to add it to your list or use the channel menu to unfollow. To start your
-  own channel, choose **+** and then **Create channel**.
-- **Read channel updates.** Click a channel name for the full follower
-  count. Use the bell to mute a channel you follow. Choose **Select updates**
-  from the channel menu to star, forward or download selected updates.
-- **Manage your channel.** Open **Channel info** to change the name, photo
-  or description. **Channel settings** lets you choose which reactions
-  followers can send. Use **Share channel link** to copy the link, display
-  a QR code or choose recipients. **Add to status** opens a draft for review.
-- **Browse updates.** View text, photo and video updates in Status. Viewed
-  updates stay grey after a restart. Status view receipts
-  follow your read receipt setting.
+Ao receber uma mensagem, o aplicativo mostra uma notificação na área de trabalho via GNotification. São exceções conversas silenciadas ou arquivadas, mensagens enviadas por você em outro dispositivo, sincronização do histórico, a janela em foco na própria conversa e notificações desabilitadas no menu da bandeja. Clique na notificação para abrir a conversa.
 
-### Forward several messages
+As notificações funcionam mesmo sem um arquivo `.desktop` instalado. Se `net.lugvitc.whats4linux.desktop` estiver ausente, o GLib usa seu backend `freedesktop` para se comunicar diretamente com `org.freedesktop.Notifications`. Defina `GNOTIFICATION_BACKEND` como `gtk`, `portal` ou `freedesktop` para escolher o backend.
 
-Choose **Forward** on a message to select it, or open the chat menu and
-choose **Select messages**. You can also start by dragging vertically in
-the empty space beside a bubble, or by holding **Ctrl** (**⌘** on macOS)
-while clicking a message.
+<a name="chat-features"></a>
 
-Click to toggle individual messages. Drag across rows or **Shift-click**
-to select a range. Drag from a checked row to clear a range. The bottom
-bar also lets you star, download or delete selected messages.
+## Recursos de conversas
 
-Choose the **Forward** arrow, then search by name or phone number. Click
-or drag across recipients and review their names before pressing **Send**.
-Messages go in conversation order to up to five chats. If any message has
-been forwarded many times, you can choose one chat. **Esc** closes the
-picker and keeps the selection. Press **Esc** again to return to the chat.
+- **Organize suas conversas.** Fixe, arquive ou silencie uma conversa por oito horas, uma semana ou por tempo indeterminado. Role para cima para carregar mensagens anteriores. Quando o histórico local acaba, o aplicativo solicita mais mensagens ao celular conectado.
+- **Acompanhe a conversa.** Use menções, formatação, links, enquetes e reações. Veja quem está digitando, as edições, as exclusões e as confirmações de leitura. O aviso **Conectando…** aparece quando a conexão é perdida.
+- **Gerencie um grupo.** Abra os dados da conversa para pesquisar membros, ver admins, configurar mensagens temporárias ou sair do grupo. Admins podem apagar para todos mensagens de outros membros. Nos dados do contato, você pode bloquear ou desbloquear uma pessoa.
+- **Descubra canais.** Abra **Canais** para pesquisar os canais que você segue. Use **Explorar canais** para navegar por região e categoria ou pesquisar no diretório público. Abra um resultado para ver as publicações. Use **Seguir** para adicioná-lo à lista ou o menu do canal para deixar de seguir. Para criar seu canal, escolha **+ → Criar canal**.
+- **Acompanhe os canais.** Clique no nome de um canal para ver a contagem completa de seguidores. Use o sino para silenciar um canal. Em **Selecionar atualizações**, você pode favoritar, encaminhar ou baixar as publicações selecionadas.
+- **Gerencie seu canal.** Abra os dados do canal para mudar o nome, a foto ou a descrição. Nas configurações do canal, escolha as reações disponíveis para os seguidores. Compartilhe o link do canal por link, código QR ou seleção de contatos. **Adicionar ao status** abre um rascunho para revisão.
+- **Veja as atualizações de status.** Abra **Status** para ver textos, fotos e vídeos. Atualizações vistas ficam cinza depois que você reinicia o aplicativo. As confirmações de visualização seguem a configuração de confirmações de leitura.
 
-### Work with a conversation
+<a name="forward-several-messages"></a>
 
-Open the ⋮ menu in a chat to mute notifications for a set time, change the
-chat colour, add it to favourites or update a synced custom list. Chat
-colours and favourite overrides stay on this device. **Close chat** keeps
-your draft. In a group, **Add member** checks your permissions before
-opening the contact picker.
+### Encaminhar várias mensagens
 
-**Export chat** saves the available local history as a text file without
-media. **Clear chat** asks for confirmation and lets you keep starred
-messages. It clears local history and cached attachments on this device.
-Chat lock and app lock are unavailable in the desktop client.
+Escolha **Encaminhar** em uma mensagem ou **Selecionar mensagens** no menu da conversa. Você também pode arrastar verticalmente no espaço ao lado de uma mensagem ou pressionar **Ctrl** (**⌘** no macOS) enquanto clica em uma mensagem.
 
-Open a person's profile from a group to **Message** that person directly
-or start a **Voice** or **Video** call on supported builds.
+Clique para selecionar mensagens individuais. Arraste entre as linhas ou use **Shift + clique** para selecionar um intervalo. Arraste a partir de uma linha marcada para desfazer a seleção do intervalo. Na barra inferior, você também pode favoritar, baixar ou apagar as mensagens selecionadas.
 
-### Message an unsaved number
+Clique na seta **Encaminhar** e pesquise pelo nome ou número de telefone. Clique ou arraste para escolher os destinatários e confira a lista antes de pressionar **Enviar**. Você pode encaminhar para até cinco conversas. Se houver uma mensagem encaminhada muitas vezes, escolha apenas uma. Pressione **Esc** para fechar o seletor mantendo a seleção. Pressione **Esc** novamente para voltar à conversa.
 
-Open **New chat** and select the keypad in the top right. Enter the phone
-number, including the country code for international numbers, and choose
-**Start chat**. You can also paste a number into chat search and choose
-**Chat with this number**. Opening the chat saves no contact and sends no message.
+<a name="work-with-a-conversation"></a>
 
-In a direct chat, the header shows **online** or **last seen** when WhatsApp
-shares that information. Typing and recording take priority. **Contact info**
-lists groups you have in common from the latest synced membership data.
+### Gerenciar uma conversa
 
-### Create and manage a group
+Abra o menu **…** para silenciar notificações por um período, mudar a cor da conversa, adicioná-la aos favoritos ou atualizar uma lista personalizada sincronizada. As cores e os ajustes locais de favoritos ficam neste dispositivo. **Fechar conversa** preserva o rascunho. Em grupos, **Adicionar membro** verifica as suas permissões antes de abrir a lista de contatos.
 
-Choose **New chat → New group** or **⋮ → New group**. Select members, choose
-**Next**, then enter a name and optionally choose a photo. Review **Group
-permissions** before choosing **Create group**.
+**Exportar conversa** grava o histórico local disponível em um arquivo de texto, sem mídias. **Limpar a conversa** pede confirmação e oferece a opção de preservar mensagens favoritas. A limpeza remove o histórico local e os anexos em cache deste dispositivo. O cliente de computador não oferece bloqueio de conversas nem bloqueio do aplicativo.
 
-Open **Group info** by clicking the conversation title. When allowed, use the
-pencil buttons to edit the group name or description, and the photo button
-to change or remove its picture. Use **Add member** to select more contacts.
+Abra o perfil de uma pessoa pelo grupo para enviar uma mensagem direta ou iniciar uma chamada de voz ou vídeo nas versões compatíveis.
 
-Admins can manage who edits group settings, sends messages and adds members
-under **Group permissions**. Turn on **Approve new members** to review join
-requests under **Pending members**. Use the menu beside a member to promote,
-demote or remove them. **Invite via link** shows a QR code and a copyable link.
-Resetting the link invalidates both the previous link and its QR code.
+<a name="message-an-unsaved-number"></a>
 
-### Voice and video calls
+### Enviar mensagem para um número que não está nos contatos
 
-Call from the header of a direct chat, or choose a contact, a number or a past
-call in **Calls**. Calling back from a video call makes a video call.
-The card below the chat list shows the other person's video and has the
-buttons for the microphone, your camera and hanging up. Its arrow opens the
-list of microphones and speakers.
+Abra **Nova conversa** e selecione o teclado no canto superior direito. Digite o número de telefone, incluindo o código do país para números internacionais, e escolha **Iniciar conversa**. Você também pode colar um número na pesquisa e escolher **Conversar com este número**. Abrir a conversa não salva o contato nem envia mensagem.
 
-Your camera turns on when you
+Nas conversas individuais, o cabeçalho mostra **online** ou **visto por último** quando o WhatsApp disponibiliza essa informação. Indicadores de digitação e gravação têm prioridade. Os dados do contato mostram os grupos em comum com base na última sincronização de membros.
 
-- place a video call, once it connects,
-- answer a call that rings as a video call, or
-- choose **Turn camera on** during a call. In a voice call the other person
-  is asked to switch to video first.
+<a name="create-and-manage-a-group"></a>
 
-It never turns on because the other person switches to video: you see them,
-and your camera stays off until you turn it on. While it is on, the card says
-**Your camera is on**, also above Settings and other full pages.
-**Turn camera off** or hanging up releases the camera.
+### Criar e gerenciar um grupo
 
-If no microphone works, the call goes on: you hear the others, and the card
-says that they can't hear you. Plug one in and choose it from the list to be
-heard.
+Escolha **Nova conversa → Novo grupo** ou use **Novo grupo** no menu da lista de conversas. Selecione os membros, escolha **Avançar**, digite um nome e, se quiser, escolha uma foto. Confira **Permissões do grupo** antes de selecionar **Criar grupo**.
 
-Video needs FFmpeg on `PATH`. Without it, or if the camera cannot be used, the
-card says so and the call goes on. On Linux, `W4L_CAMERA_DEVICE=/dev/video2`
-picks another camera.
+Clique no título da conversa para abrir os dados do grupo. Quando houver permissão, use os botões de edição para alterar o nome ou a descrição e o botão da foto para trocar ou remover a imagem. Use **Adicionar membro** para selecionar mais contatos.
 
-### Voice chats
+Nas permissões, admins escolhem quem pode editar os dados do grupo, enviar mensagens ou adicionar membros. Ative a aprovação de novos membros para revisar as solicitações pendentes. No menu de cada membro, você pode promover, rebaixar ou remover a pessoa. **Convidar por link** mostra um código QR e um link que pode ser copiado. Redefinir o link invalida o link anterior e o código QR correspondente.
 
-Press **Voice chat** in the header of a group to start one. Nobody's phone
-rings: the members see it in the group and join when they like. The card says
-how many are in it. It stays open for an hour while you are alone.
+<a name="voice-and-video-calls"></a>
 
-When somebody else starts a voice chat, you get a notification without a
-ringtone, or none in a muted group. Join it on your phone: as far as we know,
-WhatsApp lets linked devices like this app join only when somebody in the
-voice chat invites them. The card then shows a **Join** button.
+### Chamadas de voz e vídeo
 
-WhatsApp refuses to start a voice chat in a large group from here. The app
-says so. Start it on your phone, or call some of the members instead (below).
+Inicie a chamada pelo cabeçalho de uma conversa individual ou abra **Chamadas** e escolha um contato, um número ou uma chamada anterior. Ao retornar uma chamada de vídeo, você inicia outra chamada de vídeo. O cartão abaixo da lista de conversas mostra o vídeo da outra pessoa e os botões do microfone, da câmera e de desligar. Use a seta para escolher o microfone e o alto-falante.
 
-### Group calls
+A câmera liga quando você inicia uma chamada de vídeo e ela é conectada, atende uma chamada de vídeo ou escolhe **Ligar a câmera** durante a chamada. Em uma chamada de voz, a outra pessoa recebe primeiro um convite para mudar para vídeo.
 
-A group call rings the people you choose. Press the camera button in the header
-of a group, select them and press **Voice call** or **Video call**. A call can
-ring up to 31 people. When a group call comes in, the card names the group and
-who is calling.
+Se a outra pessoa mudar para vídeo, você pode vê-la enquanto a sua câmera permanece desligada. Quando sua câmera estiver ligada, o cartão informa isso mesmo sobre telas como **Configurações**. Desligue a câmera pelo botão correspondente ou encerre a chamada.
 
-During the call the card shows up to four people's pictures. The line below
-them says who is in the call; click it to see everybody and who is still being
-rung. If nobody else is left in a call you placed or joined, it ends after a
-minute.
+Se nenhum microfone funcionar, você ainda poderá ouvir as outras pessoas. O cartão avisa que elas não conseguem ouvir você. Conecte um microfone e selecione-o na lista.
 
-WhatsApp may let only your phone answer a group call. The app then says
-**Answer on your phone** and does not ring. Otherwise your phone rings along
-until you answer or decline here.
+O vídeo exige que o FFmpeg esteja no `PATH`. Se o FFmpeg estiver ausente ou a câmera falhar, o cartão informa o problema e a chamada continua. No Linux, use `W4L_CAMERA_DEVICE=/dev/video2` para escolher outra câmera.
 
-You cannot add people to a running call, or join one that you missed.
+<a name="voice-chats"></a>
 
-### Reply to part of a message
+### Conversas por voz
 
-Turn on **Settings → Chats → Reply to selection (experimental)**.
-Select part of a message or caption, right-click and choose **Reply to selection**.
-Click the quote to jump to the original. WhatsApp Web may display the entire
-message even when you send an excerpt.
+Use **Conversa por voz** no cabeçalho de um grupo. O celular dos membros não toca. Eles veem a conversa no grupo e entram quando quiserem. O cartão mostra quantas pessoas estão participando. Quando você está sozinho, a conversa fica aberta por uma hora.
 
-### Send a sticker
+Ao iniciar uma conversa por voz, o WhatsApp envia uma notificação sem toque. Grupos silenciados não geram essa notificação. Entre pelo celular. Em dispositivos conectados como o Whats4Linux, alguém que já esteja na conversa pode convidar você. Nesse caso, o cartão mostra **Entrar**.
 
-Open **Emoji → Stickers** to choose a static or animated WebP from your
-history or from recent and favourite stickers synced by WhatsApp. Click the
-star to update favourites on this desktop. To use a local WebP, choose
-**+** and select **Send as sticker** in the preview.
+Quando o WhatsApp impede que o aplicativo inicie uma conversa por voz em um grupo grande, o aplicativo mostra um aviso. Inicie-a no celular ou faça uma chamada em grupo com alguns membros.
 
-### Join a community group
+<a name="group-calls"></a>
 
-Open **Communities → View all** or pick the community in a group's header
-or **Group info**. Under **Groups you can join**, choose a group to join
-or request approval. Reopen a pending request to cancel it.
+### Chamadas em grupo
 
-Open an invite in a chat or choose **Join via link** under **New chat** or
-**Communities** to paste a link or code. Preview the group before confirming.
-The chat opens once membership is confirmed.
+Uma chamada em grupo toca para as pessoas que você escolher. Use o botão da câmera no cabeçalho do grupo, selecione participantes e escolha **Chamada de voz** ou **Chamada de vídeo**. A chamada pode tocar para até 31 pessoas. Quando você recebe uma chamada em grupo, a tela mostra o nome do grupo e quem está chamando.
 
-## Settings
+O cartão mostra fotos de até quatro pessoas. Clique na linha abaixo das fotos para ver todos os participantes e quem ainda está sendo chamado. Se todos saírem de uma chamada que você iniciou ou em que entrou, ela termina após um minuto.
 
-Open Settings from the ⋮ menu above the chat list, with `Alt+S` or with
-`Ctrl+,`. Changes take effect immediately unless a restart is indicated.
-On Linux, settings are stored in `$XDG_CONFIG_HOME/whats4linux/app_settings.json`.
-If a change cannot be saved, the switch reverts and the app shows an error.
+Em alguns casos, apenas o celular pode atender. O aplicativo mostra **Atenda no seu celular** e não toca. Nos demais casos, o celular toca até você atender ou recusar pelo computador.
 
-Choose the profile picture at the bottom of the sidebar or the profile
-card in Settings to change your name, About or profile photo. You can
-preview a new picture before saving, remove the current one or copy your
-phone number. Manage reserved usernames on your phone.
+Não é possível adicionar pessoas a uma chamada em andamento nem entrar em uma chamada perdida.
 
-- **General** includes language, font size, start at login, close to tray,
-  theme and [renderer](#rendering-and-memory). Change text size with
-  `Ctrl++` and `Ctrl+-`, reset with `Ctrl+0` and switch themes with
-  `Ctrl+Shift+D`. Only translated languages appear. Restart to apply
-  language or renderer changes. The `GSK_RENDERER` environment variable
-  overrides the saved renderer.
-- **Account** lets you turn on notifications when a contact's security code changes.
-- **Privacy** controls who can see your last seen, online status, profile
-  picture and About, who can add you to groups and whether to silence
-  unknown callers. You can also manage read receipts, unblock contacts,
-  block unknown account messages and set a timer for new chats. The
-  linked device can show your Status audience. Use your phone to edit
-  it, change individual exceptions or check the current default timer.
-- **Chats** controls Enter to send, emoji replacement, [partial replies](#reply-to-part-of-a-message)
-  and link previews. The app saves the link preview setting but does not
-  generate outgoing previews. Spell checking is unavailable.
-- **Notifications** controls message, reaction, status reaction and call
-  alerts, previews and sounds. Disable previews to display “New message”
-  in place of the text. GNOME's Do Not Disturb also silences sounds.
-  Other desktops may hide banners while sounds still play.
-- **Advanced** includes theme colours, custom CSS and **Reload customizations**.
-  **Re-initialize connection** disconnects and reconnects without deleting data.
-- Settings also provides **Keyboard shortcuts**, **Help** and **Log out**.
+<a name="reply-to-part-of-a-message"></a>
 
-**Start at login** writes the XDG autostart entry
-`$XDG_CONFIG_HOME/autostart/net.lugvitc.whats4linux.desktop` (default
-`~/.config/autostart/`), marked with `X-Whats4Linux-Autostart=true`.
-Switching it off removes only that file. An entry with the same name that
-the app did not write is left alone and the switch reports an error.
-Its `Exec` line is the running binary (or `$APPIMAGE` for the AppImage,
-`flatpak run net.lugvitc.whats4linux` inside Flatpak), quoted per the
-Desktop Entry spec. Temporary binaries (`go run`, anything under `$TMPDIR`
-or `/tmp`) are refused, since they are gone at the next login. Inside
-Flatpak the entry is written to the sandbox's config directory, which the
-desktop does not read. Start at login does not work there yet (it needs
-the Background portal).
+### Responder a parte de uma mensagem
 
-**Custom CSS** (Settings → Advanced) is a GTK stylesheet applied on top of
-the app's own, saved in `$XDG_CONFIG_HOME/whats4linux/custom.css` (at most
-1 MiB). `@import` and `url()` pointing at files or the network are refused
-(only `data:` URLs are allowed), because GTK would read them while it
-parses, on the UI thread. A stylesheet that fails to parse keeps the
-previous one in effect and shows the error. If a stylesheet makes the
-window unusable, start once with
+Ative **Configurações → Conversas → Responder ao trecho selecionado (experimental)**. Selecione parte de uma mensagem ou legenda, clique com o botão direito e escolha **Responder ao trecho selecionado**. Clique na citação para voltar à mensagem original. O WhatsApp Web pode exibir a mensagem inteira mesmo que você tenha enviado só um trecho.
+
+<a name="send-a-sticker"></a>
+
+### Enviar uma figurinha
+
+Abra **Emoji → Figurinhas** para escolher uma figurinha WebP estática ou animada do histórico ou das listas de recentes e favoritas sincronizadas pelo WhatsApp. Use a estrela para alterar os favoritos no computador. Para usar um arquivo WebP local, clique em **+** e escolha **Enviar como figurinha** na prévia.
+
+<a name="join-a-community-group"></a>
+
+### Entrar em um grupo de uma comunidade
+
+Abra **Comunidades → Ver todos** ou escolha a comunidade no cabeçalho ou nos dados de um grupo. Em **Grupos dos quais você pode participar**, selecione um grupo e entre ou solicite aprovação. Reabra uma solicitação pendente para cancelá-la.
+
+Abra o convite na conversa ou use **Entrar por link** em **Nova conversa** ou **Comunidades** para colar um link ou código. Veja os dados do grupo antes de confirmar. A conversa abre quando sua entrada for confirmada.
+
+<a name="settings"></a>
+
+## Configurações
+
+Para usar **Português (Brasil)**, abra **Settings → General → Language**, selecione o idioma e reinicie o Whats4Linux.
+
+Abra as configurações no menu **…** acima da lista de conversas ou use `Alt+S` ou `Ctrl+,`. As alterações são aplicadas de imediato, exceto quando a tela indicar que é preciso reiniciar. No Linux, as preferências ficam em `$XDG_CONFIG_HOME/whats4linux/app_settings.json`. Se não for possível salvar uma mudança, a opção volta ao valor anterior e o aplicativo mostra um erro.
+
+Para editar seu nome, recado ou foto, selecione a imagem do perfil no rodapé da barra lateral ou abra o cartão de perfil nas configurações. Você pode visualizar uma foto antes de salvar, remover a atual ou copiar seu número de telefone. Use o celular para gerenciar nomes de usuário reservados.
+
+- **Geral** reúne idioma, tamanho da fonte, inicialização, bandeja, tema e [renderizador](#rendering-and-memory). Use `Ctrl++` e `Ctrl+-` para alterar o tamanho do texto, `Ctrl+0` para voltar ao tamanho padrão e `Ctrl+Shift+D` para alternar o tema. A lista mostra os idiomas disponíveis. Reinicie para aplicar mudanças de idioma ou renderizador. A variável `GSK_RENDERER` tem prioridade sobre o renderizador salvo.
+- **Conta** permite ativar notificações quando o código de segurança de um contato muda.
+- **Privacidade** controla quem pode ver a última vez que você esteve online, a foto de perfil e o recado, quem pode adicionar você a grupos e se chamadas de desconhecidos serão silenciadas. Você também pode gerenciar confirmações de leitura, desbloquear contatos, bloquear mensagens de contas desconhecidas e definir a duração padrão das mensagens temporárias em novas conversas. O dispositivo conectado mostra quem pode ver seu status. Use o celular para editar esse público, ajustar as exceções individuais ou conferir a duração padrão atual.
+- **Conversas** reúne as opções Enter para enviar, substituição de emojis, [respostas a trechos](#reply-to-part-of-a-message) e prévias de links. O aplicativo salva a preferência de prévias, mas não as gera ao enviar mensagens. A verificação ortográfica está indisponível.
+- **Notificações** controla avisos de mensagens, reações, reações a status e chamadas, além de prévias e sons. Desative as prévias para exibir **Nova mensagem** no lugar do texto. O modo Não Perturbe do GNOME também silencia os sons. Outros ambientes podem ocultar os avisos e continuar reproduzindo sons.
+- **Avançado** inclui cores do tema, CSS personalizado e opção para recarregar as personalizações. A opção de reiniciar a conexão desconecta e reconecta sem excluir dados.
+- As configurações também incluem atalhos de teclado, ajuda e a opção de desconectar.
+
+**Iniciar ao entrar no sistema** grava o arquivo de inicialização automática do XDG em `$XDG_CONFIG_HOME/autostart/net.lugvitc.whats4linux.desktop` (por padrão, em `~/.config/autostart/`) com a marca `X-Whats4Linux-Autostart=true`. Desabilitar a opção remove apenas o arquivo criado pelo aplicativo. Se houver um arquivo de mesmo nome criado de outra forma, o aplicativo o mantém e mostra um erro.
+
+A linha `Exec` usa o binário em execução, `$APPIMAGE` para o AppImage ou `flatpak run net.lugvitc.whats4linux` no Flatpak, seguindo as regras de aspas da especificação Desktop Entry. Execuções temporárias, como `go run` ou executáveis em `$TMPDIR` ou `/tmp`, são recusadas porque os arquivos podem desaparecer até a próxima sessão. O Flatpak grava o arquivo na pasta de configuração isolada do aplicativo, que o ambiente gráfico não lê. A inicialização automática no Flatpak depende do portal de execução em segundo plano.
+
+**CSS personalizado**, em **Configurações → Avançado**, aplica uma folha de estilo GTK ao aplicativo. O arquivo fica em `$XDG_CONFIG_HOME/whats4linux/custom.css` e tem limite de 1 MiB. A diretiva `@import` e referências `url()` a arquivos ou à rede são bloqueadas porque o GTK tentaria ler esses endereços na thread da interface. Apenas URLs `data:` são aceitas. Se a nova folha de estilo for inválida, a anterior continua em uso e o aplicativo mostra o erro.
+
+Se o CSS impedir o uso da janela, execute o aplicativo uma vez com:
 
 ```bash
 WHATS4LINUX_SAFE_CSS=1 whats4linux
 ```
 
-(also `true`, `yes`, `on`) to start without it, then fix or revert it in
-Settings → Advanced, or delete `custom.css`.
+Os valores `true`, `yes` e `on` também iniciam o aplicativo sem carregar o CSS personalizado. Corrija ou reverta o estilo em **Configurações → Avançado**, ou exclua o arquivo `custom.css`.
 
-## Rendering and memory
+<a name="rendering-and-memory"></a>
 
-If scrolling stutters or uses a lot of CPU, try the GL renderer.
+## Renderização e memória
+
+Se a rolagem travar ou consumir muita CPU, experimente o renderizador GL.
 
 ```bash
 GSK_RENDERER=gl whats4linux
 ```
 
-With **Auto**, Whats4Linux picks Cairo (software rendering) when every monitor
-uses scale 1, each is at most 1920×1200 and the window fits those dimensions.
-It picks GL for larger windows or HiDPI displays. Setting `GSK_RENDERER`
-overrides Auto. An empty value leaves the choice to GTK.
+Em **Automático**, o Whats4Linux escolhe o Cairo (renderização por software) quando todos os monitores usam escala 1, cada monitor tem resolução de até 1920×1200 e a janela cabe nessas dimensões. Para janelas maiores ou telas HiDPI, escolhe o GL. Definir `GSK_RENDERER` tem prioridade sobre **Automático**. Um valor vazio delega a escolha ao GTK.
 
-The measurements below are from two runs with a fake chat open at 1280×800
-on GTK 4.24, Wayland and NVIDIA hardware after 30 seconds idle. Memory use
-varies with hardware, drivers and chat contents.
+As medições abaixo foram feitas em duas execuções com uma conversa de demonstração aberta em 1280×800, no GTK 4.24 com Wayland e hardware NVIDIA, após 30 segundos de inatividade. O uso de memória varia com o hardware, os drivers e o conteúdo das conversas.
 
 | `GSK_RENDERER` | RSS | PSS |
 |---|---|---|
-| empty (GTK chose Vulkan) | 323 / 325 MB | 203 / 206 MB |
+| vazio (GTK escolheu Vulkan) | 323 / 325 MB | 203 / 206 MB |
 | `vulkan` | 324 / 320 MB | 204 / 201 MB |
-| `gl` (Auto on HiDPI or large screens) | 363 / 359 MB | 194 / 190 MB |
-| `ngl` (alias of `gl` since GTK 4.18) | 428 / 368 MB | 259 / 198 MB |
-| `cairo` (Auto on scale-1 screens) | **148 / 146 MB** | **113 / 111 MB** |
+| `gl` (Automático no HiDPI ou telas grandes) | 363 / 359 MB | 194 / 190 MB |
+| `ngl` (também conhecido por `gl` desde GTK 4.18) | 428 / 368 MB | 259 / 198 MB |
+| `cairo` (Telas automáticas na escala- 1) | **148 / 146 MB** | **113 / 111 MB** |
 
-The open chat used 0.01–0.02 seconds of CPU time per five seconds at idle.
-The QR page used zero. To measure scrolling, the test moved through a
-5,000-message fake chat for five seconds at 20 pixels per frame on a
-144 Hz monitor at 1280×800 and scale 1.
+Com uma conversa aberta e o aplicativo ocioso, o consumo foi de 0,01 a 0,02 segundo de CPU a cada cinco segundos. Na tela do código QR, foi zero. O teste percorreu uma conversa de demonstração com 5.000 mensagens por cinco segundos, a 20 pixels por quadro, em um monitor de 144 Hz, resolução de 1280×800 e escala 1.
 
-| `GSK_RENDERER` | CPU for 5 s of scrolling | frames drawn |
+| `GSK_RENDERER` | CPU para 5 s de rolagem | quadros renderizados |
 |---|---|---|
-| `cairo` (Auto on scale-1 screens) | 4.8–5.1 s (one core busy) | 627–669 |
+| `cairo` (Telas automáticas na escala- 1) | 4.8–5.1 s (um núcleo ocupado) | 627–669 |
 | `vulkan` | 2.0–2.2 s | 480–658 |
-| `gl` | 1.0 s | 670 |
+| `gl` | 1,0 s | 670 |
 
-Run the scrolling benchmark with your choice of renderer.
+Execute o teste de desempenho de rolagem com o renderizador que deseja medir.
 
 ```bash
 W4L_SCROLL_BENCH=1 GSK_RENDERER=gl go test ./internal/ui/gtk/ -run TestScrollBench -v
 ```
 
-When the app expects Cairo at startup, it sets `GDK_DISABLE=gl,vulkan`
-during GTK initialization to avoid loading GPU drivers for media playback.
-It preserves any user override and removes its own setting before launching
-other programs. Auto remembers its last choice in
-`$XDG_CACHE_HOME/whats4linux/renderer_hint`. If you switch from a smaller
-screen to a HiDPI display, Auto may need a second launch to switch to GL.
+Quando o aplicativo espera o Cairo na inicialização, ele define `GDK_DISABLE=gl,vulkan` durante a inicialização do GTK para evitar o carregamento de drivers GPU para reprodução de mídia. Ele preserva qualquer substituição do usuário e remove sua própria configuração antes de lançar outros programas. Auto se lembra de sua última escolha no `$XDG_CACHE_HOME/whats4linux/renderer_hint`. Se você mudar de uma tela menor para uma tela HiDPI, Auto pode precisar de um segundo lançamento para mudar para GL.
 
-Cairo's CPU cost grows with pixel count. A scale of 2 quadruples the pixels.
-On a scale-1 screen, GL or Vulkan can also improve scrolling at the cost
-of roughly 150–200 MB more resident memory in these measurements.
+O custo da CPU do Cairo cresce com a contagem de pixels. Uma escala de 2 quadruplica os pixels. Em uma tela de escala-1, GL ou Vulkan também pode melhorar o rolagem ao custo de cerca de 150-200 MB mais memória residente nessas medições.
 
-## Architecture
+<a name="architecture"></a>
+
+## Arquitetura
 
 ```mermaid
 flowchart LR
@@ -540,12 +369,11 @@ flowchart LR
     Go --> Media[Media Cache]
 ```
 
-The UI and the backend run in one process. The backend publishes typed
-events (new message, edit, delete, typing, receipts, chat changes). The UI
-applies them on the GTK main thread and never does network or database I/O
-there.
+A interface e o backend rodam em um único processo. O backend publica eventos tipados para novas mensagens, edições, exclusões, digitação, confirmações e mudanças nas conversas. A interface aplica esses eventos na thread principal do GTK. Operações de rede e banco de dados ficam fora dessa thread.
 
-## Development and verification
+<a name="development-and-verification"></a>
+
+## Desenvolvimento e verificação
 
 ```bash
 go vet ./...
@@ -553,50 +381,27 @@ go test -race ./...                 # GTK display tests are skipped under -race
 go test ./internal/ui/gtk/          # GTK display tests (need a Wayland/X11 display)
 ```
 
-- GTK display tests open real windows and skip without a display. They are
-  excluded from `-race` builds because gotk4's object map trips the race
-  detector's pointer checks.
-- `W4L_SHOTS_DIR=<dir> go test ./internal/ui/gtk/ -run TestSidebarShots`
-  writes a screenshot gallery of interactive states (menus, mention popup).
-- `--css-dev <dir>` loads the CSS from a directory and live-reloads it.
+- Os testes da interface GTK abrem janelas reais e são ignorados quando uma tela está indisponível. Eles ficam fora das compilações com `-race` porque o mapa de objetos do gotk4 aciona a verificação de ponteiros do detector.
+- `W4L_SHOTS_DIR=<dir> go test ./internal/ui/gtk/ -run TestSidebarShots` gera uma galeria de capturas de elementos interativos, como menus e o seletor de menções.
+- `--css-dev <dir>` carrega o CSS de um diretório e o recarrega quando os arquivos mudam.
 
-## Running builds and releases
+<a name="running-builds-and-releases"></a>
 
-Maintainers can use **Run workflow** on either Actions page.
+## Gerar compilações e publicar versões
 
-- [Build](https://github.com/lugvitc/whats4linux/actions/workflows/build.yaml)
-  lets you choose a branch and build for Linux, Windows or both. Download the
-  packages from the run's Artifacts section while signed in to GitHub.
-  Pull requests and pushes to `master` also run the checks.
-- **Nix** — Pull requests, pushes to `master` and manual Linux or all-platform
-  builds evaluate the flake for x86-64 and ARM64 Linux. On x86-64,
-  `nix flake check` builds the app and tray, runs the Go tests and checks
-  the installed version. Use `nix build` for the default package.
-- [Release](https://github.com/lugvitc/whats4linux/actions/workflows/release.yaml)
-  builds Linux and Windows packages from the selected ref. Leave the tag as
-  `nightly` to refresh the rolling prerelease, or enter a new tag such as
-  `v1.2.3` for a stable release or `v1.2.3-rc.1` for a prerelease.
-  Select **Dry run** to test packaging and checksums without publishing
-  or moving any tags.
+Mantenedores podem selecionar **Run workflow** nas páginas do GitHub Actions.
+
+- [Construir](https://github.com/lugvitc/whats4linux/actions/workflows/build.yaml) permite-lhe escolher um ramo e construir para Linux, Windows ou ambos. Baixe os pacotes da seção Artefatos da execução enquanto se inscrever em GitHub. As verificações também são executadas em pull requests e pushes para `master`.
+- **Nix** — Puxe requisições, empurre para `master` e compilações manuais Linux ou all-plataforma avaliar o floco para x86-64 e ARM64 Linux. Em x86-64, `nix flake check` constrói o aplicativo e bandeja, executa os testes Go e verifica a versão instalada. Use `nix build` para o pacote padrão.
+- [Release](https://github.com/lugvitc/whats4linux/actions/workflows/release.yaml) compila pacotes Linux e Windows do ref selecionado. Deixe a etiqueta como `nightly` para atualizar o pré-lançamento, ou insira uma nova etiqueta como `v1.2.3` para uma versão estável ou `v1.2.3-rc.1` para uma pré-lançamento. Selecione **Dry run** para testar embalagens e checksums sem publicar ou mover tags.
 
 ### Fedora COPR
 
-After the Release workflow publishes a stable tag such as `v0.1.0`, it
-asks [celestix/whats4linux](https://copr.fedorainfracloud.org/coprs/celestix/whats4linux/)
-to rebuild the source RPM for Fedora 45 x86_64. The repository stays empty
-until the first successful build. Nightlies, prereleases, dry runs and
-ordinary pushes do not submit builds.
+Após o fluxo de trabalho Release publicar uma tag estável, como `v0.1.0`, ele pede [celestix/whats4linux](https://copr.fedorainfracloud.org/coprs/celestix/whats4linux/) para reconstruir o código-fonte RPM para o Fedora 45 x86_64. O repositório permanece vazio até a primeira compilação bem-sucedida. Compilações diárias, pré-lançamentos, simulações e pushes comuns não disparam essa etapa.
 
-The Actions secret `COPR_RELEASE_WEBHOOK` holds the project's custom
-webhook URL. Keep personal COPR credentials local. The webhook receives
-only the tag and SHA-256 checksum. COPR fetches the source RPM from the
-published GitHub release and checks it before building. Check the
-[COPR build log](https://copr.fedorainfracloud.org/coprs/celestix/whats4linux/builds/)
-for the result. If submission fails, rerun the failed Actions job.
+O `COPR_RELEASE_WEBHOOK` secreto do Actions contém a URL personalizada do webhook do projeto. Mantenha as credenciais pessoais do COPR local. O webhook recebe apenas a tag e o SHA-256 checksum. O COPR obtém a fonte RPM da versão publicada do GitHub e verifica-a antes da compilação. Verifique o [COPR build log](https://copr.fedorainfracloud.org/coprs/celestix/whats4linux/builds/) para o resultado. Se a submissão falhar, execute novamente a tarefa Actions falhada.
 
-COPR stores its own copy of the source script. After changing
-`packaging/fedora/copr-source.sh`, a project maintainer can sync it with
-the following command.
+COPR armazena sua própria cópia do script fonte. Depois de mudar `packaging/fedora/copr-source.sh`, um mantenedor de projeto pode sincronizá-lo com o seguinte comando.
 
 ```bash
 copr-cli edit-package-custom celestix/whats4linux --name whats4linux \

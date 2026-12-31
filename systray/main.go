@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/getlantern/systray"
+	"github.com/lugvitc/whats4linux/internal/i18n"
 	"github.com/lugvitc/whats4linux/shared/socket"
 )
 
@@ -119,6 +120,8 @@ func sendCommand(cmd string) {
 }
 
 func main() {
+	tag, _ := i18n.Resolve(os.Getenv(i18n.TrayLanguageEnv))
+	_ = i18n.SetLanguage(tag)
 	go func() {
 		if err := connectSocket(); err != nil {
 			fmt.Println("Whats4Linux not running, exiting systray.")
@@ -136,7 +139,7 @@ func main() {
 	systray.Run(func() {
 		systray.SetTemplateIcon(icon, icon)
 		systray.SetTooltip("Whats4Linux") // not drawn on Linux: setName
-		mQuitOrig := systray.AddMenuItem("Quit", "Quit the whole app")
+		mQuitOrig := systray.AddMenuItem(i18n.T("Quit"), i18n.T("Quit the whole app"))
 		go func() {
 			<-mQuitOrig.ClickedCh
 			fmt.Println("Requesting quit")
@@ -145,9 +148,9 @@ func main() {
 			fmt.Println("Finished quitting")
 		}()
 		var mShow, mHide *systray.MenuItem
-		mShow = systray.AddMenuItem("Open", "Open Whats4Linux window")
+		mShow = systray.AddMenuItem(i18n.T("Open"), i18n.T("Open Whats4Linux window"))
 		mShow.Hide()
-		mHide = systray.AddMenuItem("Hide", "Hide Whats4Linux window")
+		mHide = systray.AddMenuItem(i18n.T("Hide"), i18n.T("Hide Whats4Linux window"))
 		go func() {
 			for {
 				<-mHide.ClickedCh
@@ -174,7 +177,7 @@ func main() {
 		// Checkbox mirroring the app's global notification switch. The app is
 		// authoritative: clicking sends a toggle and the app replies with the
 		// new state, which checks/unchecks the item.
-		mNotifs := systray.AddMenuItemCheckbox("Notifications", "Enable or disable desktop notifications", true)
+		mNotifs := systray.AddMenuItemCheckbox(i18n.T("Notifications"), i18n.T("Enable or disable desktop notifications"), true)
 		go func() {
 			for {
 				<-mNotifs.ClickedCh

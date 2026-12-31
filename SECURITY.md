@@ -1,85 +1,76 @@
-# Security Policy
+# Política de segurança
 
-## 🔐 Reporting Security Vulnerabilities
+<a name="-reporting-security-vulnerabilities"></a>
 
-If you discover a security vulnerability in **Whats4Linux**, please report it **privately and responsibly**.
+## Como relatar uma vulnerabilidade
 
-**Do NOT open a public GitHub issue** for security-related problems.
+Se você descobrir uma vulnerabilidade no **Whats4Linux**, faça o relato por um canal privado.
 
-### How to Report
+<a name="how-to-report"></a>
 
-Please report security issues by:
-- Opening a **private GitHub security advisory**, or
-- Contacting the maintainer directly (if contact information is provided in the repository)
+### Canais de relato
 
-When reporting, please include:
-- A clear description of the issue
-- Steps to reproduce (if applicable)
-- Potential impact
-- Any relevant logs, stack traces, or proof-of-concept details
+Abra um **aviso de segurança privado no GitHub** ou fale diretamente com o mantenedor, caso o repositório informe um contato. Mantenha o relato fora das issues públicas.
 
-We will acknowledge receipt of your report as soon as possible and work towards a fix.
+Inclua no relato:
 
----
+- Uma descrição clara do problema.
+- As etapas para reproduzi-lo, quando aplicável.
+- O impacto potencial.
+- Logs, rastreamentos de pilha ou detalhes da prova de conceito que ajudem a entender o problema.
 
-## ⏱️ Response Expectations
+Confirmaremos o recebimento assim que possível e trabalharemos na correção.
 
-- **Acknowledgement:** within a reasonable time
-- **Assessment:** severity and impact evaluation
-- **Fix:** coordinated patch or mitigation
-- **Disclosure:** public disclosure only after a fix is available
+<a name="-response-expectations"></a>
 
-We ask reporters to allow reasonable time for investigation and remediation before public disclosure.
+## Prazos e resposta
 
----
+Confirmamos o recebimento em prazo razoável, avaliamos a gravidade e o impacto e coordenamos a correção ou a mitigação. Pedimos que você dê tempo para investigar o relato e aguarde a disponibilidade de uma correção antes da divulgação pública.
 
-## 🧠 Security Scope
+<a name="-security-scope"></a>
 
-### In Scope
-- WhatsApp protocol handling via `whatsmeow`
-- Message synchronization and storage
-- Media handling and caching
-- IPC between frontend and backend
-- Authentication state handling
-- Local data storage and permissions
+## Escopo da política
 
-### Out of Scope
-- Vulnerabilities in WhatsApp or Meta infrastructure
-- Account bans or restrictions imposed by WhatsApp
-- Issues caused by modified or unofficial WhatsApp servers
-- Problems introduced by third-party forks or downstream builds
+<a name="in-scope"></a>
 
----
+### Dentro do escopo
 
-## 🔒 Data & Privacy Considerations
+- Integração com o protocolo do WhatsApp pela biblioteca `whatsmeow`.
+- Sincronização e armazenamento de mensagens.
+- Processamento e cache de mídias.
+- Comunicação entre processos da interface e do backend.
+- Gerenciamento do estado de autenticação.
+- Armazenamento e permissões de dados locais.
 
-- Whats4Linux does **not** collect analytics or telemetry
-- All user data is stored **locally**
-- Encryption and protocol handling rely on the upstream `whatsmeow` library
-- Sensitive information should never be logged or exposed
+<a name="out-of-scope"></a>
 
-Contributors must take care to:
-- Avoid logging message contents, keys, or identifiers unnecessarily
-- Avoid weakening cryptographic or protocol-related code
-- Follow the principle of least privilege
+### Fora do escopo
 
----
+- Vulnerabilidades na infraestrutura do WhatsApp ou da Meta.
+- Bloqueios ou restrições de contas impostos pelo WhatsApp.
+- Problemas causados por servidores do WhatsApp modificados ou não oficiais.
+- Problemas introduzidos por forks ou compilações distribuídas por terceiros.
 
-## 🛑 Known Limitations
+<a name="-data--privacy-considerations"></a>
 
-- Whats4Linux is an **unofficial client**
-- Use of unofficial clients may violate WhatsApp’s Terms of Service
-- Account restrictions or bans are possible and are outside the project’s control
+## Dados e privacidade
 
-Users are advised to use the software at their own discretion.
+O Whats4Linux guarda os dados do usuário **no computador** e não coleta dados de uso ou telemetria. A criptografia e o processamento do protocolo dependem da biblioteca `whatsmeow`.
 
----
+Quem contribui com o projeto deve:
 
-## 🤝 Responsible Disclosure
+- Evitar registrar ou expor informações sensíveis, incluindo conteúdo de mensagens, chaves ou identificadores.
+- Preservar as proteções criptográficas e do protocolo.
+- Seguir o princípio do menor privilégio.
 
-We value and encourage responsible disclosure.  
-Security researchers who follow this policy will be credited where appropriate (with their consent).
+<a name="-known-limitations"></a>
 
----
+## Limitações conhecidas
 
-Thank you for helping keep Whats4Linux secure.
+O Whats4Linux é um cliente **não oficial**. O uso de um cliente não oficial pode violar os Termos de Serviço do WhatsApp. Restrições e bloqueios de conta estão fora do controle do projeto. Use o software a seu critério.
+
+<a name="-responsible-disclosure"></a>
+
+## Divulgação responsável
+
+O projeto incentiva a divulgação responsável. Quando cabível, pesquisadores que seguirem esta política receberão crédito com o seu consentimento.

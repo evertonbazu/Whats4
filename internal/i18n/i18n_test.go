@@ -46,6 +46,26 @@ func TestTDefault(t *testing.T) {
 	}
 }
 
+func TestBrazilianPortuguese(t *testing.T) {
+	reset(t)
+	tag, ok := Resolve("Portuguese")
+	if !ok || tag != "pt-BR" {
+		t.Fatalf("Resolve(Portuguese) = %q, %t", tag, ok)
+	}
+	if err := SetLanguage(tag); err != nil {
+		t.Fatal(err)
+	}
+	if got := T("Settings"); got != "Configurações" {
+		t.Errorf("Settings = %q", got)
+	}
+	if got := fmt.Sprintf(N("%d new message", "%d new messages", 1), 1); got != "1 nova mensagem" {
+		t.Errorf("singular = %q", got)
+	}
+	if got := fmt.Sprintf(N("%d new message", "%d new messages", 2), 2); got != "2 novas mensagens" {
+		t.Errorf("plural = %q", got)
+	}
+}
+
 func TestRegisterSetLanguage(t *testing.T) {
 	reset(t)
 	Register("de", "Deutsch", map[string]string{
@@ -228,13 +248,12 @@ func TestResetRestoresRegistry(t *testing.T) {
 func TestNormalize(t *testing.T) {
 	reset(t)
 	Register("de", "Deutsch", nil)
-	Register("pt-BR", "Português (Brasil)", nil)
 	for in, want := range map[string]string{
 		// Codes, in any case, become the registered tag.
 		"en": "en", "EN": "en", " de ": "de", "pt-br": "pt-BR", "PT-BR": "pt-BR",
 		// Display names (each language's own, case-insensitive).
 		"English": "en", "english": "en", "ENGLISH ": "en", "Deutsch": "de", "deutsch": "de",
-		"português (brasil)": "pt-BR",
+		"português (brasil)": "pt-BR", "Português": "pt-BR", "Portuguese": "pt-BR", "pt": "pt-BR",
 		// The old React app's English names map to their codes even when
 		// no catalog is registered (yet).
 		"Spanish": "es", "french": "fr", "German": "de",
