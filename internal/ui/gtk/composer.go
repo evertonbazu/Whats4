@@ -54,6 +54,9 @@ type composer struct {
 	batch       *attachmentBatch // borrows the field and Send while open
 	popup       *mentionPopup
 	emojiPop    *emojiPopup
+	quickPop    *suggestPopup
+	quickQuery  string
+	quickClosed bool
 	preedit     bool
 	quiet       int // > 0 while the composer itself rewrites the buffer
 
@@ -211,12 +214,22 @@ func newComposer(c *Context) *composer {
 	k.emojiPop = newEmojiPopup(k.view)
 	k.emojiPop.onPick = k.insertEmoji
 	k.emojiPop.dismiss = k.dismissEmoji
+	k.quickPop = newSuggestPopup(k.view)
+	k.quickPop.dismiss = k.dismissQuickReplies
 	k.typing = newTypingNotifier(k.presenceFunc(), afterMain)
 
 	k.trackMentions()
 	k.buf.ConnectChanged(k.edited)
 	k.buf.NotifyProperty("cursor-position", k.updateMentions)
 	k.trackEmoji()
+	k.buf.NotifyProperty("cursor-position", func() {
+		if k.quiet == 0 && (k.quickPop.visible() || k.buf.StartIter().Char() == '/') {
+			k.refreshQuickReplies(k.displayText())
+		}
+	})
+	k.buf.ConnectAfter("undo", k.dismissQuickReplies)
+	k.buf.ConnectAfter("redo", k.dismissQuickReplies)
+	k.buf.ConnectPasteDone(func(*gdk.Clipboard) { k.dismissQuickReplies() })
 	k.view.ConnectPreeditChanged(func(s string) { k.preedit = s != "" })
 
 	keys := gtk.NewEventControllerKey()
@@ -239,7 +252,7 @@ func newComposer(c *Context) *composer {
 // key handles a key press in the text view; true consumes it.
 func (k *composer) key(keyval uint, state gdk.ModifierType) bool {
 	// An input method composing text needs the keys itself.
-	if !k.preedit && (k.popup.key(keyval, state) || k.emojiPop.key(keyval, state)) {
+	if !k.preedit && (k.quickPop.key(keyval, state) || k.popup.key(keyval, state) || k.emojiPop.key(keyval, state)) {
 		return true
 	}
 	if !isEnterKey(keyval) || !enterSends(state, k.preedit, k.enterIsSend()) {
@@ -250,11 +263,14 @@ func (k *composer) key(keyval uint, state gdk.ModifierType) bool {
 }
 
 // suggesting reports whether a suggestion list is shown (it takes Enter).
-func (k *composer) suggesting() bool { return k.popup.visible() || k.emojiPop.visible() }
+func (k *composer) suggesting() bool {
+	return k.quickPop.visible() || k.popup.visible() || k.emojiPop.visible()
+}
 
 func (k *composer) hideSuggestions() {
 	k.popup.hide()
 	k.emojiPop.hide()
+	k.quickPop.hide()
 }
 
 type mentionKey int
@@ -358,6 +374,7 @@ func (k *composer) setText(text string) {
 	k.quiet--
 	k.hideSuggestions()
 	k.dismissed, k.emojiClosed = -1, -1
+	k.quickClosed = false
 }
 
 // sync updates the placeholder and send button after an edit.
@@ -442,6 +459,7 @@ func (k *composer) edited() {
 	}
 	k.refreshMentions(t)
 	k.refreshEmoji()
+	k.refreshQuickReplies(t)
 }
 
 func (k *composer) submit() {

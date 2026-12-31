@@ -22,6 +22,8 @@ Os pacotes publicados ficam na página de [lançamentos](https://github.com/ever
 
 ### Busca e contas adicionais
 
+Para usar **mensagens rápidas**, digite `/` no campo da mensagem. A opção **Gerenciar mensagens rápidas** permite cadastrar um atalho. Digite `/atalho` para filtrar e use **Enter**, **Tab** ou clique no resultado para inserir o texto no rascunho.
+
 Dentro de uma conversa, pressione **Ctrl+F** para pesquisar no histórico local. Selecione um resultado para abrir a mensagem com as mensagens ao redor.
 
 Para usar mais de uma conta, abra **Contas**, dê um nome à nova conta e clique em **Adicionar conta**. Escaneie o QR Code em **Aparelhos conectados** no WhatsApp ou no WhatsApp Business. Cada conta abre em sua própria janela e pode ficar conectada junto das demais. O mesmo menu reabre as contas já adicionadas.

@@ -74,6 +74,11 @@ func SaveSettings(data map[string]any) error {
 			newData[notificationsKey] = cur
 		}
 	}
+	if _, ok := newData[quickRepliesKey]; !ok {
+		if cur, ok := settingsInstance.data[quickRepliesKey]; ok {
+			newData[quickRepliesKey] = cur
+		}
+	}
 	if err := settingsInstance.writeLocked(newData); err != nil {
 		return err
 	}
