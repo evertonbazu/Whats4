@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/evertonbazu/whats4/internal/model"
+	"github.com/evertonbazu/whats4/internal/view"
 	"github.com/skip2/go-qrcode"
 )
 
@@ -23,6 +24,8 @@ type request struct {
 	Text    string
 	File    string
 	Message string
+	Quoted  string
+	Emoji   string
 	Before  *model.Cursor
 }
 
@@ -42,15 +45,50 @@ type message struct {
 	Kind                           model.MessageKind
 	Status                         model.MessageStatus
 	Cursor                         model.Cursor
+	CanReply, CanReact             bool
+	Quote                          *quote
+	Reactions                      []reaction
+}
+
+type quote struct {
+	Text, FileName  string
+	Kind            model.MessageKind
+	FromMe, Missing bool
+}
+
+type reaction struct {
+	Emoji  string
+	FromMe bool
+}
+
+type messageTarget struct {
+	Chat, Message string
 }
 
 func displayMessage(m model.Message) message {
-	return message{
+	row := message{
 		ID: m.ID, Text: m.Text, SenderName: m.SenderName, FileName: m.FileName,
 		FromMe: m.FromMe, Deleted: m.Deleted, ViewOnce: m.ViewOnce,
 		At: m.At, AtUnix: m.At.Unix(), AtNanos: m.At.Nanosecond(), Kind: m.Kind,
 		Status: m.Status, Cursor: model.CursorOf(m),
+		CanReply:  !m.ViewOnce && view.CanReply(m, model.Chat{}, false),
+		CanReact:  view.CanReact(m, model.Chat{}, view.SendLockNone),
+		Reactions: make([]reaction, 0),
 	}
+	if m.Deleted || m.Kind == model.KindDeleted {
+		return row
+	}
+	if m.Quote != nil {
+		row.Quote = &quote{m.Quote.Text, m.Quote.FileName, m.Quote.Kind, m.Quote.FromMe, m.Quote.Missing}
+	} else if m.ReplyToID != "" {
+		row.Quote = &quote{Missing: true}
+	}
+	if m.Reactions != nil {
+		for _, r := range m.Reactions.Items {
+			row.Reactions = append(row.Reactions, reaction{Emoji: r.Emoji, FromMe: r.FromMe})
+		}
+	}
+	return row
 }
 
 func dispatch(ctx context.Context, b model.Backend, q request) (any, error) {
@@ -72,8 +110,37 @@ func dispatch(ctx context.Context, b model.Backend, q request) (any, error) {
 		}
 		return rows, nil
 	case "send":
+		if q.Quoted != "" {
+			actions, ok := b.(model.MessageActions)
+			if !ok {
+				return nil, model.ErrUnsupported
+			}
+			m, err := actions.SendTextWith(ctx, q.Chat, q.Text, model.SendOptions{QuotedID: q.Quoted})
+			return displayMessage(m), err
+		}
 		m, err := b.SendText(ctx, q.Chat, q.Text)
 		return displayMessage(m), err
+	case "react":
+		actions, ok := b.(model.MessageActions)
+		if !ok {
+			return nil, model.ErrUnsupported
+		}
+		return nil, actions.React(ctx, q.Chat, q.Message, q.Emoji)
+	case "message":
+		window, ok := b.(model.MessageWindower)
+		if !ok {
+			return nil, model.ErrUnsupported
+		}
+		rows, _, _, err := window.MessagesAround(ctx, q.Chat, q.Message, 1)
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			if row.ID == q.Message {
+				return displayMessage(row), nil
+			}
+		}
+		return nil, model.ErrNotFound
 	case "send_document", "save_media":
 		m, ok := b.(model.MediaService)
 		if !ok {
@@ -81,7 +148,7 @@ func dispatch(ctx context.Context, b model.Backend, q request) (any, error) {
 		}
 		switch q.Method {
 		case "send_document":
-			row, err := m.SendMedia(ctx, q.Chat, model.Attachment{Kind: model.KindDocument, Path: q.File}, model.SendOptions{})
+			row, err := m.SendMedia(ctx, q.Chat, model.Attachment{Kind: model.KindDocument, Path: q.File}, model.SendOptions{QuotedID: q.Quoted})
 			return displayMessage(row), err
 		default:
 			return nil, m.SaveMediaAs(ctx, q.Chat, q.Message, q.File)
@@ -113,6 +180,10 @@ func project(ev model.Event) response {
 		return response{Event: "messages", Data: chat}
 	case model.EventHistorySync:
 		return response{Event: "chats"}
+	case model.EventReaction:
+		if len(ev.MessageIDs) != 0 {
+			return response{Event: "reaction", Data: messageTarget{Chat: ev.ChatID, Message: ev.MessageIDs[0]}}
+		}
 	}
 	return response{}
 }
@@ -128,7 +199,7 @@ func Serve(ctx context.Context, b model.Backend, in io.Reader, out io.Writer) er
 		defer writer.Unlock()
 		return encoder.Encode(r)
 	}
-	if err := send(response{Event: "ready", Data: 1}); err != nil {
+	if err := send(response{Event: "ready", Data: 2}); err != nil {
 		cancel()
 		return err
 	}

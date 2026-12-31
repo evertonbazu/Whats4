@@ -17,6 +17,8 @@ row.chat:hover, row.chat.current { background: #e3f1ea; }
 .chat-header, .composer { background: #fff; padding: 12px 15px; border-bottom: 1px solid #dbe6df; }
 .bubble { background: #fff; border-radius: 12px; padding: 9px 13px; }
 .bubble.mine { background: #d8f1df; }
+.quote-preview, .quote-bar { border-left: 3px solid #17825f; padding: 5px 9px; }
+.quote-bar { background: #d5ebe0; }
 .notice { color: #5b3325; background: #fff0d9; padding: 8px 12px; }
 .login { background: #fff; border-radius: 20px; padding: 30px 38px; }
 .dark { background: #12221f; color: #e7f2ed; }
@@ -26,4 +28,5 @@ row.chat:hover, row.chat.current { background: #e3f1ea; }
 .dark row.chat:hover, .dark row.chat.current { background: #294338; }
 .dark .bubble { background: #263b33; }
 .dark .bubble.mine { background: #25503d; }
+.dark .quote-bar { background: #263b33; }
 .dark .preview, .dark .date { color: #a9beb4; }

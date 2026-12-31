@@ -22,7 +22,7 @@ Os pacotes publicados ficam na página de [lançamentos](https://github.com/ever
 
 ### Prévia da interface Rust
 
-Nos pacotes que incluem `Whats4UI.exe`, abra **Whats4 (Rust)** pelo Menu Iniciar ou execute `Whats4.exe --rust-ui`. A prévia está em português e inclui pareamento por QR Code, busca de conversas, histórico, envio de texto e documentos e salvamento de anexos. Ela usa a mesma sessão local. Feche a outra janela do Whats4 antes de abrir a prévia com sua conta.
+Nos pacotes que incluem `Whats4UI.exe`, abra **Whats4 (Rust)** pelo Menu Iniciar ou execute `Whats4.exe --rust-ui`. A prévia está em português e inclui pareamento por QR Code, busca de conversas, histórico, envio de texto e documentos, respostas com citação, reações e salvamento de anexos. Ela usa a mesma sessão local. Feche a outra janela do Whats4 antes de abrir a prévia com sua conta.
 
 Para testar com dados simulados, execute `Whats4.exe --rust-ui --fake default`. Chamadas, status, enquetes, administração de grupos e configurações completas continuam disponíveis na interface padrão.
 
@@ -32,7 +32,7 @@ Para testar com dados simulados, execute `Whats4.exe --rust-ui --fake default`. 
 2. No WhatsApp do celular, abra **Aparelhos conectados → Conectar um aparelho**.
 3. Escaneie o código QR mostrado pelo Whats4.
 
-Para usar a interface em **Português (Brasil)**, abra **Settings → General → Language**, selecione o idioma e reinicie o aplicativo.
+**Português (Brasil)** é o idioma padrão. A interface clássica preserva a preferência dos perfis existentes e permite alterá-la em **Configurações → Geral → Idioma**. A escolha é aplicada ao reiniciar o aplicativo.
 
 ### Testar sem conectar uma conta
 

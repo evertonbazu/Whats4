@@ -109,8 +109,12 @@ func loadSavedSettings(b model.Backend) *model.Settings {
 	}
 	// A code or a display name (the old app saved "English"); a language
 	// without a catalog keeps the default with one warning.
+	if s.Language == "" {
+		s.Language = model.DefaultLanguage
+	}
 	tag, ok := i18n.Resolve(s.Language)
 	if !ok {
+		tag = model.DefaultLanguage
 		log.Printf("gtkui: language %.40q is not available, using %s", s.Language, tag)
 	}
 	s.Language = tag
@@ -246,7 +250,9 @@ func RunOpen(open func() (model.Backend, error), opts Options) int {
 		log.Printf("gtkui: nil backend")
 		return 2
 	}
-	opts.prefs = loadSavedSettings(b)
+	if opts.prefs = loadSavedSettings(b); opts.prefs == nil {
+		_ = i18n.SetLanguage(model.DefaultLanguage)
+	}
 
 	exit := 0
 	var u *ui

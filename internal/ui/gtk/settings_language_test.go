@@ -25,7 +25,7 @@ func langTestLog(t *testing.T) *bytes.Buffer {
 
 // TestLoadSavedSettingsLanguage: the saved language is a code or a
 // display name (the old app saved "English"); English never logs, an
-// unknown value keeps English with one warning.
+// unknown value falls back to Brazilian Portuguese with one warning.
 func TestLoadSavedSettingsLanguage(t *testing.T) {
 	langTestCatalog.Do(func() { i18n.Register("x-langtest", "Langtest Name", map[string]string{}) })
 	prev := i18n.Current()
@@ -51,7 +51,7 @@ func TestLoadSavedSettingsLanguage(t *testing.T) {
 			t.Errorf("%q: prefs language %q; want the code", lang, got.Language)
 		}
 	}
-	for _, lang := range []string{"pt-BR", "pt", "Portuguese", "Português (Brasil)"} {
+	for _, lang := range []string{"", "pt-BR", "pt", "Portuguese", "Português (Brasil)"} {
 		got, logged := load(lang)
 		if got == nil || logged != "" || i18n.Current() != "pt-BR" || got.Language != "pt-BR" {
 			t.Errorf("%q: current %q, prefs %+v, logged %q", lang, i18n.Current(), got, logged)
@@ -63,9 +63,9 @@ func TestLoadSavedSettingsLanguage(t *testing.T) {
 			t.Errorf("%q: current %q, logged %q", lang, i18n.Current(), logged)
 		}
 	}
-	// Unknown: English stays, one warning, the prefs carry the default.
+	// Unknown: one warning, the prefs carry the default.
 	got, logged := load("Klingon")
-	if got == nil || i18n.Current() != "en" || got.Language != "en" {
+	if got == nil || i18n.Current() != "pt-BR" || got.Language != "pt-BR" {
 		t.Fatalf("unknown: current %q prefs %+v", i18n.Current(), got)
 	}
 	if n := strings.Count(logged, "\n"); n != 1 || !strings.Contains(logged, "Klingon") || strings.Contains(logged, "unknown language: ") {

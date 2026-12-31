@@ -41,6 +41,6 @@ go test ./internal/imaging ./internal/fileopen
 
 Em uma sessão gráfica do Windows, rode `scripts/test-windows.ps1` no PowerShell para testar a janela, a bandeja, o seletor de arquivos e a reprodução de mídia no pacote portátil.
 
-Use `build/bin/Whats4/bin/Whats4.exe --rust-ui --fake default` para testar a prévia sem vincular uma conta. O teste automatizado do protocolo roda `Whats4UI.exe --fake default --probe` e verifica a autenticação simulada, a lista de conversas, o histórico e o envio de texto.
+Use `build/bin/Whats4/bin/Whats4.exe --rust-ui --fake default` para testar a prévia sem vincular uma conta. O teste automatizado do protocolo roda `Whats4UI.exe --fake default --probe` e verifica a autenticação simulada, a lista de conversas, o histórico, o envio de texto, a resposta com citação e a inclusão, troca e remoção de reações.
 
 Mantenha os commits focados e explique como validou a mudança. Envie relatos de segurança em privado, conforme a [política de segurança](SECURITY.md).

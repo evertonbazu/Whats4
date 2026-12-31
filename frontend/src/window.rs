@@ -1,6 +1,6 @@
 use crate::{
     Options,
-    bridge::{Bridge, Envelope},
+    bridge::{Bridge, Envelope, PROTOCOL_VERSION},
 };
 use base64::Engine;
 use gtk::{glib, prelude::*};
@@ -23,6 +23,30 @@ struct Chat {
     last_message: String,
     unread: i32,
     archived: bool,
+    is_parent: bool,
+}
+
+impl Chat {
+    fn interactive(&self) -> bool {
+        self.kind <= 1 && !self.is_parent
+    }
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+struct Quote {
+    text: String,
+    file_name: String,
+    kind: i32,
+    from_me: bool,
+    missing: bool,
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+struct Reaction {
+    emoji: String,
+    from_me: bool,
 }
 
 #[derive(Clone, Deserialize)]
@@ -42,14 +66,33 @@ struct Message {
     status: i32,
     cursor: Value,
     view_once: bool,
+    quote: Option<Quote>,
+    reactions: Vec<Reaction>,
+    can_reply: bool,
+    can_react: bool,
 }
 
 enum Reply {
     Login,
     Logout,
     Chats,
-    History { chat: String, older: bool },
-    Send { chat: String, draft: Option<String> },
+    History {
+        chat: String,
+        older: bool,
+    },
+    Send {
+        chat: String,
+        draft: Option<String>,
+        quoted: Option<String>,
+    },
+    React {
+        chat: String,
+        message: String,
+    },
+    RefreshMessage {
+        chat: String,
+        message: String,
+    },
     Save,
 }
 
@@ -73,16 +116,21 @@ struct Ui {
     entry: gtk::Entry,
     send: gtk::Button,
     attach: gtk::Button,
+    quote_bar: gtk::Box,
+    quote_label: gtk::Label,
+    quote_cancel: gtk::Button,
     chats: RefCell<Vec<Chat>>,
     selected: RefCell<Option<Chat>>,
     requested_chat: RefCell<String>,
     messages: RefCell<Vec<Message>>,
     drafts: RefCell<HashMap<String, String>>,
+    quotes: RefCell<HashMap<String, (String, String)>>,
     has_older: Cell<bool>,
     online: Cell<bool>,
     simulation_online: bool,
     chats_dirty: Cell<bool>,
     history_dirty: Cell<bool>,
+    reaction_updates: RefCell<std::collections::HashSet<String>>,
 }
 
 fn label(text: &str, class: &str) -> gtk::Label {
@@ -96,6 +144,26 @@ fn label(text: &str, class: &str) -> gtk::Label {
 
 fn button(text: &str) -> gtk::Button {
     gtk::Button::with_label(text)
+}
+
+fn message_text<'a>(text: &'a str, file: &'a str, kind: i32) -> &'a str {
+    if !text.is_empty() {
+        return text;
+    }
+    if !file.is_empty() {
+        return file;
+    }
+    match kind {
+        1 => "Imagem",
+        2 => "Vídeo",
+        3 => "Áudio",
+        4 => "Documento",
+        5 => "Figurinha",
+        6 => "Enquete",
+        7 => "Localização",
+        8 => "Contato",
+        _ => "Mensagem",
+    }
 }
 
 fn section(orientation: gtk::Orientation, spacing: i32, class: &str) -> gtk::Box {
@@ -227,6 +295,15 @@ pub(super) fn open(app: &gtk::Application, backend: Bridge, opts: &Options) {
     scroll.add_css_class("timeline");
     conversation.append(&scroll);
 
+    let quote_bar = section(Horizontal, 8, "quote-bar");
+    let quote_label = label("", "preview");
+    quote_label.set_hexpand(true);
+    quote_label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    quote_bar.append(&quote_label);
+    let quote_cancel = button("Cancelar citação");
+    quote_bar.append(&quote_cancel);
+    conversation.append(&quote_bar);
+
     let composer = section(Horizontal, 8, "composer");
     let attach = button("Anexar");
     composer.append(&attach);
@@ -259,6 +336,9 @@ pub(super) fn open(app: &gtk::Application, backend: Bridge, opts: &Options) {
         entry,
         send,
         attach,
+        quote_bar,
+        quote_label,
+        quote_cancel,
         serial: Cell::new(0),
         pending: RefCell::default(),
         chats: RefCell::default(),
@@ -266,6 +346,7 @@ pub(super) fn open(app: &gtk::Application, backend: Bridge, opts: &Options) {
         requested_chat: RefCell::new(opts.selected.clone()),
         messages: RefCell::default(),
         drafts: RefCell::default(),
+        quotes: RefCell::default(),
         has_older: Cell::new(false),
         online: Cell::new(false),
         simulation_online: opts
@@ -274,6 +355,7 @@ pub(super) fn open(app: &gtk::Application, backend: Bridge, opts: &Options) {
             .any(|pair| pair[0] == "--fake" && pair[1] != "offline"),
         chats_dirty: Cell::new(false),
         history_dirty: Cell::new(false),
+        reaction_updates: RefCell::default(),
     });
     ui.connect();
     ui.update_controls();
@@ -308,6 +390,7 @@ pub(super) fn open(app: &gtk::Application, backend: Bridge, opts: &Options) {
         if receiver.history_dirty.replace(false) {
             receiver.fetch_history(false);
         }
+        receiver.refresh_reactions();
         glib::ControlFlow::Continue
     });
     ui.window.present();
@@ -315,6 +398,16 @@ pub(super) fn open(app: &gtk::Application, backend: Bridge, opts: &Options) {
 
 impl Ui {
     fn connect(self: &Rc<Self>) {
+        let weak = Rc::downgrade(self);
+        self.quote_cancel.connect_clicked(move |_| {
+            if let Some(ui) = weak.upgrade() {
+                if let Some(chat) = ui.selected.borrow().as_ref() {
+                    ui.quotes.borrow_mut().remove(&chat.id);
+                }
+                ui.update_controls();
+                ui.entry.grab_focus();
+            }
+        });
         let weak = Rc::downgrade(self);
         self.search.connect_search_changed(move |_| {
             if let Some(ui) = weak.upgrade() {
@@ -449,7 +542,7 @@ impl Ui {
             return;
         }
         match event.as_str() {
-            "ready" if data == 1 => self.start_login(),
+            "ready" if data == PROTOCOL_VERSION => self.start_login(),
             "ready" => self.show_notice("A interface e o serviço local têm versões incompatíveis."),
             "qr" => {
                 if let Some(bytes) = data
@@ -481,6 +574,8 @@ impl Ui {
                     self.chats.borrow_mut().clear();
                     self.messages.borrow_mut().clear();
                     self.drafts.borrow_mut().clear();
+                    self.quotes.borrow_mut().clear();
+                    self.reaction_updates.borrow_mut().clear();
                     self.selected.borrow_mut().take();
                     self.entry.set_text("");
                     self.title.set_text("Selecione uma conversa");
@@ -510,6 +605,17 @@ impl Ui {
                     self.history_dirty.set(true);
                 }
             }
+            "reaction" => {
+                if let (Some(chat), Some(message)) =
+                    (data["Chat"].as_str(), data["Message"].as_str())
+                    && self.is_selected(chat)
+                    && self.messages.borrow().iter().any(|row| row.id == message)
+                {
+                    self.reaction_updates
+                        .borrow_mut()
+                        .insert(message.to_owned());
+                }
+            }
             _ => {}
         }
         self.update_controls();
@@ -530,6 +636,10 @@ impl Ui {
                 Reply::History { .. } => "Não foi possível carregar o histórico.",
                 Reply::Chats => "Não foi possível carregar as conversas.",
                 Reply::Save => "Não foi possível salvar o arquivo.",
+                Reply::React { .. } => {
+                    "Não foi possível confirmar a reação. Confira a mensagem antes de tentar novamente."
+                }
+                Reply::RefreshMessage { .. } => return,
                 _ => error,
             };
             self.show_notice(detail);
@@ -592,23 +702,55 @@ impl Ui {
                 }
                 self.render_history(older, initial);
             }
-            Reply::Send { chat, draft } => {
+            Reply::Send {
+                chat,
+                draft,
+                quoted,
+            } => {
                 let failed = data["Status"].as_i64().is_some_and(|status| status >= 5);
                 if failed {
                     self.show_notice("Não foi possível confirmar o envio. Confira a conversa antes de tentar novamente.");
-                } else if let Some(draft) = draft {
-                    if self.is_selected(&chat) && self.entry.text() == draft {
-                        self.entry.set_text("");
+                } else {
+                    if let Some(draft) = draft {
+                        if self.is_selected(&chat) && self.entry.text() == draft {
+                            self.entry.set_text("");
+                        }
+                        let mut drafts = self.drafts.borrow_mut();
+                        if drafts.get(&chat) == Some(&draft) {
+                            drafts.remove(&chat);
+                        }
                     }
-                    let mut drafts = self.drafts.borrow_mut();
-                    if drafts.get(&chat) == Some(&draft) {
-                        drafts.remove(&chat);
+                    let mut quotes = self.quotes.borrow_mut();
+                    if quotes
+                        .get(&chat)
+                        .is_some_and(|(id, _)| Some(id) == quoted.as_ref())
+                    {
+                        quotes.remove(&chat);
                     }
                 }
                 if self.is_selected(&chat) {
                     self.history_dirty.set(true);
                 }
                 self.chats_dirty.set(true);
+            }
+            Reply::RefreshMessage { chat, message } if self.is_selected(&chat) => {
+                let Ok(updated) = serde_json::from_value::<Message>(data) else {
+                    return;
+                };
+                if updated.id == message {
+                    let changed = {
+                        let mut rows = self.messages.borrow_mut();
+                        if let Some(row) = rows.iter_mut().find(|row| row.id == message) {
+                            row.reactions = updated.reactions;
+                            true
+                        } else {
+                            false
+                        }
+                    };
+                    if changed {
+                        self.render_history(false, false);
+                    }
+                }
             }
             Reply::Save => self.show_notice("Arquivo salvo."),
             _ => {}
@@ -647,13 +789,24 @@ impl Ui {
         let selected = self.selected.borrow();
         let can_compose = selected
             .as_ref()
-            .is_some_and(|chat| chat.kind <= 1 && !self.busy_send(&chat.id))
+            .is_some_and(|chat| chat.interactive() && !self.busy_send(&chat.id))
             && self.online.get()
             && !pending_logout;
         self.entry.set_sensitive(can_compose);
         self.send
             .set_sensitive(can_compose && !self.entry.text().trim().is_empty());
         self.attach.set_sensitive(can_compose);
+        let quotes = self.quotes.borrow();
+        let quoted = selected.as_ref().and_then(|chat| quotes.get(&chat.id));
+        self.quote_bar.set_visible(quoted.is_some());
+        if let Some((_, preview)) = quoted {
+            self.quote_label.set_text(preview);
+        }
+        self.quote_cancel.set_sensitive(
+            selected
+                .as_ref()
+                .is_some_and(|chat| !self.busy_send(&chat.id)),
+        );
         self.older.set_visible(self.has_older.get());
         self.older.set_sensitive(
             selected
@@ -733,6 +886,7 @@ impl Ui {
         }
         self.entry.set_text(&draft);
         self.messages.borrow_mut().clear();
+        self.reaction_updates.borrow_mut().clear();
         self.has_older.set(false);
         self.show_notice("");
         self.render_chats();
@@ -781,6 +935,7 @@ impl Ui {
             self.timeline.remove(&row);
         }
         let messages = self.messages.borrow();
+        let selected = self.selected.borrow().clone();
         for message in messages.iter() {
             let bubble = section(gtk::Orientation::Vertical, 4, "bubble");
             bubble.set_halign(if message.from_me {
@@ -794,26 +949,31 @@ impl Ui {
             if !message.from_me && !message.sender_name.is_empty() {
                 bubble.append(&label(&message.sender_name, "name"));
             }
+            if let Some(quote) = &message.quote {
+                let text = if quote.missing {
+                    "Mensagem citada indisponível".to_owned()
+                } else {
+                    let who = if quote.from_me {
+                        "Você"
+                    } else {
+                        "Mensagem citada"
+                    };
+                    format!(
+                        "{who}: {}",
+                        message_text(&quote.text, &quote.file_name, quote.kind)
+                    )
+                };
+                let quoted = label(&text, "quote-preview");
+                quoted.set_max_width_chars(42);
+                quoted.set_ellipsize(gtk::pango::EllipsizeMode::End);
+                bubble.append(&quoted);
+            }
             let text = if message.deleted {
                 "Mensagem apagada"
             } else if message.view_once {
                 "Mídia de visualização única"
-            } else if !message.text.is_empty() {
-                &message.text
-            } else if !message.file_name.is_empty() {
-                &message.file_name
             } else {
-                match message.kind {
-                    1 => "Imagem",
-                    2 => "Vídeo",
-                    3 => "Áudio",
-                    4 => "Documento",
-                    5 => "Figurinha",
-                    6 => "Enquete",
-                    7 => "Localização",
-                    8 => "Contato",
-                    _ => "Mensagem",
-                }
+                message_text(&message.text, &message.file_name, message.kind)
             };
             let body = label(text, "");
             body.set_wrap(true);
@@ -840,21 +1000,8 @@ impl Ui {
                 ""
             };
             bubble.append(&label(&format!("{at}{state}"), "date"));
-            if !message.deleted
-                && !message.view_once
-                && (1..=5).contains(&message.kind)
-                && let Some(chat) = self.selected.borrow().as_ref()
-            {
-                let save = button("Salvar arquivo");
-                let weak = Rc::downgrade(self);
-                let chat = chat.id.clone();
-                let message = message.clone();
-                save.connect_clicked(move |_| {
-                    if let Some(ui) = weak.upgrade() {
-                        ui.save_attachment(&chat, &message);
-                    }
-                });
-                bubble.append(&save);
+            if let Some(chat) = &selected {
+                self.append_actions(&bubble, chat, message);
             }
             self.timeline.append(&bubble);
         }
@@ -873,6 +1020,182 @@ impl Ui {
         });
     }
 
+    fn append_actions(self: &Rc<Self>, bubble: &gtk::Box, chat: &Chat, message: &Message) {
+        if message.deleted {
+            return;
+        }
+        let mut counts: Vec<(&str, usize)> = Vec::new();
+        for reaction in &message.reactions {
+            if let Some((_, count)) = counts
+                .iter_mut()
+                .find(|(emoji, _)| *emoji == reaction.emoji)
+            {
+                *count += 1;
+            } else {
+                counts.push((&reaction.emoji, 1));
+            }
+        }
+        if !counts.is_empty() {
+            let summary = counts
+                .iter()
+                .map(|(emoji, count)| format!("{emoji} {count}"))
+                .collect::<Vec<_>>()
+                .join("   ");
+            let reactions = label(&summary, "preview");
+            reactions.set_max_width_chars(40);
+            reactions.set_wrap(true);
+            bubble.append(&reactions);
+        }
+        let actions = section(gtk::Orientation::Horizontal, 4, "");
+        if chat.interactive() && message.can_reply {
+            let reply = button("Responder");
+            reply.add_css_class("flat");
+            let weak = Rc::downgrade(self);
+            let (chat, id) = (chat.id.clone(), message.id.clone());
+            let snippet = message_text(&message.text, &message.file_name, message.kind)
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ");
+            let preview = if message.from_me {
+                format!("Respondendo à sua mensagem · {snippet}")
+            } else if message.sender_name.is_empty() {
+                format!("Respondendo à mensagem · {snippet}")
+            } else {
+                format!("Respondendo a {} · {snippet}", message.sender_name)
+            };
+            reply.connect_clicked(move |_| {
+                if let Some(ui) = weak.upgrade()
+                    && ui.is_selected(&chat)
+                    && ui.entry.is_sensitive()
+                {
+                    ui.quotes
+                        .borrow_mut()
+                        .insert(chat.clone(), (id.clone(), preview.clone()));
+                    ui.update_controls();
+                    ui.entry.grab_focus();
+                }
+            });
+            actions.append(&reply);
+        }
+        if chat.interactive() && message.can_react {
+            actions.append(&self.reaction_menu(&chat.id, message));
+        }
+        if !message.view_once && (1..=5).contains(&message.kind) {
+            let save = button("Salvar arquivo");
+            save.add_css_class("flat");
+            let weak = Rc::downgrade(self);
+            let chat = chat.id.clone();
+            let message = message.clone();
+            save.connect_clicked(move |_| {
+                if let Some(ui) = weak.upgrade() {
+                    ui.save_attachment(&chat, &message);
+                }
+            });
+            actions.append(&save);
+        }
+        if actions.first_child().is_some() {
+            bubble.append(&actions);
+        }
+    }
+
+    fn reaction_menu(self: &Rc<Self>, chat: &str, message: &Message) -> gtk::MenuButton {
+        let menu = gtk::MenuButton::new();
+        menu.set_label("Reagir");
+        menu.add_css_class("flat");
+        let popover = gtk::Popover::new();
+        let options = section(gtk::Orientation::Vertical, 4, "");
+        let emoji_row = section(gtk::Orientation::Horizontal, 2, "");
+        options.append(&emoji_row);
+        let own = message.reactions.iter().find(|item| item.from_me);
+        for (emoji, title) in [
+            ("👍", "Gostei"),
+            ("❤️", "Amei"),
+            ("😂", "Risada"),
+            ("😮", "Surpresa"),
+            ("😢", "Tristeza"),
+            ("🙏", "Obrigado"),
+            ("", "Remover reação"),
+        ] {
+            if emoji.is_empty() && own.is_none() {
+                continue;
+            }
+            let choice = button(if emoji.is_empty() { title } else { emoji });
+            choice.set_tooltip_text(Some(title));
+            if own.is_some_and(|item| item.emoji == emoji) {
+                choice.add_css_class("suggested-action");
+            }
+            let weak = Rc::downgrade(self);
+            let (chat, id) = (chat.to_owned(), message.id.clone());
+            let popup = popover.downgrade();
+            choice.connect_clicked(move |_| {
+                if let Some(popup) = popup.upgrade() {
+                    popup.popdown();
+                }
+                if let Some(ui) = weak.upgrade() {
+                    ui.react(&chat, &id, emoji);
+                }
+            });
+            if emoji.is_empty() {
+                options.append(&choice);
+            } else {
+                emoji_row.append(&choice);
+            }
+        }
+        popover.set_child(Some(&options));
+        menu.set_popover(Some(&popover));
+        menu
+    }
+
+    fn react(&self, chat: &str, message: &str, emoji: &str) {
+        if !self.is_selected(chat) {
+            return;
+        }
+        if !self.online.get() {
+            self.show_notice("Conecte-se para reagir à mensagem.");
+            return;
+        }
+        if self.pending.borrow().values().any(|p| {
+            matches!(p,
+            Reply::React { chat: pending_chat, message: pending_message }
+                if pending_chat == chat && pending_message == message)
+        }) {
+            return;
+        }
+        self.show_notice("");
+        self.request(
+            Reply::React {
+                chat: chat.to_owned(),
+                message: message.to_owned(),
+            },
+            "react",
+            json!({ "chat": chat, "message": message, "emoji": emoji }),
+        );
+    }
+
+    fn refresh_reactions(&self) {
+        let Some(chat) = self.selected.borrow().clone() else {
+            return;
+        };
+        let updates = self.reaction_updates.borrow();
+        let pending = self.pending.borrow();
+        let next = updates.iter().find(|id| !pending.values().any(|reply|
+            matches!(reply, Reply::RefreshMessage { chat: target, message } if target == &chat.id && message == *id)
+        )).cloned();
+        drop(pending);
+        drop(updates);
+        if let Some(message) = next {
+            self.reaction_updates.borrow_mut().remove(&message);
+            self.request(
+                Reply::RefreshMessage {
+                    chat: chat.id.clone(),
+                    message: message.clone(),
+                },
+                "message",
+                json!({ "chat": chat.id, "message": message }),
+            );
+        }
+    }
+
     fn send_text(&self) {
         if !self.send.is_sensitive() {
             return;
@@ -881,14 +1204,16 @@ impl Ui {
             return;
         };
         let draft = self.entry.text().to_string();
+        let quoted = self.quotes.borrow().get(&chat.id).map(|(id, _)| id.clone());
         self.show_notice("");
         self.request(
             Reply::Send {
                 chat: chat.id.clone(),
                 draft: Some(draft.clone()),
+                quoted: quoted.clone(),
             },
             "send",
-            json!({ "chat": chat.id, "text": draft.trim() }),
+            json!({ "chat": chat.id, "text": draft.trim(), "quoted": quoted }),
         );
     }
 
@@ -919,13 +1244,15 @@ impl Ui {
                     return;
                 }
                 ui.show_notice("");
+                let quoted = ui.quotes.borrow().get(&chat.id).map(|(id, _)| id.clone());
                 ui.request(
                     Reply::Send {
                         chat: chat.id.clone(),
                         draft: None,
+                        quoted: quoted.clone(),
                     },
                     "send_document",
-                    json!({ "chat": chat.id, "file": path }),
+                    json!({ "chat": chat.id, "file": path, "quoted": quoted }),
                 );
             },
         );

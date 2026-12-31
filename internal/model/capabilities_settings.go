@@ -55,9 +55,11 @@ const (
 	maxThemeGroups  = 64
 	maxThemeLabels  = 64 // per group
 	maxThemeKeyLen  = 64 // bytes of a group or label name
-	defaultLanguage = "en"
 	defaultRenderer = "auto"
 )
+
+// DefaultLanguage is used for profiles without a saved language.
+const DefaultLanguage = "pt-BR"
 
 // DefaultSettings returns the defaults: the React app's saved defaults,
 // except Theme "system" (follow the desktop), EnterIsSend true (React saved
@@ -76,7 +78,7 @@ func DefaultSettings() Settings {
 		IncomingCallSounds:        true,
 		IncomingSounds:            true,
 		OutgoingSounds:            true,
-		Language:                  defaultLanguage,
+		Language:                  DefaultLanguage,
 		FontScale:                 100,
 		SpellCheck:                true,
 		ReplaceTextWithEmojis:     true,

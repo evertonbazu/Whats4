@@ -8,6 +8,8 @@ use std::{
     thread,
 };
 
+pub const PROTOCOL_VERSION: u64 = 2;
+
 #[derive(Debug, Deserialize)]
 pub struct Envelope {
     #[serde(default)]
@@ -89,7 +91,7 @@ pub fn probe(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
             .ok_or("O serviço encerrou antes da resposta.")?)
     };
     let ready = receive()?;
-    if ready.event != "ready" || ready.data != 1 {
+    if ready.event != "ready" || ready.data != PROTOCOL_VERSION {
         return Err("O serviço iniciou com uma versão de protocolo incompatível.".into());
     }
     let response = |id| -> Result<Value, Box<dyn std::error::Error>> {
@@ -123,8 +125,44 @@ pub fn probe(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
         "send",
         json!({"chat": chat, "text": "Verificação da interface Rust"}),
     )?;
-    if response(4)?["Text"] != "Verificação da interface Rust" {
+    let sent = response(4)?;
+    if sent["Text"] != "Verificação da interface Rust" {
         return Err("O envio simulado não retornou a mensagem.".into());
+    }
+    let target = sent["ID"].as_str().ok_or("Mensagem enviada sem ID.")?;
+    bridge.request(
+        5,
+        "send",
+        json!({"chat": chat, "text": "Resposta simulada", "quoted": target}),
+    )?;
+    let reply = response(5)?;
+    if reply["Quote"]["Text"] != sent["Text"] || reply["Text"] != "Resposta simulada" {
+        return Err("A resposta não contém a citação esperada.".into());
+    }
+    for (number, emoji) in [(6, "👍"), (8, "❤️"), (10, "")] {
+        bridge.request(
+            number,
+            "react",
+            json!({"chat": chat, "message": target, "emoji": emoji}),
+        )?;
+        response(number)?;
+        bridge.request(
+            number + 1,
+            "message",
+            json!({"chat": chat, "message": target}),
+        )?;
+        let message = response(number + 1)?;
+        if message["ID"] != target {
+            return Err("A mensagem atualizada não corresponde à reação.".into());
+        }
+        let mine = message["Reactions"]
+            .as_array()
+            .and_then(|items| items.iter().find(|item| item["FromMe"] == true))
+            .and_then(|item| item["Emoji"].as_str())
+            .unwrap_or_default();
+        if mine != emoji {
+            return Err("A reação simulada não foi atualizada no histórico.".into());
+        }
     }
     Ok(())
 }
