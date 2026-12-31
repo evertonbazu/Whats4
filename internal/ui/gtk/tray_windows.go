@@ -56,7 +56,7 @@ static void whats4_tray_free(W4LTray *t) {
  g_free(t);
 }
 
-static W4LTray *whats4_tray_new(uintptr_t app, const WCHAR *show, const WCHAR *hide, const WCHAR *quit) {
+static W4LTray *whats4_tray_new(uintptr_t app, const WCHAR *show, const WCHAR *hide, const WCHAR *quit, const WCHAR *tip) {
  HINSTANCE instance=GetModuleHandleW(NULL);
  WNDCLASSW cls={0};
  cls.hInstance=instance;
@@ -78,7 +78,7 @@ static W4LTray *whats4_tray_new(uintptr_t app, const WCHAR *show, const WCHAR *h
  t->icon.hIcon=LoadImageW(instance,MAKEINTRESOURCEW(1),IMAGE_ICON,
      GetSystemMetrics(SM_CXSMICON),GetSystemMetrics(SM_CYSMICON),LR_SHARED);
  if(!t->icon.hIcon) goto fail;
- lstrcpyW(t->icon.szTip,L"Whats4");
+ lstrcpynW(t->icon.szTip,tip,ARRAYSIZE(t->icon.szTip));
  t->icon.hWnd=CreateWindowExW(WS_EX_TOOLWINDOW,cls.lpszClassName,L"",WS_POPUP,
                               0,0,0,0,NULL,NULL,instance,NULL);
  if(!t->icon.hWnd) goto fail;
@@ -110,7 +110,7 @@ func windowsTray(u *ui) func() {
 		return (*C.WCHAR)(unsafe.Pointer(p))
 	}
 	tray := C.whats4_tray_new(C.uintptr_t(coreglib.InternObject(u.app).Native()),
-		label(i18n.T("Show")), label(i18n.T("Hide")), label(i18n.T("Quit")))
+		label(i18n.T("Show")), label(i18n.T("Hide")), label(i18n.T("Quit")), label(u.accountTitle()))
 	if tray == nil {
 		log.Print("Windows notification icon unavailable, closing the window will quit")
 		return nil

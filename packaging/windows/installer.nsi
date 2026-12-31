@@ -138,8 +138,7 @@ Section "!${PRODUCT_NAME} (obrigatório)" SEC_MAIN
   CreateDirectory "$SMPROGRAMS\${PRODUCT_NAME}"
   CreateShortcut "$SMPROGRAMS\${PRODUCT_NAME}\${PRODUCT_NAME}.lnk" \
       "$INSTDIR\bin\${APP_EXE_NAME}" "" "$INSTDIR\bin\${APP_EXE_NAME}" 0
-  CreateShortcut "$SMPROGRAMS\${PRODUCT_NAME}\${PRODUCT_NAME} (Rust).lnk" \
-      "$INSTDIR\bin\${APP_EXE_NAME}" "--rust-ui" "$INSTDIR\bin\${APP_EXE_NAME}" 0
+  Delete /REBOOTOK "$SMPROGRAMS\${PRODUCT_NAME}\${PRODUCT_NAME} (Rust).lnk"
   DetailPrint "Atalho no Menu Iniciar: $SMPROGRAMS\${PRODUCT_NAME}\${PRODUCT_NAME}.lnk"
 
   # Add/Remove Programs entry under HKCU (per-user, no admin rights needed).

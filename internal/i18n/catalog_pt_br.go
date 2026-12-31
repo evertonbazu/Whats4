@@ -2,6 +2,15 @@ package i18n
 
 func init() {
 	Register("pt-BR", "Português (Brasil)", map[string]string{
+		"Accounts":                       "Contas",
+		"Whats4 accounts":                "Contas do Whats4",
+		"New account name":               "Nome da nova conta",
+		"Add account":                    "Adicionar conta",
+		"Primary account":                "Conta principal",
+		"%s (current account)":           "%s (conta atual)",
+		"Could not load local accounts.": "Não foi possível carregar as contas locais.",
+		"Could not create the account on this computer.":                   "Não foi possível criar a conta neste computador.",
+		"Could not open the account. Check if its window is already open.": "Não foi possível abrir a conta. Confira se ela já está aberta.",
 		"\nWhats4 is a native Windows app for messaging and calls.\n\nIt connects to the WhatsApp service through whatsmeow.\n\nWhats4 is an independent project. Neither WhatsApp nor Meta endorses it.": "\nO Whats4 é um aplicativo nativo para Windows que permite enviar mensagens e fazer chamadas.\n\nEle se conecta ao serviço WhatsApp através do whatsmeow.\n\nWhats4 é um projeto independente. Nem WhatsApp nem Meta o endossa.",
 		"%[1]d %[2]s %[3]d":                                   "%[1]d %[2]s %[3]d",
 		"%[1]s %[2]d":                                         "%[1]s %[2]d",

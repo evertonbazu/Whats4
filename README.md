@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Mensagens e chamadas do WhatsApp no Windows.</strong><br>
-  Aplicativo de código aberto com backend Go e prévia da interface Rust em GTK 4.
+  Aplicativo de código aberto com interface e backend em Go, usando GTK 4.
 </p>
 
 ## Whats4 0.0.1
@@ -20,13 +20,9 @@ O Whats4 é um cliente independente para **Windows x64**. Ele oferece conversas 
 
 Os pacotes publicados ficam na página de [lançamentos](https://github.com/evertonbazu/Whats4/releases). Para gerar os pacotes a partir do código-fonte, siga o [guia de compilação](GUIDE.md#building-from-source).
 
-### Prévia da interface Rust
+### Busca e contas adicionais
 
-Nos pacotes que incluem `Whats4UI.exe`, abra **Whats4 (Rust)** pelo Menu Iniciar ou execute `Whats4.exe --rust-ui`. A prévia está em português e inclui pareamento por QR Code, busca de conversas, histórico, envio de texto e documentos, respostas com citação, reações e salvamento de anexos. Ela usa a mesma sessão local. Feche a outra janela do Whats4 antes de abrir a prévia com sua conta.
-
-Para testar com dados simulados, execute `Whats4.exe --rust-ui --fake default`. Chamadas, status, enquetes, administração de grupos e configurações completas continuam disponíveis na interface padrão.
-
-Dentro de uma conversa, use **Buscar mensagens** ou **Ctrl+F** para pesquisar no histórico local. Selecione um resultado para ver a mensagem em destaque, com as mensagens ao redor. Use **Voltar às mensagens recentes** para retornar ao fim da conversa.
+Dentro de uma conversa, pressione **Ctrl+F** para pesquisar no histórico local. Selecione um resultado para abrir a mensagem com as mensagens ao redor.
 
 Para usar mais de uma conta, abra **Contas**, dê um nome à nova conta e clique em **Adicionar conta**. Escaneie o QR Code em **Aparelhos conectados** no WhatsApp ou no WhatsApp Business. Cada conta abre em sua própria janela e pode ficar conectada junto das demais. O mesmo menu reabre as contas já adicionadas.
 
@@ -36,7 +32,7 @@ Para usar mais de uma conta, abra **Contas**, dê um nome à nova conta e clique
 2. No WhatsApp do celular, abra **Aparelhos conectados → Conectar um aparelho**.
 3. Escaneie o código QR mostrado pelo Whats4.
 
-**Português (Brasil)** é o idioma padrão. A interface clássica preserva a preferência dos perfis existentes e permite alterá-la em **Configurações → Geral → Idioma**. A escolha é aplicada ao reiniciar o aplicativo.
+**Português (Brasil)** é o idioma padrão. A preferência dos perfis existentes é preservada. Para trocar o idioma, abra **Configurações → Geral → Idioma** e reinicie o aplicativo.
 
 ### Testar sem conectar uma conta
 

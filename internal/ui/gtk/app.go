@@ -84,6 +84,8 @@ type Options struct {
 	// run before the screenshot is taken ("" = none; needs Screenshot).
 	Show string
 
+	Accounts *AccountOptions
+
 	// prefs are the saved settings loaded by RunOpen (nil = defaults).
 	prefs *model.Settings
 }
@@ -226,7 +228,11 @@ func RunOpen(open func() (model.Backend, error), opts Options) int {
 	}
 
 	appNameOnce.Do(func() { glib.SetApplicationName(appName) })
-	app := gtk.NewApplication(AppID, appFlags(opts))
+	appID := AppID
+	if opts.Accounts != nil && opts.Accounts.Current.ID != "" {
+		appID += ".profile" + opts.Accounts.Current.ID
+	}
+	app := gtk.NewApplication(appID, appFlags(opts))
 	scrubInitEnvOnStartup(app, opts.InitEnv) // before Register, which starts it up
 	args := []string{os.Args[0]}
 	if appFlags(opts) != gio.ApplicationNonUnique {
@@ -348,7 +354,12 @@ type ui struct {
 func newUI(app *gtk.Application, b model.Backend, opts Options, exit *int) (*ui, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	freezeExtensions() // registrations must come from init() or before Run
-	u := &ui{app: app, b: b, opts: opts, exit: exit, ctx: ctx, cancel: cancel, poster: newMainLoopPoster(), toasts: newToaster()}
+	u := &ui{app: app, b: b, opts: opts, exit: exit, ctx: ctx, cancel: cancel, poster: newMainLoopPoster()}
+	// The Win32 COM toast activator is shared by the Windows app. Keep it
+	// bound to the primary account so quick replies cannot cross profiles.
+	if opts.Accounts == nil || opts.Accounts.Current.ID == "" {
+		u.toasts = newToaster()
+	}
 	u.c = &Context{
 		Ctx:     ctx,
 		Backend: b,
@@ -375,7 +386,7 @@ func newUI(app *gtk.Application, b model.Backend, opts Options, exit *int) (*ui,
 	installPointerCursors()                              // hand cursor on clickable widgets (cursor.go)
 	u.window = gtk.NewApplicationWindow(app)
 	noTooltipUnderOpeningPopovers() // popover_tooltip.go
-	u.window.SetTitle(appName)
+	u.window.SetTitle(u.accountTitle())
 	u.window.AddCSSClass("main-window")
 	if opts.Screenshot == "" { // screenshots are exactly Width×Height
 		u.window.SetDefaultSize(fitToMonitors(opts.Width, opts.Height, displayMonitors()))
@@ -511,6 +522,9 @@ func (u *ui) build() {
 	u.login.OnRetry = u.startLogin
 	u.banner = NewConnBanner()
 	u.sidebar = NewSidebar(u.c)
+	if u.opts.Accounts != nil {
+		u.sidebar.header.Append(u.accountsButton())
+	}
 	u.chatView = NewChatView(u.c)
 	u.sidebar.OnSelect = func(chat model.Chat) {
 		chat.Unread = u.sidebar.selectedUnread // the chat view acknowledges these
@@ -564,7 +578,19 @@ func (u *ui) build() {
 	u.pages.SetTransitionDuration(motionPage)
 	u.pages.SetHhomogeneous(false)
 	u.pages.SetVhomogeneous(false)
-	u.pages.AddNamed(u.login.Root, PageLogin)
+	loginPage := u.login.Root
+	if u.opts.Accounts != nil {
+		login := gtk.NewBox(gtk.OrientationVertical, 0)
+		toolbar := gtk.NewBox(gtk.OrientationHorizontal, 0)
+		toolbar.SetHAlign(gtk.AlignEnd)
+		toolbar.SetMarginTop(10)
+		toolbar.SetMarginEnd(10)
+		toolbar.Append(u.accountsButton())
+		login.Append(toolbar)
+		login.Append(loginPage)
+		loginPage = login
+	}
+	u.pages.AddNamed(loginPage, PageLogin)
 	paned.SetVExpand(true)
 	mainPage := gtk.NewBox(gtk.OrientationVertical, 0)
 	mainPage.Append(u.banner.Root)

@@ -39,9 +39,6 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
-      - name: Install the Windows GNU Rust target
-        shell: pwsh
-        run: rustup target add x86_64-pc-windows-gnu
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -67,20 +64,13 @@ jobs:
         run: |
           set -eu
           export CGO_ENABLED=1 CC=gcc
-          go test ./internal/i18n ./internal/view ./internal/model ./internal/notify ./internal/uibridge
+          go test ./internal/i18n ./internal/view ./internal/model ./internal/notify ./internal/profiles
           go test ./internal/imaging ./internal/fileopen
           go test ./internal/emoji -run '^Test(DataIntegrity|Parse|Tone)'
           go test ./internal/store -run "^TestOpen(PragmasAndSchema|TwiceIsIdempotent)$"
       - name: Test the native window, tray and picker outside MSYS2
         shell: pwsh
         run: ./scripts/test-windows.ps1
-      - name: Test the Rust interface bridge outside MSYS2
-        shell: pwsh
-        run: |
-          $check = Start-Process ./build/bin/Whats4/bin/Whats4UI.exe -ArgumentList '--fake default --probe' -PassThru
-          $null = $check.Handle
-          if (!$check.WaitForExit(30000)) { $check.Kill(); throw 'Rust UI probe timed out.' }
-          if ($check.ExitCode -ne 0) { throw "Rust UI probe failed ($($check.ExitCode))." }
       - name: Archive the portable runtime
         working-directory: build/bin/Whats4
         run: 7z a -tzip ../Whats4-Windows-x64.zip .

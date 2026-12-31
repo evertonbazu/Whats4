@@ -4,7 +4,7 @@ Builds the per-user Windows installer (NSIS) from the staged GTK runtime.
 
 .DESCRIPTION
 Expects the runtime produced by scripts/build-windows.sh (MSYS2 UCRT64) at
-build/bin/Whats4: bin/Whats4.exe, bin/Whats4UI.exe, lib/, share/ and LICENSE.
+build/bin/Whats4: bin/Whats4.exe, lib/, share/ and LICENSE.
 Generates the installer icon from build/appicon.png with the same generator
 the executable uses (scripts/windows-icon.go), then runs makensis on
 packaging/windows/installer.nsi.
@@ -37,8 +37,7 @@ if (-not $PayloadDir) { $PayloadDir = Join-Path $root 'build\bin\Whats4' }
 if (-not $OutFile) { $OutFile = Join-Path $root 'build\bin\Whats4-Setup-x64.exe' }
 
 $exe = Join-Path $PayloadDir 'bin\Whats4.exe'
-$rustExe = Join-Path $PayloadDir 'bin\Whats4UI.exe'
-if (-not (Test-Path -LiteralPath $exe -PathType Leaf) -or -not (Test-Path -LiteralPath $rustExe -PathType Leaf)) {
+if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
     throw "Windows payload not found: $exe. Run scripts/build-windows.sh from an MSYS2 UCRT64 shell first."
 }
 

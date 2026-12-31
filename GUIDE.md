@@ -6,21 +6,19 @@ O instalador `Whats4-Setup-x64.exe` cria uma instalação por usuário, com atal
 
 O Whats4 guarda a sessão, as conversas e as configurações em `%APPDATA%\whats4`. O cache de mídias fica em `%LOCALAPPDATA%\whats4`. O desinstalador pergunta se deve excluir dados locais. Em modo silencioso, ele preserva esses dados.
 
-Na interface Rust, **Contas** abre o seletor de perfis. A **Conta principal** usa a sessão existente. Cada conta adicional guarda sua sessão, seu histórico e suas configurações em uma pasta própria dentro de `%APPDATA%\whats4\profiles`, com cache separado em `%LOCALAPPDATA%\whats4\profiles`. Use o botão **Desvincular** na janela da conta que deseja desvincular.
+Use **Contas** na barra lateral ou na tela de pareamento para abrir o seletor de perfis. A **Conta principal** usa a sessão existente. Cada conta adicional guarda sua sessão, seu histórico e suas configurações em uma pasta própria dentro de `%APPDATA%\whats4\profiles`, com cache separado em `%LOCALAPPDATA%\whats4\profiles`. Os perfis já criados continuam disponíveis no seletor. Para desvincular uma conta, use o menu da janela correspondente. As notificações nativas do Windows com resposta rápida ficam na conta principal.
 
 <a name="building-from-source"></a>
 
 ## Compilar a partir do código-fonte
 
-Instale a versão Windows do Go indicada em `go.mod`, o Rust estável 1.92 ou posterior pelo rustup e o MSYS2. Na raiz do repositório, abra o shell **UCRT64** do MSYS2 com `cargo` no PATH.
+Instale a versão Windows do Go indicada em `go.mod` e o MSYS2. Na raiz do repositório, abra o shell **UCRT64** do MSYS2.
 
 ```bash
 export PATH="$PATH:/c/Program Files/Go/bin"
 pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,pkgconf,gtk4,gobject-introspection,libjpeg-turbo,adwaita-icon-theme,gst-plugins-good,gst-libav,ffmpeg}
-rustup target add x86_64-pc-windows-gnu
 ./scripts/build.sh
 ./build/bin/Whats4/bin/Whats4.exe --fake default
-./build/bin/Whats4/bin/Whats4.exe --rust-ui --fake default
 ```
 
 O script monta o pacote portátil em `build/bin/Whats4/`. A primeira compilação do GTK pode levar vários minutos.

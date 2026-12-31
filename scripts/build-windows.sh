@@ -7,8 +7,6 @@ if [[ ${MSYSTEM:-} != UCRT64 || $(go env GOOS) != windows || $(go env GOARCH) !=
     exit 1
 fi
 export CGO_ENABLED=1 CC=gcc
-export CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=gcc
-export PKG_CONFIG_ALLOW_CROSS=1
 pkg-config --atleast-version=4.22 gtk4
 pkg-config --modversion gtk4 gobject-introspection-1.0 libjpeg
 mkdir -p build/bin
@@ -38,10 +36,6 @@ root="$stage/Whats4"
 mkdir -p "$root/bin"
 source scripts/build-flags.sh
 go build -ldflags "-H windowsgui $build_flags" -o "$root/bin/Whats4.exe" "$@" .
-rust_target=$(cygpath -au "${CARGO_TARGET_DIR:-frontend/target}")
-cargo build --locked --release --target x86_64-pc-windows-gnu \
-    --target-dir "$(cygpath -w "$rust_target")" --manifest-path frontend/Cargo.toml
-cp "$rust_target/x86_64-pc-windows-gnu/release/Whats4UI.exe" "$root/bin/"
 cp LICENSE "$root/"
 if [[ -f "$MINGW_PREFIX/bin/ffmpeg.exe" ]]; then
     cp "$MINGW_PREFIX/bin/ffmpeg.exe" "$root/bin/"

@@ -2,6 +2,8 @@
 
 ## Em desenvolvimento — versão base 0.0.1
 
+- 2026-12-31 · 0.0.1 · A interface voltou a usar Go e GTK 4. O seletor de contas passou para a interface principal e reaproveita os perfis gravados anteriormente. A busca no histórico, as citações e as reações continuam na interface Go. A compilação e o instalador deixaram de incluir a prévia Rust.
+
 - 2026-12-31 · 0.0.1 · A busca no histórico da conversa chegou à interface Rust. Os resultados exibem um trecho da mensagem e abrem seu contexto com destaque para a correspondência.
 - 2026-12-31 · 0.0.1 · A interface Rust passou a abrir várias contas do WhatsApp e do WhatsApp Business ao mesmo tempo, com uma janela e dados locais separados para cada conta.
 - 2026-12-31 · 0.0.1 · Criado este histórico e definida a atualização do registro a cada alteração, com data e versão.

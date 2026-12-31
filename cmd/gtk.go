@@ -38,6 +38,7 @@ const (
 	flagIncoming   = "incoming"
 	flagSeed       = "seed"
 	flagShow       = "show"
+	flagProfile    = "profile"
 )
 
 // gtkConfig is the parsed GTK UI configuration.
@@ -46,14 +47,13 @@ type gtkConfig struct {
 	scenario string // fake backend scenario; "" = real backend
 	seed     int64
 	incoming time.Duration
+	profile  string
 }
 
 // gtkFlags are the root command's flags.
 func gtkFlags() []cli.Flag {
 	return []cli.Flag{
-		cli.BoolFlag{Name: flagRustUI, Usage: "abrir a prévia da interface Rust"},
-		cli.BoolFlag{Name: flagUIBridge, Hidden: true},
-		cli.StringFlag{Name: flagUIProfile, Hidden: true},
+		cli.StringFlag{Name: flagProfile, Usage: "abrir o perfil de uma conta adicional"},
 		cli.StringFlag{Name: flagFake, Usage: "run against the fake backend with this `scenario` (" + strings.Join(fake.Scenarios(), ", ") + ")"},
 		cli.StringFlag{Name: flagTheme, Value: "system", Usage: "system | light | dark"},
 		cli.StringFlag{Name: flagCSSDev, Usage: "load CSS from this `dir` and live-reload it"},
@@ -98,6 +98,7 @@ func gtkConfigFrom(ctx *cli.Context) (gtkConfig, error) {
 		scenario: ctx.String(flagFake),
 		seed:     ctx.Int64(flagSeed),
 		incoming: ctx.Duration(flagIncoming),
+		profile:  ctx.String(flagProfile),
 		opts: gtkui.Options{
 			Theme:      ctx.String(flagTheme),
 			CSSDevDir:  ctx.String(flagCSSDev),
@@ -109,6 +110,9 @@ func gtkConfigFrom(ctx *cli.Context) (gtkConfig, error) {
 	}
 	if ctx.NArg() > 0 {
 		return cfg, fmt.Errorf("unexpected arguments: %v", []string(ctx.Args()))
+	}
+	if cfg.profile != "" && (cfg.scenario != "" || cfg.opts.Screenshot != "") {
+		return cfg, errors.New("use --profile apenas para contas reais em modo interativo")
 	}
 	var err error
 	if cfg.opts.Width, cfg.opts.Height, err = parseSize(ctx.String(flagSize)); err != nil {
