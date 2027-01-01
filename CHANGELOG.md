@@ -1,5 +1,9 @@
 # Histórico de alterações do Whats4
 
+## 0.2.0 — 2027-01-01
+
+- 2027-01-01 · 0.2.0 · O comando `/` passou a usar as respostas rápidas sincronizadas da conta WhatsApp ativa.
+
 ## 0.1.0 — 2026-12-31
 
 - 2026-12-31 · 0.1.0 · Adicionada ao menu de contexto de cada conversa a opção de atribuir ou remover conversas das listas personalizadas já sincronizadas da conta WhatsApp ativa.

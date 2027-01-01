@@ -25,15 +25,32 @@ func (k *composer) refreshQuickReplies(text string) {
 	}
 	k.quickQuery = query
 	items := settings.QuickReplies(query)
+	managedLocally := true
+	if source, ok := k.c.host().Backend().(interface {
+		QuickReplies(string) []settings.QuickReply
+	}); ok {
+		items = source.QuickReplies(query)
+		managedLocally = false
+	}
+	if !managedLocally && len(items) == 0 {
+		p.hide()
+		return
+	}
 	p.picked = func(i int) {
 		if i == len(items) {
-			k.dismissQuickReplies()
-			k.manageQuickReplies()
+			if managedLocally {
+				k.dismissQuickReplies()
+				k.manageQuickReplies()
+			}
 			return
 		}
 		k.insertQuickReply(items[i].Message)
 	}
-	p.setRows(len(items)+1, func(i int) *gtk.ListBoxRow {
+	rows := len(items)
+	if managedLocally {
+		rows++
+	}
+	p.setRows(rows, func(i int) *gtk.ListBoxRow {
 		box := gtk.NewBox(gtk.OrientationHorizontal, 8)
 		title := i18n.T("Manage quick replies")
 		if i < len(items) {

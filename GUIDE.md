@@ -48,6 +48,8 @@ Os cenários `m3`, `m4`, `m5` e `m6` apresentam conversas em grupo, mídias, com
 
 ## Conversas, chamadas e notificações
 
+No campo de mensagem, digite `/` para localizar as respostas rápidas já salvas e sincronizadas na conta WhatsApp ativa. Escolha uma para inseri-la no rascunho; revise e envie quando estiver pronta. Cada janela usa as respostas da própria conta.
+
 - Na lista de conversas, você pode fixar, arquivar e silenciar conversas. Use o menu de uma mensagem para responder, encaminhar, reagir ou favoritar.
 - Em **Nova conversa**, você pode iniciar uma conversa com um contato ou número, criar um grupo ou entrar por um link.
 - Na aba **Chamadas**, inicie ou retorne chamadas de voz e vídeo. Durante a chamada, escolha o microfone, o alto-falante e a câmera.
